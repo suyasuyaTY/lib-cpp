@@ -1,6 +1,7 @@
 ---
 title: "二次元セグメント木"
 tags: [range-query, point-update, 2d, monoid]
+status: verified
 sidebar:
   order: 5
 ---
@@ -81,16 +82,6 @@ $$
 
 列の区間で左右に分けると、左のブロックの積は $p \cdot s$、右のブロックの積は $q \cdot t$ である.
 ブロック単位でしか掛けられないので、作れるのは $(p \cdot s) \cdot (q \cdot t)$ か $(q \cdot t) \cdot (p \cdot s)$ だけで、どちらも一般には $p \cdot q \cdot s \cdot t$ と一致しない.
-
-一般に、長方形を上下に分けて掛けても左右に分けて掛けても同じ値になるには、すべての $p, q, s, t$ について
-
-$$
-(p \cdot q) \cdot (s \cdot t) = (p \cdot s) \cdot (q \cdot t)
-$$
-
-が必要である. $p = t = e$ とおくと $q \cdot s = s \cdot q$ となるので、交換法則が必要になる. 逆に交換法則が成り立てば、どの順番で掛けても同じ値になる.
-
-なお、1 行だけ・1 列だけの長方形なら、5 章のコードは非可換な演算でも位置の順に正しく掛ける.
 :::
 
 ## 4. 参考資料
@@ -101,22 +92,22 @@ $$
 
 ## 5. コード
 
-- `segtree_2d<S, op, e>`: 可換モノイド $(S, \mathrm{op}, e)$ の 2 次元配列を管理する.
-- `segtree_2d(h, w)`: $h \times w$ で全要素 `e()` に初期化する. $O(hw)$.
-- `segtree_2d(v)`: 2 次元配列 `v`（各行の長さは等しい）で初期化する. $O(hw)$.
+- `segtree2d<S, op, e>`: 可換モノイド $(S, \mathrm{op}, e)$ の 2 次元配列を管理する.
+- `segtree2d(h, w)`: $h \times w$ で全要素 `e()` に初期化する. $O(hw)$.
+- `segtree2d(v)`: 2 次元配列 `v`（各行の長さは等しい）で初期化する. $O(hw)$.
 - `set(i, j, x)`: $a_{i, j} \leftarrow x$. $O(\log h \log w)$.
 - `get(i, j)`: $a_{i, j}$ を返す. $O(1)$.
 - `prod(i1, i2, j1, j2)`: $[i_1, i_2) \times [j_1, j_2)$ の全要素の積を返す. 空なら `e()`. $O(\log h \log w)$.
 - `all_prod()`: 全要素の積を返す. $O(1)$.
 
-```cpp title="segtree_2d.cpp"
+```cpp title="segtree2d.cpp"
 template <class S, S (*op)(S, S), S (*e)()>
-struct segtree_2d {
+struct segtree2d {
   // h × w で全要素 e() に初期化する. O(hw)
-  segtree_2d(int h = 0, int w = 0) : segtree_2d(vector<vector<S>>(h, vector<S>(w, e()))) {}
+  segtree2d(int h = 0, int w = 0) : segtree2d(vector<vector<S>>(h, vector<S>(w, e()))) {}
 
   // 2 次元配列 v で初期化する. O(hw)
-  segtree_2d(const vector<vector<S>>& v) : _h(v.size()), _w(v.empty() ? 0 : v[0].size()) {
+  segtree2d(const vector<vector<S>>& v) : _h(v.size()), _w(v.empty() ? 0 : v[0].size()) {
     H = W = 1;
     while (H < _h) H <<= 1;
     while (W < _w) W <<= 1;
@@ -182,15 +173,4 @@ struct segtree_2d {
     return op(sml, smr);
   }
 };
-```
-
-使用例（長方形の和）:
-
-```cpp
-long long op(long long a, long long b) { return a + b; }
-long long e() { return 0; }
-
-segtree_2d<long long, op, e> seg(a);  // a: vector<vector<long long>>
-seg.set(i, j, seg.get(i, j) + x);      // a[i][j] += x
-long long s = seg.prod(i1, i2, j1, j2);  // [i1, i2) × [j1, j2) の和
 ```

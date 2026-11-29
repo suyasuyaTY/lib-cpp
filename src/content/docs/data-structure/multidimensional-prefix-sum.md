@@ -1,6 +1,7 @@
 ---
 title: "多次元累積和"
 tags: [range-query, static, 2d]
+status: verified
 sidebar:
   order: 6
 ---
@@ -27,9 +28,8 @@ $$
 
 ## 2. 前提知識
 
-- 1 次元の累積和.
 - [部分集合のゼータ・メビウス変換](../../bitwise/subset-transform/)（部分集合についての和 = 各ビットを次元とみた $B = 2$ の多次元累積和）.
-- **包除原理**: 集合 $A_0, \dots, A_{d-1}$ について
+- [包除原理](../../math/inclusion-exclusion/): 集合 $A_0, \dots, A_{d-1}$ について
 
   $$
   \left| \bigcup_{k=0}^{d-1} A_k \right| = \sum_{\emptyset \ne J \subseteq \lbrace 0, \dots, d-1 \rbrace} (-1)^{|J|-1} \left| \bigcap_{k \in J} A_k \right|
@@ -78,14 +78,20 @@ $$
 \mathrm{idx}(x) = \sum_{k=0}^{d-1} x_k B^{d-1-k}
 $$
 
-として長さ $M$ の配列に置く. $x_k$ を $1$ 増やすと添字は $\mathrm{step} = B^{d-1-k}$ 増える.
-第 $k$ 次元の処理では、配列を長さ $\mathrm{step} \cdot B$ の塊（$x_0, \dots, x_{k-1}$ が等しい範囲）に分け、塊の中で下位の桁 $x_{k+1}, \dots, x_{d-1}$ を表すずれ $\mathrm{offset} \in [0, \mathrm{step})$ ごとに、$x_k = 1, \dots, B-1$ の順に
+として長さ $M$ の配列に置く. 第 $k$ 次元を処理するとき、座標 $x$ の添字を次の 3 つに分けて表す.
+
+- $\mathrm{step} = B^{d-1-k}$: $x_k$ を $1$ 増やしたときの添字の増分.
+- $\mathrm{block} = \sum_{j < k} x_j B^{d-1-j}$: 上位の桁 $x_0, \dots, x_{k-1}$ の分の添字. 
+- $\mathrm{offset} = \sum_{j > k} x_j B^{d-1-j}$: 下位の桁 $x_{k+1}, \dots, x_{d-1}$ の分の添字. $0 \le \mathrm{offset} < \mathrm{step}$ である.
+
+このとき $\mathrm{idx}(x) = \mathrm{block} + x_k \cdot \mathrm{step} + \mathrm{offset}$ である.
+第 $k$ 次元の処理では、$\mathrm{block}$ と $\mathrm{offset}$ の組ごとに、$x_k = 1, \dots, B-1$ の順に
 
 $$
 g[\mathrm{block} + x_k \cdot \mathrm{step} + \mathrm{offset}] \mathrel{+}= g[\mathrm{block} + (x_k - 1) \cdot \mathrm{step} + \mathrm{offset}]
 $$
 
-とする. コードの `block`, `offset`, `digit` はそれぞれ塊の先頭、下位の桁のずれ、$x_k$ である.
+とする. コードの `digit` は $x_k$ である.
 
 ### 3.3. 直方体領域の和
 
@@ -131,10 +137,6 @@ $$
 となる. 最後の行では $J = \emptyset$ の項 $F(x^\emptyset) = F(u) = f(R)$ をまとめた. $\square$
 
 </details>
-
-各次元の指示関数を $[l_k \le y_k \le u_k] = [y_k \le u_k] - [y_k \le l_k - 1]$ と分けて $d$ 個の積を展開しても、同じ式が得られる.
-項は $2^d$ 個、各項の添字計算に $O(d)$ かかるので、$O(d \, 2^d)$ である.
-$d = 2$ なら $F(u_0, u_1) - F(l_0 - 1, u_1) - F(u_0, l_1 - 1) + F(l_0 - 1, l_1 - 1)$ というおなじみの式になる.
 
 ## 4. 参考資料
 
@@ -249,7 +251,9 @@ struct prefix_sum {
 };
 ```
 
-使用例（3 次元、各座標 $0$ 以上 $N$ 未満. `base` はコンパイル時定数なので上限を入れる）:
+使用例（3 次元、各座標 $0$ 以上 $N$ 未満、$N \le 100$）:
+
+`base` と `dim` はテンプレート引数なので、コンパイル時に決まる定数しか渡せない. $N$ は入力で決まるので、`base` には $N$ の代わりに制約の上限 $100$ を渡す.
 
 ```cpp
 prefix_sum<long long, 100, 3> ps;
