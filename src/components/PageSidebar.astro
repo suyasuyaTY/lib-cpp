@@ -1,0 +1,6 @@
+---
+// Starlight の PageSidebar を上書きして、PC 幅でもスマホと同じドロップダウンの目次だけを出す.
+import MobileTableOfContents from '@astrojs/starlight/components/MobileTableOfContents.astro';
+---
+
+{Astro.locals.starlightRoute.toc && <MobileTableOfContents />}

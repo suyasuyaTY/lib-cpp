@@ -1,15 +1,28 @@
 ---
-// Starlight の Header を上書きして、スマホ幅でもヘッダーにテーマ切り替えボタンを出す.
-// （Starlight の既定では、スマホ幅のテーマ切り替えはメニューの一番下にしかない.
-//   PC 幅では既定の Header の右側に ThemeSelect が出るので、こちらは隠す.）
+// Starlight の Header を上書きする.
+// - スマホ幅でもヘッダーにテーマ切り替えボタンを出す.
+//   （Starlight の既定では、スマホ幅のテーマ切り替えはメニューの一番下にしかない.
+//     PC 幅では既定の Header の右側に ThemeSelect が出るので、こちらは隠す.）
+// - PC 幅では右端にサイドバー（ページ一覧）の開閉ボタンを出す（SidebarToggle.astro）.
 import Default from '@astrojs/starlight/components/Header.astro';
+import SidebarToggle from './SidebarToggle.astro';
 import ThemeSelect from './ThemeSelect.astro';
 ---
+
+<script is:inline>
+	// 本文より先に開閉状態を反映して、読み込み時にレイアウトがちらつかないようにする
+	try {
+		if (localStorage.getItem('sidebar-collapsed:nav') === '1') {
+			document.documentElement.setAttribute('data-nav-collapsed', '');
+		}
+	} catch {}
+</script>
 
 <div class="header-with-theme">
 	<div class="header-default">
 		<Default />
 	</div>
+	<SidebarToggle />
 	<div class="mobile-theme print:hidden">
 		<ThemeSelect />
 	</div>

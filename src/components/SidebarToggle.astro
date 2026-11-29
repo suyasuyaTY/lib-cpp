@@ -1,0 +1,76 @@
+---
+// PC 幅でサイドバー（ページ一覧）を開閉するボタン.
+// 開閉状態は <html> の data-nav-collapsed 属性で表し、見た目の切り替えは
+// src/styles/layout.css で行う. 状態は localStorage に保存する
+// （読み込み時の反映は Header.astro のインラインスクリプトで行う）.
+const label = 'ページ一覧の表示を切り替える';
+---
+
+<button
+	type="button"
+	class="sidebar-toggle print:hidden"
+	data-sidebar-toggle
+	aria-label={label}
+	title={label}
+	aria-controls="starlight__sidebar"
+	aria-expanded="true"
+>
+	<svg
+		aria-hidden="true"
+		width="20"
+		height="20"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+	>
+		<rect x="3" y="4" width="18" height="16" rx="2"></rect>
+		<path d="M15 4v16"></path>
+	</svg>
+</button>
+
+<script>
+	const root = document.documentElement;
+
+	document.querySelectorAll<HTMLButtonElement>('[data-sidebar-toggle]').forEach((button) => {
+		const sync = () => {
+			button.setAttribute('aria-expanded', String(!root.hasAttribute('data-nav-collapsed')));
+		};
+		sync();
+		button.addEventListener('click', () => {
+			const collapsed = root.toggleAttribute('data-nav-collapsed');
+			try {
+				localStorage.setItem('sidebar-collapsed:nav', collapsed ? '1' : '0');
+			} catch {}
+			sync();
+		});
+	});
+</script>
+
+<style>
+	.sidebar-toggle {
+		display: none;
+		align-items: center;
+		justify-content: center;
+		padding: 0.25rem;
+		border: 0;
+		border-radius: 0.25rem;
+		background: none;
+		color: var(--sl-color-gray-2);
+		cursor: pointer;
+	}
+	.sidebar-toggle:hover {
+		color: var(--sl-color-white);
+	}
+	.sidebar-toggle[aria-expanded='false'] {
+		color: var(--sl-color-accent-high);
+	}
+	/* Starlight がサイドバーを常に出す幅（50rem）から上だけ表示する. それより狭いときはメニューボタンを使う */
+	@media (min-width: 50rem) {
+		:global(:root[data-has-sidebar]) .sidebar-toggle {
+			display: flex;
+		}
+	}
+</style>

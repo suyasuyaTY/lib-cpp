@@ -1,0 +1,48 @@
+/*
+ * ページ全体のレイアウト.
+ * - 本文の最大幅を Starlight の既定（45rem）の 1.5 倍にする.
+ * - 目次は PC 幅でもスマホと同じく本文の上のドロップダウンで出す
+ *   （src/components/PageSidebar.astro, TwoColumnContent.astro）.
+ * - PC 幅ではサイドバー（ページ一覧）を右側に置き、閉じられるようにする.
+ *   開閉ボタンは src/components/SidebarToggle.astro で、<html> の data-nav-collapsed 属性を切り替える.
+ */
+:root {
+	--sl-content-width: 67.5rem;
+	/* 目次は右の列に出さないので、ヘッダーの検索欄の位置計算で目次の幅を取らない */
+	--__toc-width: 0rem;
+}
+
+/* Starlight は 72rem 以上でドロップダウンの目次の高さを 0 にするので、PC 幅でも高さを取る */
+:root[data-has-toc] {
+	--sl-mobile-toc-height: 3rem;
+}
+
+/* 見出しへのリンクで飛んだとき、見出しがヘッダーと目次の下に隠れないようにする */
+:root {
+	scroll-padding-top: calc(1.5rem + var(--sl-nav-height) + var(--sl-mobile-toc-height));
+}
+
+@media (min-width: 50rem) {
+	/* サイドバーを左ではなく右に置く */
+	:root[data-has-sidebar] {
+		--sl-content-inline-start: 0rem;
+		--__sidebar-pad: 0rem;
+	}
+	.sidebar-pane {
+		inset-inline-start: auto;
+		inset-inline-end: 0;
+		border-inline-end: 0;
+		border-inline-start: 1px solid var(--sl-color-hairline-shade);
+	}
+	:root[data-has-sidebar]:not([data-nav-collapsed]) .main-frame {
+		padding-inline-end: var(--sl-sidebar-width);
+	}
+	:root[data-has-sidebar]:not([data-nav-collapsed]) mobile-starlight-toc nav {
+		inset-inline-end: var(--sl-sidebar-width);
+	}
+
+	/* サイドバーを閉じたとき */
+	:root[data-nav-collapsed] .sidebar-pane {
+		display: none;
+	}
+}

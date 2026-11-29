@@ -1,0 +1,19 @@
+---
+// Starlight の TwoColumnContent を上書きして、PC 幅でも右に目次の列を作らない.
+// 目次は PageSidebar.astro で、スマホと同じく本文の上のドロップダウンとして出す.
+---
+
+{
+	Astro.locals.starlightRoute.toc && (
+		<div class="print:hidden">
+			<slot name="right-sidebar" />
+		</div>
+	)
+}
+<div class="main-pane"><slot /></div>
+
+<style>
+	.main-pane {
+		isolation: isolate;
+	}
+</style>
