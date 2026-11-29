@@ -1,6 +1,7 @@
 ---
 title: "スパーステーブル"
 tags: [range-query, static]
+status: verified
 sidebar:
   order: 7
 ---
@@ -25,17 +26,11 @@ sidebar:
 | Sqrt Tree | 半群（モノイド） | $O(N \log \log N)$ | $O(1)$（演算 2 回） | 不可 |
 | [セグメント木](../../data-structure/segment-tree/) | モノイド | $O(N)$ | $O(\log N)$ | 一点更新 $O(\log N)$ |
 
-- 和のように逆元があるなら累積和でよい. 冪等でない演算（和・積・行列積など）にスパーステーブルは使えないので、DST などを使う.
-- $N$ と $Q$ が同程度なら、メモリが少なく更新もできるセグメント木で足りることが多い. スパーステーブルは、$Q$ が $N$ よりずっと大きいときや、二分探索の中で区間積を何度も求めるときに有利になる.
-- $\min$ に限れば $O(N)$ 前計算・$O(1)$ クエリの線形時間 RMQ も知られている. 逆に $N$ がごく小さく $Q$ がとても大きいなら、全区間の答えを $O(N^2)$ で前計算するのが最適なこともある.
-
 ## 2. 前提知識
 
 - **冪等な半群（band）**: 集合 $S$ と二項演算 $\cdot$ の組で、次を満たすもの.
   - 結合法則: $(a \cdot b) \cdot c = a \cdot (b \cdot c)$
   - 冪等性: $a \cdot a = a$
-
-  例: $\min$、$\max$、$\gcd$、$\mathrm{lcm}$、bit AND、bit OR. 交換法則も単位元も要らない（例えば $a \cdot b = a$ も冪等な半群である）.
 
 ## 3. スパーステーブル
 
@@ -94,12 +89,11 @@ $$
 \end{aligned}
 $$
 
-となる. 2 行目で $y \cdot y = y$ を使った. $\square$
+となる. $\square$
 
 </details>
 
 重なり $y$ を $x$ と $z$ の間で 2 回掛けているだけで、要素の順序は変えていないので、交換法則は要らない.
-冪等でない演算（和など）では $y$ が 2 回数えられてしまうので、このままでは使えない.
 
 ### 3.3. $\lfloor \log_2 \rfloor$ の計算
 
@@ -156,13 +150,4 @@ struct sparse_table {
   int n;
   vector<vector<S>> table;
 };
-```
-
-使用例（区間最小値）:
-
-```cpp
-int op(int a, int b) { return min(a, b); }
-
-sparse_table<int, op> st(a);
-int mn = st.prod(l, r);  // min(a[l], ..., a[r - 1])
 ```
