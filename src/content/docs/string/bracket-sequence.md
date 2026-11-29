@@ -1,7 +1,7 @@
 ---
 title: "括弧列"
 sidebar:
-  order: 8
+  order: 7
 ---
 ## 構築方法
 

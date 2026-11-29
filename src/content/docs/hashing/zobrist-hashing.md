@@ -2,7 +2,7 @@
 title: "Zobrist hashing"
 tags: [hashing, randomized]
 sidebar:
-  order: 1
+  order: 2
 ---
 ## ハッシュ関数の条件
 

@@ -37,11 +37,62 @@ $$
 
 点を $(x,y)$ の辞書順にソートし、重複を取り除く. 先頭の点（最も左下）と末尾の点（最も右上）は必ず凸包の頂点で、凸包の境界はこの 2 点で下側と上側の 2 本の折れ線に分かれる.
 
+図 1 は点 16 個の凸包で、実線が下側凸包、破線が上側凸包である. 下側凸包と上側凸包は、最も左の点と最も右の点を共有する.
+
+<svg viewBox="0 0 480 290" role="img" aria-label="点集合の凸包. 実線が下側凸包, 破線が上側凸包" class="geo-figure">
+  <rect x="0.5" y="0.5" width="479" height="289" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <polygon points="40,150 80,230 160,250 300,260 445,195 420,140 355,70 250,40 95,90" class="geo-accent-fill" />
+  <polyline points="40,150 80,230 160,250 300,260 445,195" fill="none" class="geo-accent" stroke-width="2.2" />
+  <polyline points="40,150 95,90 250,40 355,70 420,140 445,195" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="6 4" />
+  <g fill="currentColor">
+    <circle cx="40" cy="150" r="4" />
+    <circle cx="80" cy="230" r="4" />
+    <circle cx="95" cy="90" r="4" />
+    <circle cx="130" cy="170" r="4" />
+    <circle cx="160" cy="250" r="4" />
+    <circle cx="190" cy="60" r="4" />
+    <circle cx="215" cy="140" r="4" />
+    <circle cx="240" cy="205" r="4" />
+    <circle cx="270" cy="110" r="4" />
+    <circle cx="300" cy="260" r="4" />
+    <circle cx="330" cy="170" r="4" />
+    <circle cx="355" cy="70" r="4" />
+    <circle cx="380" cy="215" r="4" />
+    <circle cx="420" cy="140" r="4" />
+    <circle cx="445" cy="195" r="4" />
+    <circle cx="250" cy="40" r="4" />
+  </g>
+  <g fill="currentColor" font-size="15">
+    <text x="190" y="280">下側凸包</text>
+    <text x="270" y="28">上側凸包</text>
+  </g>
+</svg>
+
 **下側凸包**は、左から右へ進むとき常に左に曲がる（下に凸な）折れ線である. 点をソート順に見ていき、スタックで次のように求める.
 
 1. 新しい点 $p$ について、スタックの上から 2 点を $a,b$（$b$ が一番上）とする.
 2. $\operatorname{cross}(a,b,p)\le 0$（右に曲がる、または一直線上）なら、$b$ は下側凸包の頂点にならないので取り除き、1. に戻る.
 3. 取り除けなくなったら $p$ を積む.
+
+図 2 は 2. の場合の例である. $\operatorname{cross}(a,b,p)<0$ なので $b$ を取り除き（破線）、$a$ と $p$ を直接結ぶ.
+
+<svg viewBox="0 60 480 190" role="img" aria-label="スタックの上の 2 点 a, b と新しい点 p について, a→b→p が右に曲がるので b を取り除き a と p を結ぶ" class="geo-figure">
+  <rect x="0.5" y="60.5" width="479" height="189" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <polyline points="30,90 110,200" fill="none" class="geo-accent" stroke-width="2.2" />
+  <polyline points="110,200 250,165 400,215" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 4" stroke-opacity="0.7" />
+  <line x1="110" y1="200" x2="400" y2="215" class="geo-accent" stroke-width="2.2" />
+  <g fill="currentColor">
+    <circle cx="30" cy="90" r="4" />
+    <circle cx="110" cy="200" r="4" />
+    <circle cx="400" cy="215" r="4" />
+  </g>
+  <circle cx="250" cy="165" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+  <g fill="currentColor" font-size="17" font-family="serif" font-style="italic">
+    <text x="92" y="226">a</text>
+    <text x="244" y="152">b</text>
+    <text x="406" y="236">p</text>
+  </g>
+</svg>
 
 各点はスタックに高々 1 回積まれ高々 1 回取り除かれるので、ソート後は $O(N)$ で動く.
 
