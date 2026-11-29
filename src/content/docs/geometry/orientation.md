@@ -79,6 +79,50 @@ $M=10^9$ なら $8\times10^{18}<2^{63}\approx9.22\times10^{18}$ なので `long 
 | $=0$ | 一直線上 | 直線 $AB$ 上 |
 | $<0$ | 右に曲がる（時計回り） | 有向直線 $AB$ の右側 |
 
+図 1 の左は $\overrightarrow{AB}\times\overrightarrow{AC}>0$（$C$ が有向直線 $AB$ の左側）、右は $\overrightarrow{AB}\times\overrightarrow{AC}<0$（$C$ が有向直線 $AB$ の右側）の例である.
+
+<svg viewBox="0 0 480 230" role="img" aria-label="左: C が有向直線 AB の左側にあり A→B→C は反時計回り. 右: C が右側にあり A→B→C は時計回り" class="geo-figure">
+  <defs>
+    <marker id="ori-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="479" height="229" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <line x1="240" y1="10" x2="240" y2="220" stroke="currentColor" stroke-opacity="0.3" />
+  <polygon points="40,150 190,150 120,50" class="geo-accent-fill" />
+  <polygon points="280,80 430,80 360,180" class="geo-accent-fill" />
+  <g fill="none" stroke="currentColor" stroke-width="1.8" marker-end="url(#ori-arrow)">
+    <line x1="40" y1="150" x2="186" y2="150" />
+    <line x1="40" y1="150" x2="118" y2="54" />
+    <line x1="280" y1="80" x2="426" y2="80" />
+    <line x1="280" y1="80" x2="358" y2="176" />
+  </g>
+  <g fill="none" class="geo-accent" stroke-width="1.6" marker-end="url(#ori-arrow)">
+    <path d="M 80,150 A 40,40 0 0 0 68.3,121.7" />
+    <path d="M 320,80 A 40,40 0 0 1 308.3,108.3" />
+  </g>
+  <g fill="currentColor">
+    <circle cx="40" cy="150" r="4" />
+    <circle cx="190" cy="150" r="4" />
+    <circle cx="120" cy="50" r="4" />
+    <circle cx="280" cy="80" r="4" />
+    <circle cx="430" cy="80" r="4" />
+    <circle cx="360" cy="180" r="4" />
+  </g>
+  <g fill="currentColor" font-size="17" font-family="serif" font-style="italic">
+    <text x="24" y="170">A</text>
+    <text x="194" y="170">B</text>
+    <text x="126" y="46">C</text>
+    <text x="264" y="74">A</text>
+    <text x="434" y="74">B</text>
+    <text x="366" y="198">C</text>
+  </g>
+  <g fill="currentColor" font-size="14" text-anchor="middle">
+    <text x="120" y="205">反時計回り（AB×AC &gt; 0）</text>
+    <text x="360" y="40">時計回り（AB×AC &lt; 0）</text>
+  </g>
+</svg>
+
 $\overrightarrow{AB}\times\overrightarrow{AC}$ は三角形 $ABC$ の符号付き面積の 2 倍でもあり、$A,B,C$ が反時計回りに並ぶとき正になる.
 また、$A,B,C$ を巡回的に入れ替えても値は変わらず、2 点を入れ替えると符号が反転する.
 
@@ -95,14 +139,48 @@ $\boldsymbol b=\overrightarrow{AB}$, $\boldsymbol c=\overrightarrow{AC}$ とお�
 | $\boldsymbol b\times\boldsymbol c=0$, $\lvert\boldsymbol b\rvert<\lvert\boldsymbol c\rvert$ | $A\to B\to C$ の順に並ぶ（$B$ の先） | $-2$ |
 | それ以外 | 線分 $AB$ 上（端点を含む） | $0$ |
 
-表の戻り値を $\operatorname{ccw}(A,B,C)$ と書く. 戻り値の付け方は AOJ CGL_1_C や Spaghetti Source の `ccw` と同じである.
-$\operatorname{ccw}$ を使うと、線分 $AB$ と線分 $CD$ が（端点を含めて）共有点をもつ条件は
+表の戻り値を $\operatorname{ccw}(A,B,C)$ と書く. 戻り値の付け方は AOJ CGL_1_C の `ccw` と同じである.
 
-$$
-\operatorname{ccw}(A,B,C)\cdot\operatorname{ccw}(A,B,D)\le0\ \text{かつ}\ \operatorname{ccw}(C,D,A)\cdot\operatorname{ccw}(C,D,B)\le0
-$$
+図 2 は $A,B$ を固定したときの $C$ の位置と $\operatorname{ccw}(A,B,C)$ の値である. 直線 $AB$ の上側（有向直線 $AB$ の左側）が $+1$、下側（右側）が $-1$ で、直線 $AB$ 上は $A$ の後ろ・線分 $AB$ 上・$B$ の先の 3 つに分かれる.
 
-と書ける.
+<svg viewBox="0 0 480 240" role="img" aria-label="A, B を固定したときの C の位置と ccw(A,B,C) の値. 左側 +1, 右側 -1, A の後ろ +2, 線分 AB 上 0, B の先 -2" class="geo-figure">
+  <defs>
+    <marker id="ori-arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="479" height="239" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <rect x="1" y="1" width="478" height="119" class="geo-accent-fill" />
+  <line x1="10" y1="120" x2="470" y2="120" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4" stroke-opacity="0.7" />
+  <line x1="170" y1="120" x2="306" y2="120" stroke="currentColor" stroke-width="2.2" marker-end="url(#ori-arrow2)" />
+  <g fill="currentColor">
+    <circle cx="170" cy="120" r="4.5" />
+    <circle cx="310" cy="120" r="4.5" />
+  </g>
+  <g class="geo-accent" fill="none" stroke-width="2">
+    <circle cx="240" cy="55" r="5" />
+    <circle cx="240" cy="185" r="5" />
+    <circle cx="80" cy="120" r="5" />
+    <circle cx="245" cy="120" r="5" />
+    <circle cx="400" cy="120" r="5" />
+  </g>
+  <g fill="currentColor" font-size="17" font-family="serif" font-style="italic">
+    <text x="163" y="144">A</text>
+    <text x="303" y="144">B</text>
+  </g>
+  <g fill="currentColor" font-size="15" text-anchor="middle">
+    <text x="240" y="38">+1（左側）</text>
+    <text x="240" y="214">−1（右側）</text>
+    <text x="80" y="104">+2</text>
+    <text x="80" y="146">A の後ろ</text>
+    <text x="245" y="104">0</text>
+    <text x="245" y="146">線分 AB 上</text>
+    <text x="400" y="104">−2</text>
+    <text x="400" y="146">B の先</text>
+  </g>
+</svg>
+
+$\operatorname{ccw}$ を使った線分の交差判定は [直線と線分](../../geometry/line/) にまとめる.
 
 ## 5. 多角形の面積と向き
 
@@ -244,12 +322,6 @@ int ccw(const Point<T> &A, const Point<T> &B, const Point<T> &C) {
   if (dot(b, c) < 0) return +2;
   if (norm(b) < norm(c)) return -2;
   return 0;
-}
-
-// 線分 AB と線分 CD が共有点をもつか (端点を含む)
-template <class T>
-bool segments_intersect(const Point<T> &A, const Point<T> &B, const Point<T> &C, const Point<T> &D) {
-  return ccw(A, B, C) * ccw(A, B, D) <= 0 && ccw(C, D, A) * ccw(C, D, B) <= 0;
 }
 ```
 
