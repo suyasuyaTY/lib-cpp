@@ -40,7 +40,7 @@ export default defineConfig({
 			title: "suyasuyaty's library",
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/suyasuyaTY/lib-cpp' }],
 			locales: { root: { label: '日本語', lang: 'ja' } },
-			customCss: ['katex/dist/katex.min.css', './src/styles/math.css', './src/styles/figure.css'],
+			customCss: ['katex/dist/katex.min.css', './src/styles/math.css', './src/styles/figure.css', './src/styles/table.css'],
 			routeMiddleware: './src/routeMiddleware.ts',
 			components: {
 				Header: './src/components/Header.astro',

@@ -1,0 +1,22 @@
+/*
+ * 表はセルの中で折り返さず、表の幅が本文を超えたら表の中だけで横スクロールさせる.
+ * スクロールしても行の見出し（1 列目）が見えるように、1 列目は左端に固定する.
+ * （表を display: block; overflow: auto にする設定は Starlight 側にある）
+ */
+.sl-markdown-content table:not(:where(.not-content *)) {
+	max-width: 100%;
+}
+
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+	white-space: nowrap;
+}
+
+.sl-markdown-content :is(th:first-child, td:first-child):not(:where(.not-content *)) {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	/* 下を流れる列が透けないように背景を塗り、右端に境界線を引く */
+	background-color: var(--sl-color-bg);
+	padding-inline-end: 1rem;
+	box-shadow: inset -1px 0 0 var(--sl-color-gray-5);
+}
