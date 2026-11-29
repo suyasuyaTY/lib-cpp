@@ -2,7 +2,7 @@
 title: "Slope Trick"
 tags: [dp-optimization, convexity]
 sidebar:
-  order: 8
+  order: 9
 ---
 [Slope-Trick](https://ei1333.github.io/library/structure/others/slope-trick.hpp)
 

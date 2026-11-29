@@ -2,7 +2,7 @@
 title: "凸数列の min-plus 畳み込み"
 tags: [convolution, convexity]
 sidebar:
-  order: 10
+  order: 11
 ---
 ## 概要
 

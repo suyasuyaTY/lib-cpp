@@ -2,7 +2,7 @@
 title: "Convex Hull Trick"
 tags: [dp-optimization, convexity]
 sidebar:
-  order: 7
+  order: 8
 ---
 ## 概要
 

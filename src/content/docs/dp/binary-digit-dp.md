@@ -1,7 +1,7 @@
 ---
 title: "2 進数の下位桁から考える桁dp"
 sidebar:
-  order: 5
+  order: 6
 ---
 ## 概要
 

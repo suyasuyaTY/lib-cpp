@@ -2,7 +2,7 @@
 title: "グループ分けを1要素ずつ進める bit DP"
 tags: [bit-dp]
 sidebar:
-  order: 4
+  order: 5
 ---
 ## 概要
 
