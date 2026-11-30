@@ -54,6 +54,87 @@ $$
 で計算できるので、各段 $O(N)$、全体で $O(N \log N)$ 時間・空間である.
 段 $0$ では左右の半分の長さが $1$ なので、$\mathrm{table}_{0, i} = a_i$ となる.
 
+図 1 は $N=8$ のときの各段の $\mathrm{table}_{k,i}$ の中身である. 太い赤線がブロックの中央 $m$、太い黒線がブロックの境界で、塗った左半分には中央から左へ、灰色の右半分には中央から右へ伸ばした積が入る.
+
+<svg viewBox="0 0 530 262" role="img" aria-label="N = 8 の Disjoint Sparse Table の各段の中身. 太い赤線がブロックの中央, 太い黒線がブロックの境界. 破線の枠は prod(2, 7) で使う 2 つの値" class="geo-figure">
+  <rect x="0.5" y="0.5" width="529" height="261" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <g fill="currentColor">
+    <text x="105.0" y="42" text-anchor="middle" font-size="12" fill="currentColor">i=0</text>
+    <text x="159.0" y="42" text-anchor="middle" font-size="12" fill="currentColor">i=1</text>
+    <text x="213.0" y="42" text-anchor="middle" font-size="12" fill="currentColor">i=2</text>
+    <text x="267.0" y="42" text-anchor="middle" font-size="12" fill="currentColor">i=3</text>
+    <text x="321.0" y="42" text-anchor="middle" font-size="12" fill="currentColor">i=4</text>
+    <text x="375.0" y="42" text-anchor="middle" font-size="12" fill="currentColor">i=5</text>
+    <text x="429.0" y="42" text-anchor="middle" font-size="12" fill="currentColor">i=6</text>
+    <text x="483.0" y="42" text-anchor="middle" font-size="12" fill="currentColor">i=7</text>
+    <text x="66" y="85.0" text-anchor="end" font-size="13" fill="currentColor">段 2</text>
+    <rect x="78" y="60" width="54" height="40" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="105.0" y="83.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">0</tspan><tspan dy="-4"></tspan>⋯a<tspan dy="4" font-size="10">3</tspan><tspan dy="-4"></tspan></text>
+    <rect x="132" y="60" width="54" height="40" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="159.0" y="83.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"></tspan>⋯a<tspan dy="4" font-size="10">3</tspan><tspan dy="-4"></tspan></text>
+    <rect x="186" y="60" width="54" height="40" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="213.0" y="83.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"></tspan>⋯a<tspan dy="4" font-size="10">3</tspan><tspan dy="-4"></tspan></text>
+    <rect x="240" y="60" width="54" height="40" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="267.0" y="83.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">3</tspan><tspan dy="-4"></tspan></text>
+    <rect x="294" y="60" width="54" height="40" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="321.0" y="83.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">4</tspan><tspan dy="-4"></tspan></text>
+    <rect x="348" y="60" width="54" height="40" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="375.0" y="83.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">4</tspan><tspan dy="-4"></tspan>⋯a<tspan dy="4" font-size="10">5</tspan><tspan dy="-4"></tspan></text>
+    <rect x="402" y="60" width="54" height="40" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="429.0" y="83.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">4</tspan><tspan dy="-4"></tspan>⋯a<tspan dy="4" font-size="10">6</tspan><tspan dy="-4"></tspan></text>
+    <rect x="456" y="60" width="54" height="40" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="483.0" y="83.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">4</tspan><tspan dy="-4"></tspan>⋯a<tspan dy="4" font-size="10">7</tspan><tspan dy="-4"></tspan></text>
+    <line x1="294" y1="55" x2="294" y2="105" class="geo-accent" stroke-width="3" />
+    <line x1="78" y1="60" x2="78" y2="100" stroke="currentColor" stroke-width="2.2" />
+    <line x1="510" y1="60" x2="510" y2="100" stroke="currentColor" stroke-width="2.2" />
+    <text x="66" y="143.0" text-anchor="end" font-size="13" fill="currentColor">段 1</text>
+    <rect x="78" y="118" width="54" height="40" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="105.0" y="141.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">0</tspan><tspan dy="-4"></tspan>⋯a<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"></tspan></text>
+    <rect x="132" y="118" width="54" height="40" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="159.0" y="141.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"></tspan></text>
+    <rect x="186" y="118" width="54" height="40" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="213.0" y="141.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"></tspan></text>
+    <rect x="240" y="118" width="54" height="40" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="267.0" y="141.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"></tspan>⋯a<tspan dy="4" font-size="10">3</tspan><tspan dy="-4"></tspan></text>
+    <rect x="294" y="118" width="54" height="40" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="321.0" y="141.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">4</tspan><tspan dy="-4"></tspan>⋯a<tspan dy="4" font-size="10">5</tspan><tspan dy="-4"></tspan></text>
+    <rect x="348" y="118" width="54" height="40" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="375.0" y="141.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">5</tspan><tspan dy="-4"></tspan></text>
+    <rect x="402" y="118" width="54" height="40" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="429.0" y="141.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">6</tspan><tspan dy="-4"></tspan></text>
+    <rect x="456" y="118" width="54" height="40" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="483.0" y="141.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">6</tspan><tspan dy="-4"></tspan>⋯a<tspan dy="4" font-size="10">7</tspan><tspan dy="-4"></tspan></text>
+    <line x1="186" y1="113" x2="186" y2="163" class="geo-accent" stroke-width="3" />
+    <line x1="402" y1="113" x2="402" y2="163" class="geo-accent" stroke-width="3" />
+    <line x1="78" y1="118" x2="78" y2="158" stroke="currentColor" stroke-width="2.2" />
+    <line x1="294" y1="118" x2="294" y2="158" stroke="currentColor" stroke-width="2.2" />
+    <line x1="510" y1="118" x2="510" y2="158" stroke="currentColor" stroke-width="2.2" />
+    <text x="66" y="201.0" text-anchor="end" font-size="13" fill="currentColor">段 0</text>
+    <rect x="78" y="176" width="54" height="40" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="105.0" y="199.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">0</tspan><tspan dy="-4"></tspan></text>
+    <rect x="132" y="176" width="54" height="40" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="159.0" y="199.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"></tspan></text>
+    <rect x="186" y="176" width="54" height="40" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="213.0" y="199.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"></tspan></text>
+    <rect x="240" y="176" width="54" height="40" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="267.0" y="199.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">3</tspan><tspan dy="-4"></tspan></text>
+    <rect x="294" y="176" width="54" height="40" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="321.0" y="199.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">4</tspan><tspan dy="-4"></tspan></text>
+    <rect x="348" y="176" width="54" height="40" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="375.0" y="199.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">5</tspan><tspan dy="-4"></tspan></text>
+    <rect x="402" y="176" width="54" height="40" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="429.0" y="199.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">6</tspan><tspan dy="-4"></tspan></text>
+    <rect x="456" y="176" width="54" height="40" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="483.0" y="199.0" text-anchor="middle" font-size="14" fill="currentColor">a<tspan dy="4" font-size="10">7</tspan><tspan dy="-4"></tspan></text>
+    <rect x="188" y="62" width="50" height="36" fill="none" class="geo-accent" stroke-width="2.5" stroke-dasharray="4 3" />
+    <rect x="404" y="62" width="50" height="36" fill="none" class="geo-accent" stroke-width="2.5" stroke-dasharray="4 3" />
+    <rect x="78" y="236" width="16" height="12" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="100" y="247" text-anchor="start" font-size="12" fill="currentColor">左半分: 中央から左へ伸ばした積</text>
+    <rect x="308" y="236" width="16" height="12" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="330" y="247" text-anchor="start" font-size="12" fill="currentColor">右半分: 中央から右へ伸ばした積</text>
+  </g>
+</svg>
+
 ### 3.2. 区間積
 
 $[l, r)$ の積を、閉区間 $[l, r-1]$ として考える. $l = r - 1$ なら $a_l$ を返せばよいので、$l < r - 1$ とする.
@@ -81,6 +162,8 @@ $k$ は $l$ と $r - 1$ が異なる最上位のビットなので、ビット $
 ビット $k$ は異なり、上位のビットが等しいうえで $l < r - 1$ なので、$l$ のビット $k$ が $0$、$r - 1$ のビット $k$ が $1$ である. よって $l$ は左半分、$r - 1$ は右半分にある. $\square$
 
 </details>
+
+例えば $l=2$, $r=7$ なら $l\oplus(r-1)=2\oplus6=4$ で $k=2$ となり、$a_2\cdots a_6=\mathrm{table}_{2,2}\cdot\mathrm{table}_{2,6}=(a_2a_3)\cdot(a_4a_5a_6)$ である（図 1 の破線の枠）.
 
 最上位ビットは `std::bit_width(l ^ (r - 1)) - 1` で $O(1)$ で求まるので、クエリは $O(1)$（演算 1 回）である.
 

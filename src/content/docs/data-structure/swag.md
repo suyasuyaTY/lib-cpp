@@ -16,7 +16,6 @@ sidebar:
 | 全体の積（`all_prod`） | $O(1)$ |
 
 区間の左端・右端がともに単調に動く「しゃくとり法」で、区間の積を取りながら進めたいときに使う.
-演算が min / max なら [スライド最小値](../../data-structure/sliding-window-extrema/) でもよい.
 
 ## 2. 前提知識
 

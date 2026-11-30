@@ -79,6 +79,193 @@ Wavelet Tree はノードごとに 0/1 列を持つので、実装が面倒に�
 こうしても、各ノードの要素は段の列の中で連続する区間をなし、ノード内では元の添字順のままである.
 高さ $h+1$ の段の列の各要素について、ビット $h$ を並べた 0/1 列を $b^{(h)}$ とする. $b^{(h)}$ の $0$ の個数を $z_h$ とおく.
 
+図 1 は $A=(5,2,7,1,5,6,0,3)$（$H=3$）の各段の列と $b^{(h)}$ である. 実線は $b^{(h)}$ が $0$ の要素、破線は $1$ の要素の移り先を表す. 例えば高さ 3 の段（$A$ そのもの）で $b^{(2)}$ が $0$ の $2,1,0,3$ が前に、$1$ の $5,7,5,6$ が後ろに、それぞれ元の順のまま並んで高さ 2 の段になる.
+
+<svg viewBox="0 0 530 392" role="img" aria-label="A = (5, 2, 7, 1, 5, 6, 0, 3) の Wavelet Matrix. 各段で, ビットが 0 の要素を前に, 1 の要素を後ろに順序を保って並べ替える" class="geo-figure">
+  <rect x="0.5" y="0.5" width="529" height="391" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <g fill="currentColor">
+    <text x="100" y="28" text-anchor="end" font-size="13" fill="currentColor"></text>
+    <text x="133.0" y="30" text-anchor="middle" font-size="11" fill="currentColor">0</text>
+    <text x="179.0" y="30" text-anchor="middle" font-size="11" fill="currentColor">1</text>
+    <text x="225.0" y="30" text-anchor="middle" font-size="11" fill="currentColor">2</text>
+    <text x="271.0" y="30" text-anchor="middle" font-size="11" fill="currentColor">3</text>
+    <text x="317.0" y="30" text-anchor="middle" font-size="11" fill="currentColor">4</text>
+    <text x="363.0" y="30" text-anchor="middle" font-size="11" fill="currentColor">5</text>
+    <text x="409.0" y="30" text-anchor="middle" font-size="11" fill="currentColor">6</text>
+    <text x="455.0" y="30" text-anchor="middle" font-size="11" fill="currentColor">7</text>
+    <text x="100" y="58.0" text-anchor="end" font-size="12" fill="currentColor">A（高さ 3）</text>
+    <text x="100" y="84.0" text-anchor="end" font-size="12" fill="currentColor">b⁽²⁾</text>
+    <rect x="110" y="40" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="133.0" y="58.0" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <text x="133.0" y="58.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="110" y="66" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="133.0" y="84.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="156" y="40" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="179.0" y="58.0" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <text x="179.0" y="58.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="156" y="66" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="179.0" y="84.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <rect x="202" y="40" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="225.0" y="58.0" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <text x="225.0" y="58.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="202" y="66" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="225.0" y="84.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="248" y="40" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="271.0" y="58.0" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <text x="271.0" y="58.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="248" y="66" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="271.0" y="84.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <rect x="294" y="40" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="317.0" y="58.0" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <text x="317.0" y="58.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="294" y="66" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="317.0" y="84.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="340" y="40" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="363.0" y="58.0" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <text x="363.0" y="58.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="340" y="66" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="363.0" y="84.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="386" y="40" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="409.0" y="58.0" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <text x="409.0" y="58.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="386" y="66" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="409.0" y="84.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <rect x="432" y="40" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="455.0" y="58.0" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <text x="455.0" y="58.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="432" y="66" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="455.0" y="84.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <text x="488" y="84.0" text-anchor="start" font-size="12" fill="currentColor">z₂ = 4</text>
+    <line x1="133.0" y1="95" x2="317.0" y2="139" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="179.0" y1="95" x2="133.0" y2="139" stroke="currentColor" stroke-width="1.4" />
+    <line x1="225.0" y1="95" x2="363.0" y2="139" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="271.0" y1="95" x2="179.0" y2="139" stroke="currentColor" stroke-width="1.4" />
+    <line x1="317.0" y1="95" x2="409.0" y2="139" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="363.0" y1="95" x2="455.0" y2="139" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="409.0" y1="95" x2="225.0" y2="139" stroke="currentColor" stroke-width="1.4" />
+    <line x1="455.0" y1="95" x2="271.0" y2="139" stroke="currentColor" stroke-width="1.4" />
+    <text x="100" y="160.0" text-anchor="end" font-size="12" fill="currentColor">高さ 2</text>
+    <text x="100" y="186.0" text-anchor="end" font-size="12" fill="currentColor">b⁽¹⁾</text>
+    <rect x="110" y="142" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="133.0" y="160.0" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <text x="133.0" y="160.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="110" y="168" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="133.0" y="186.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="156" y="142" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="179.0" y="160.0" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <text x="179.0" y="160.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="156" y="168" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="179.0" y="186.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <rect x="202" y="142" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="225.0" y="160.0" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <text x="225.0" y="160.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="202" y="168" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="225.0" y="186.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <rect x="248" y="142" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="271.0" y="160.0" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <text x="271.0" y="160.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="248" y="168" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="271.0" y="186.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="294" y="142" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="317.0" y="160.0" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <text x="317.0" y="160.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="294" y="168" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="317.0" y="186.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <rect x="340" y="142" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="363.0" y="160.0" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <text x="363.0" y="160.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="340" y="168" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="363.0" y="186.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="386" y="142" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="409.0" y="160.0" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <text x="409.0" y="160.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="386" y="168" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="409.0" y="186.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <rect x="432" y="142" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="455.0" y="160.0" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <text x="455.0" y="160.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="432" y="168" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="455.0" y="186.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <text x="488" y="186.0" text-anchor="start" font-size="12" fill="currentColor">z₁ = 4</text>
+    <line x1="133.0" y1="197" x2="317.0" y2="241" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="179.0" y1="197" x2="133.0" y2="241" stroke="currentColor" stroke-width="1.4" />
+    <line x1="225.0" y1="197" x2="179.0" y2="241" stroke="currentColor" stroke-width="1.4" />
+    <line x1="271.0" y1="197" x2="363.0" y2="241" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="317.0" y1="197" x2="225.0" y2="241" stroke="currentColor" stroke-width="1.4" />
+    <line x1="363.0" y1="197" x2="409.0" y2="241" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="409.0" y1="197" x2="271.0" y2="241" stroke="currentColor" stroke-width="1.4" />
+    <line x1="455.0" y1="197" x2="455.0" y2="241" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <text x="100" y="262.0" text-anchor="end" font-size="12" fill="currentColor">高さ 1</text>
+    <text x="100" y="288.0" text-anchor="end" font-size="12" fill="currentColor">b⁽⁰⁾</text>
+    <rect x="110" y="244" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="133.0" y="262.0" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <text x="133.0" y="262.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="110" y="270" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="133.0" y="288.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="156" y="244" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="179.0" y="262.0" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <text x="179.0" y="262.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="156" y="270" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="179.0" y="288.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <rect x="202" y="244" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="225.0" y="262.0" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <text x="225.0" y="262.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="202" y="270" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="225.0" y="288.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="248" y="244" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="271.0" y="262.0" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <text x="271.0" y="262.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="248" y="270" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="271.0" y="288.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="294" y="244" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="317.0" y="262.0" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <text x="317.0" y="262.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="294" y="270" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="317.0" y="288.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <rect x="340" y="244" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="363.0" y="262.0" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <text x="363.0" y="262.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="340" y="270" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="363.0" y="288.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="386" y="244" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="409.0" y="262.0" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+    <text x="409.0" y="262.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="386" y="270" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="409.0" y="288.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">1</text>
+    <rect x="432" y="244" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="455.0" y="262.0" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <text x="455.0" y="262.0" text-anchor="middle" font-size="1" fill="currentColor"></text>
+    <rect x="432" y="270" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="455.0" y="288.0" text-anchor="middle" font-size="13" font-family="monospace" fill="currentColor">0</text>
+    <text x="488" y="288.0" text-anchor="start" font-size="12" fill="currentColor">z₀ = 3</text>
+    <line x1="133.0" y1="299" x2="271.0" y2="343" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="179.0" y1="299" x2="133.0" y2="343" stroke="currentColor" stroke-width="1.4" />
+    <line x1="225.0" y1="299" x2="317.0" y2="343" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="271.0" y1="299" x2="363.0" y2="343" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="317.0" y1="299" x2="179.0" y2="343" stroke="currentColor" stroke-width="1.4" />
+    <line x1="363.0" y1="299" x2="409.0" y2="343" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="409.0" y1="299" x2="455.0" y2="343" class="geo-accent" stroke-dasharray="5 3" stroke-width="1.4" />
+    <line x1="455.0" y1="299" x2="225.0" y2="343" stroke="currentColor" stroke-width="1.4" />
+    <text x="100" y="364.0" text-anchor="end" font-size="12" fill="currentColor">高さ 0</text>
+    <rect x="110" y="346" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="133.0" y="364.0" text-anchor="middle" font-size="13" fill="currentColor">0</text>
+    <rect x="156" y="346" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="179.0" y="364.0" text-anchor="middle" font-size="13" fill="currentColor">2</text>
+    <rect x="202" y="346" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="225.0" y="364.0" text-anchor="middle" font-size="13" fill="currentColor">6</text>
+    <rect x="248" y="346" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="271.0" y="364.0" text-anchor="middle" font-size="13" fill="currentColor">1</text>
+    <rect x="294" y="346" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="317.0" y="364.0" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <rect x="340" y="346" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="363.0" y="364.0" text-anchor="middle" font-size="13" fill="currentColor">5</text>
+    <rect x="386" y="346" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="409.0" y="364.0" text-anchor="middle" font-size="13" fill="currentColor">3</text>
+    <rect x="432" y="346" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" />
+    <text x="455.0" y="364.0" text-anchor="middle" font-size="13" fill="currentColor">7</text>
+  </g>
+</svg>
+
 ### 5.2. 子の区間
 
 <a id="claim-5-1"></a>

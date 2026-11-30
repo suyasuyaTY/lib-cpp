@@ -11,7 +11,7 @@ sidebar:
 - 2 頂点の差 $p(b) - p(a)$ が制約から決まるか（連結か）、決まるならその値
 - 新しい制約がこれまでの制約と矛盾しないか
 
-を答えるデータ構造. [Union-Find](../../data-structure/union-find/) の各辺に重みを持たせて実現する.
+を答えるデータ構造. Union-Find（[AtCoder Library の `dsu`](https://atcoder.github.io/ac-library/production/document_ja/dsu.html)）の各辺に重みを持たせて実現する.
 
 | 操作 | 計算量 |
 | --- | --- |
@@ -25,7 +25,7 @@ sidebar:
 
 ## 2. 前提知識
 
-- [Union-Find](../../data-structure/union-find/): union by size と経路圧縮.
+- Union-Find（[AtCoder Library の `dsu`](https://atcoder.github.io/ac-library/production/document_ja/dsu.html)）: union by size と経路圧縮.
 - [ポテンシャル](../../graph/potential/): 頂点に値を割り当てて、辺の重みを差で表す考え方.
 
 ## 3. 重み付き Union-Find
