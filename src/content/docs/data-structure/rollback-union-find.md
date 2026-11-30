@@ -6,7 +6,7 @@ sidebar:
 ---
 ## 1. 概要
 
-[Union-Find](../../data-structure/union-find/) に、直前の `merge` を取り消す `undo` と、記録した状態まで戻す `rollback` を付けたもの.
+Union-Find（[AtCoder Library の `dsu`](https://atcoder.github.io/ac-library/production/document_ja/dsu.html)）に、直前の `merge` を取り消す `undo` と、記録した状態まで戻す `rollback` を付けたもの.
 辺の追加しかできない Union-Find で、分割統治などと組み合わせて「辺を追加して、あとで取り除く」処理を行える.
 
 | 操作 | 計算量 |
@@ -21,7 +21,7 @@ sidebar:
 
 ## 2. 前提知識
 
-- [Union-Find](../../data-structure/union-find/): union by size と経路圧縮、根付き森による表現.
+- Union-Find（[AtCoder Library の `dsu`](https://atcoder.github.io/ac-library/production/document_ja/dsu.html)）: union by size と経路圧縮、根付き森による表現.
 
 ## 3. Rollback 付き Union-Find
 

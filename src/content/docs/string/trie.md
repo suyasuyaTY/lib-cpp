@@ -28,6 +28,62 @@ sidebar:
 
 根から頂点 $v$ への辺のラベルを順に並べると、$v$ に対応する接頭辞になる. 頂点数は $1+\sum_{s\in S}|s|$ 以下である.
 
+図 1 は $S=\lbrace\texttt{an},\texttt{and},\texttt{ant},\texttt{be},\texttt{bed}\rbrace$ の Trie で、各頂点の横に対応する接頭辞を書いた. 二重円は印の付いた頂点で、円の中の数は 3.2 節の $\mathrm{common}(v)$ である.
+
+<svg viewBox="0 0 500 305" role="img" aria-label="an, and, ant, be, bed の 5 語を入れた Trie. 円の中の数はその頂点を通る単語の個数で, 二重円は単語の終わり" class="geo-figure">
+  <defs>
+    <marker id="trie-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" style="fill:currentColor" />
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="499" height="304" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <g fill="currentColor">
+    <path d="M 236.4,50.2 L 164.8,103.9" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#trie-a)" />
+    <path d="M 150.0,132.0 L 150.0,171.5" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#trie-a)" />
+    <path d="M 140.4,204.0 L 105.5,254.8" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#trie-a)" />
+    <path d="M 159.6,204.0 L 194.5,254.8" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#trie-a)" />
+    <path d="M 263.6,50.2 L 335.2,103.9" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#trie-a)" />
+    <path d="M 350.0,132.0 L 350.0,171.5" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#trie-a)" />
+    <path d="M 350.0,207.0 L 350.0,251.5" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#trie-a)" />
+    <circle cx="250" cy="40" r="17" style="fill:var(--sl-color-bg)" stroke="currentColor" stroke-width="1.6" />
+    <text x="250" y="45" text-anchor="middle" font-size="14">5</text>
+    <circle cx="150" cy="115" r="17" style="fill:var(--sl-color-bg)" stroke="currentColor" stroke-width="1.6" />
+    <text x="150" y="120" text-anchor="middle" font-size="14">3</text>
+    <text x="174" y="120" text-anchor="start" font-size="13" font-family="monospace" fill="currentColor">a</text>
+    <circle cx="150" cy="190" r="17" style="fill:var(--sl-color-bg)" stroke="currentColor" stroke-width="1.6" />
+    <circle cx="150" cy="190" r="13" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="150" y="195" text-anchor="middle" font-size="14">3</text>
+    <text x="174" y="195" text-anchor="start" font-size="13" font-family="monospace" fill="currentColor">an</text>
+    <circle cx="95" cy="270" r="17" style="fill:var(--sl-color-bg)" stroke="currentColor" stroke-width="1.6" />
+    <circle cx="95" cy="270" r="13" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="95" y="275" text-anchor="middle" font-size="14">1</text>
+    <text x="71" y="275" text-anchor="end" font-size="13" font-family="monospace" fill="currentColor">and</text>
+    <circle cx="205" cy="270" r="17" style="fill:var(--sl-color-bg)" stroke="currentColor" stroke-width="1.6" />
+    <circle cx="205" cy="270" r="13" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="205" y="275" text-anchor="middle" font-size="14">1</text>
+    <text x="229" y="275" text-anchor="start" font-size="13" font-family="monospace" fill="currentColor">ant</text>
+    <circle cx="350" cy="115" r="17" style="fill:var(--sl-color-bg)" stroke="currentColor" stroke-width="1.6" />
+    <text x="350" y="120" text-anchor="middle" font-size="14">2</text>
+    <text x="374" y="120" text-anchor="start" font-size="13" font-family="monospace" fill="currentColor">b</text>
+    <circle cx="350" cy="190" r="17" style="fill:var(--sl-color-bg)" stroke="currentColor" stroke-width="1.6" />
+    <circle cx="350" cy="190" r="13" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="350" y="195" text-anchor="middle" font-size="14">2</text>
+    <text x="374" y="195" text-anchor="start" font-size="13" font-family="monospace" fill="currentColor">be</text>
+    <circle cx="350" cy="270" r="17" style="fill:var(--sl-color-bg)" stroke="currentColor" stroke-width="1.6" />
+    <circle cx="350" cy="270" r="13" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <text x="350" y="275" text-anchor="middle" font-size="14">1</text>
+    <text x="374" y="275" text-anchor="start" font-size="13" font-family="monospace" fill="currentColor">bed</text>
+    <text x="276" y="45" text-anchor="start" font-size="12" fill="currentColor">(根)</text>
+    <text x="193.1" y="72.7" text-anchor="middle" font-family="monospace" font-size="15">a</text>
+    <text x="162.0" y="157.1" text-anchor="middle" font-family="monospace" font-size="15">n</text>
+    <text x="112.8" y="227.9" text-anchor="middle" font-family="monospace" font-size="15">d</text>
+    <text x="187.2" y="227.9" text-anchor="middle" font-family="monospace" font-size="15">t</text>
+    <text x="306.9" y="72.7" text-anchor="middle" font-family="monospace" font-size="15">b</text>
+    <text x="362.0" y="157.1" text-anchor="middle" font-family="monospace" font-size="15">e</text>
+    <text x="362.0" y="234.6" text-anchor="middle" font-family="monospace" font-size="15">d</text>
+  </g>
+</svg>
+
 ### 3.2. 操作
 
 文字列 $s$ について、根から $s$ の文字を 1 文字ずつ読んで辺を辿る.
