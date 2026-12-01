@@ -1,23 +1,23 @@
 ---
 title: "平方分割"
 tags: [range-query, point-update, sqrt]
+status: verified
 sidebar:
   order: 9
 ---
 ## 1. 概要
 
 長さ $N$ の列を、長さ $B \approx \sqrt{N}$ のブロックに分けて、ブロックごとの総積を持つデータ構造.
-**可換群**に限ると、一点更新を $O(1)$、区間積を $O(\sqrt{N})$ で行える.
+**可換群**の場合、計算量は次のようになる.
 
-| 操作 | 計算量 |
-| --- | --- |
-| 一点更新（`add` / `set`） | $O(1)$ |
-| 一点取得（`get`） | $O(1)$ |
-| 区間積（`prod`） | $O(\sqrt{N})$ |
-| 二分探索（`max_right`） | $O(\sqrt{N})$ |
+| 関数 | 計算量 | 操作 |
+| --- | --- | --- |
+| `add` / `set` | $O(1)$ | 一点更新 |
+| `get` | $O(1)$ | 一点取得 |
+| `prod` | $O(\sqrt{N})$ | 区間積 |
+| `max_right` | $O(\sqrt{N})$ | 二分探索 |
 
 セグメント木（更新・取得とも $O(\log N)$）と比べて**更新が軽く取得が重い**ので、更新回数が取得回数よりずっと多いときに有利になる.
-代表例は [Mo's algorithm](../../offline-algorithm/mo-algorithm/) で、追加・削除が $O(N\sqrt{Q})$ 回、取得が $Q$ 回しか起きない.
 
 ## 2. 前提知識
 
@@ -26,8 +26,6 @@ sidebar:
   - 単位元 $e$ がある: $a \cdot e = e \cdot a = a$
   - 逆元 $a^{-1}$ がある: $a \cdot a^{-1} = a^{-1} \cdot a = e$
   - 交換法則: $a \cdot b = b \cdot a$
-
-  例: 整数の加算（逆元は $-a$）、XOR（逆元は $a$ 自身）、$\bmod p$ での $0$ 以外の乗算.
 
 ## 3. 平方分割
 
@@ -57,12 +55,7 @@ $[l, r)$ の積は、次の 3 つに分けて左から掛ける.
 $a_p$ を含むブロックを $j = \lfloor p/B \rfloor$ とする.
 
 - **`add`**（$a_p \leftarrow a_p \cdot x$）: $\mathrm{block}_j \leftarrow \mathrm{block}_j \cdot x$.
-  ブロックの途中にある $a_p$ に $x$ を掛けたものを、ブロック全体の後ろに掛けて済ませるので、**交換法則**が必要.
 - **`set`**（$a_p \leftarrow x$）: $\mathrm{block}_j \leftarrow \mathrm{block}_j \cdot x \cdot a_p^{-1}$.
-  古い値を取り除くために、さらに**逆元**が必要.
-
-どちらも $O(1)$ である.
-可換モノイド（逆元なし）でも `set` はブロックを作り直せば $O(B)$ でできるが、それならセグメント木を使えばよいので、ここでは扱わない.
 
 ### 3.4. 二分探索
 
@@ -70,8 +63,6 @@ $f(e) = \text{true}$ で、$f(a_l \cdots a_{r-1})$ が $r$ について単調（
 
 区間積と同じ 3 つの部分を左から見ていく. ブロック単位で進めるところは、ブロックを丸ごと掛けても $f$ が true のままなら進み、false になったらそのブロックの中を 1 要素ずつ見る.
 これも $O(B + N/B) = O(\sqrt{N})$ である.
-
-例えば各値の出現回数を持てば、「累積の出現回数が $k$ を超える最小の値」、つまり $k$ 番目に小さい値が求まる.
 
 ## 4. 参考資料
 
@@ -181,16 +172,4 @@ struct sqrt_decomposition {
   S all;     // 全要素の積
   vector<S> data, block;
 };
-```
-
-使用例（加算）:
-
-```cpp
-long long op(long long a, long long b) { return a + b; }
-long long e() { return 0; }
-long long inv(long long a) { return -a; }
-
-sqrt_decomposition<long long, op, e, inv> sd(n);
-sd.add(p, 1);                                                   // 値 p の出現回数を増やす
-int kth = sd.max_right(0, [&](long long s) { return s <= k; });  // 0-indexed で k 番目に小さい値
 ```

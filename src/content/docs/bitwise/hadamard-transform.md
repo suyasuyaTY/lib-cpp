@@ -15,11 +15,11 @@ $$
 を、**アダマール変換**（Walsh–Hadamard 変換）を使って高速に計算する.
 アダマール変換は XOR 畳み込みを各点ごとの積に変えるので、「変換 → 各点で掛ける → 逆変換」で求まる.
 
-| 操作 | 計算量 |
-| --- | --- |
-| アダマール変換（`hadamard_transform`） | $O(n 2^n)$ |
-| 逆変換（`inverse_hadamard_transform`） | $O(n 2^n)$ |
-| XOR 畳み込み（`xor_convolution`） | $O(n 2^n)$ |
+| 関数 | 計算量 | 操作 |
+| --- | --- | --- |
+| `hadamard_transform` | $O(n 2^n)$ | アダマール変換 |
+| `inverse_hadamard_transform` | $O(n 2^n)$ | 逆変換 |
+| `xor_convolution` | $O(n 2^n)$ | XOR 畳み込み |
 
 定義どおりに計算すると $O(4^n)$ かかる. 列の長さを $N = 2^n$ と書けば、$O(N^2)$ が $O(N \log N)$ になる.
 

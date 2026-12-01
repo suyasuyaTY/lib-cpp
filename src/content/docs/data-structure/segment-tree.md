@@ -11,8 +11,8 @@ AtCoder Library（ACL）の `segtree` / `lazy_segtree` に渡す**モノイド**
 
 | 道具 | できること | 設計するもの |
 | --- | --- | --- |
-| `segtree<S, op, e>` | 一点更新・区間積 $O(\log N)$ | モノイド $(S, \mathrm{op}, e)$ |
-| `lazy_segtree<S, op, e, F, mapping, composition, id>` | 区間作用・区間積 $O(\log N)$ | モノイド $S$ と、$S$ への作用 $F$ |
+| `segtree` | 一点更新・区間積 $O(\log N)$ | モノイド $(S, \mathrm{op}, e)$ |
+| `lazy_segtree` | 区間作用・区間積 $O(\log N)$ | モノイド $S$ と、$S$ への作用 $F$ |
 
 欲しい値がそのままモノイドにならないときは、**区間の情報を増やして準同型にする**（3 章）.
 区間更新がそのまま作用にならないときは、**値と更新を行列などで表して合成を閉じさせる**（4 章）.

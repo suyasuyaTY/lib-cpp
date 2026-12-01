@@ -1,6 +1,7 @@
 ---
 title: "Rollback 付き Union-Find"
 tags: [union-find, offline]
+status: verified
 sidebar:
   order: 18
 ---
@@ -9,13 +10,13 @@ sidebar:
 Union-Find（[AtCoder Library の `dsu`](https://atcoder.github.io/ac-library/production/document_ja/dsu.html)）に、直前の `merge` を取り消す `undo` と、記録した状態まで戻す `rollback` を付けたもの.
 辺の追加しかできない Union-Find で、分割統治などと組み合わせて「辺を追加して、あとで取り除く」処理を行える.
 
-| 操作 | 計算量 |
-| --- | --- |
-| 辺の追加（`merge`） | $O(\log N)$ |
-| 連結判定・リーダー・サイズ（`same`, `leader`, `size`） | $O(\log N)$ |
-| 直前の merge の取り消し（`undo`） | $O(1)$ |
-| 状態の記録（`snapshot`, `get_state`） | $O(1)$ |
-| 記録した状態に戻す（`rollback`） | $O(\text{取り消す merge の回数})$ |
+| 関数 | 計算量 | 操作 |
+| --- | --- | --- |
+| `merge` | $O(\log N)$ | 辺の追加 |
+| `same`, `leader`, `size` | $O(\log N)$ | 連結判定・リーダー・サイズ |
+| `undo` | $O(1)$ | 直前の merge の取り消し |
+| `snapshot`, `get_state` | $O(1)$ | 状態の記録 |
+| `rollback` | $O(\text{取り消す merge の回数})$ | 記録した状態に戻す |
 
 取り消せるのは**最後に行った merge から順に**だけである（スタック的な取り消し）.
 
