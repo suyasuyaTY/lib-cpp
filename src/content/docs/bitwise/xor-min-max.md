@@ -23,13 +23,13 @@ XOR 自体は bit ごとに計算できるが、最適化では「各 bit の選
 
 binary trie の操作ごとの計算量は次の通り.
 
-| 操作 | 計算量 |
-| --- | --- |
-| 追加・削除（`insert` / `erase`） | $O(B)$ |
-| 個数（`count`） | $O(B)$ |
-| XOR の最小値・最大値（`min_xor` / `max_xor`） | $O(B)$ |
-| XOR した値の $k$ 番目（`kth_xor`） | $O(B)$ |
-| XOR した値が $y$ 未満の個数（`count_less_xor`） | $O(B)$ |
+| 関数 | 計算量 | 操作 |
+| --- | --- | --- |
+| `insert` / `erase` | $O(B)$ | 追加・削除 |
+| `count` | $O(B)$ | 個数 |
+| `min_xor` / `max_xor` | $O(B)$ | XOR の最小値・最大値 |
+| `kth_xor` | $O(B)$ | XOR した値の $k$ 番目 |
+| `count_less_xor` | $O(B)$ | XOR した値が $y$ 未満の個数 |
 
 ## 2. 前提知識
 

@@ -1,6 +1,7 @@
 ---
-title: "区間を管理する set（Interval Set）"
+title: "Interval Set"
 tags: [interval]
+status: verified
 sidebar:
   order: 15
 ---
@@ -9,12 +10,12 @@ sidebar:
 整数の半開区間 $[l, r)$ の追加・削除を、区間の組 $(l, r)$ の `set` で管理するデータ構造.
 重なる区間や隣接する区間は併合し、常に**互いに離れた区間だけ**を左端の昇順に保持する.
 
-| 操作 | 計算量 |
-| --- | --- |
-| 区間の追加（`insert(l, r)`） | 償却 $O(\log Q)$ |
-| 区間の削除（`erase(l, r)`） | 償却 $O(\log Q)$ |
-| 点 $x$ を含む区間の取得（`get(x)`, `covered(x)`） | $O(\log Q)$ |
-| $x$ 以上で覆われていない最小の値（`mex(x)`） | $O(\log Q)$ |
+| 関数 | 計算量 | 操作 |
+| --- | --- | --- |
+| `insert(l, r)` | 償却 $O(\log Q)$ | 区間の追加 |
+| `erase(l, r)` | 償却 $O(\log Q)$ | 区間の削除 |
+| `get(x)`, `covered(x)` | $O(\log Q)$ | 点 $x$ を含む区間の取得 |
+| `mex(x)` | $O(\log Q)$ | $x$ 以上で覆われていない最小の値 |
 
 $Q$ はそれまでの追加・削除の回数である. 座標は大きくてもよく、座標圧縮もいらない.
 
@@ -176,16 +177,4 @@ struct interval_set {
   static constexpr T INF_R = numeric_limits<T>::max();
   set<pair<T, T>> s;  // (左端, 右端). 番兵 (INF_L, INF_L), (INF_R, INF_R) を含む
 };
-```
-
-使用例:
-
-```cpp
-interval_set<long long> st;
-st.insert(1, 3);
-st.insert(3, 5);           // [1, 5) に併合される
-st.erase(2, 4);            // [1, 2), [4, 5) に分かれる
-st.covered(4);             // true
-auto [l, r] = st.get(4);   // [4, 5)
-st.mex(1);                 // 2
 ```

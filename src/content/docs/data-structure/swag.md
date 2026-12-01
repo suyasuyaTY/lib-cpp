@@ -1,6 +1,7 @@
 ---
 title: "SWAG（Sliding Window Aggregation）"
 tags: [sliding-window, monoid]
+status: verified
 sidebar:
   order: 12
 ---
@@ -9,17 +10,20 @@ sidebar:
 キューに入っている要素全体の積（集約値）を高速に求めるデータ構造.
 モノイドであれば何でもよく、min / max / sum / gcd のほか、行列積やアフィン変換の合成のような**非可換な演算**でも使える.
 
-| 操作 | 計算量 |
-| --- | --- |
-| 末尾に追加（`push`） | $O(1)$ |
-| 先頭を削除（`pop`） | 償却 $O(1)$ |
-| 全体の積（`all_prod`） | $O(1)$ |
+| 関数 | 計算量 | 操作 |
+| --- | --- | --- |
+| `push` | $O(1)$ | 末尾に追加 |
+| `pop` | 償却 $O(1)$ | 先頭を削除 |
+| `all_prod` | $O(1)$ | 全体の積 |
 
 区間の左端・右端がともに単調に動く「しゃくとり法」で、区間の積を取りながら進めたいときに使う.
 
 ## 2. 前提知識
 
-- **モノイド**: 集合 $S$ と二項演算 $\cdot$ の組で、結合法則 $(a \cdot b) \cdot c = a \cdot (b \cdot c)$ と単位元 $e$（$a \cdot e = e \cdot a = a$）をもつもの. 交換法則は仮定しない.
+- **モノイド** $(S, \cdot, e)$: 集合 $S$ と二項演算 $\cdot$ の組で、次を満たすもの.
+  - 結合法則: $(x \cdot y) \cdot z = x \cdot (y \cdot z)$
+  - 単位元 $e$ をもつ: $x \cdot e = e \cdot x = x$
+  - 交換法則は要らない.
 - **スタック**: 末尾への追加と末尾からの削除が $O(1)$ でできる列.
 
 ## 3. SWAG
@@ -28,8 +32,50 @@ sidebar:
 
 キューの中身を $q_1, q_2, \dots, q_n$（$q_1$ が先頭）とし、これを前半 $q_1, \dots, q_k$ と後半 $q_{k+1}, \dots, q_n$ に分けて、2 つのスタックで持つ.
 
-- **front**: 前半を、**先頭 $q_1$ がスタックの一番上**になるように持つ（底から $q_k, q_{k-1}, \dots, q_1$）. `pop` はここの一番上を取り除く.
-- **back**: 後半を、**末尾 $q_n$ がスタックの一番上**になるように持つ（底から $q_{k+1}, \dots, q_n$）. `push` はここに積む.
+- **front**: 前半を、**先頭 $q_1$ がスタックの一番上**になるように持つ. 
+- **back**: 後半を、**末尾 $q_n$ がスタックの一番上**になるように持つ. 
+
+図 1 は $n=7$, $k=3$ の例である. 上の段が front、下の段が back で、どちらも左が底、右が一番上である. front は底から $q_3, q_2, q_1$ と積まれ、一番上の $q_1$ を `pop` で取り除く. back は底から $q_4,\dots,q_7$ と積まれ、`push` で右に積む.
+
+<svg viewBox="0 0 470 240" role="img" aria-label="SWAG の 2 つのスタック. 上の段の front は左が底で q3, q2, q1 の順に並び一番上は q1. 下の段の back は左が底で q4 から q7 の順に並び一番上は q7. front の各マスには底までの積 F_i を, back は全体の積 B を持つ" class="geo-figure">
+  <defs>
+    <marker id="swag-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="469" height="239" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <g fill="currentColor">
+    <rect x="80" y="50" width="70" height="50" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.6" />
+    <text x="115.0" y="70" text-anchor="middle" font-size="15" fill="currentColor"><tspan dy="0">q</tspan><tspan dy="4" font-size="10">3</tspan></text>
+    <text x="115.0" y="90" text-anchor="middle" font-size="12" fill="currentColor"><tspan dy="0">q</tspan><tspan dy="4" font-size="10">3</tspan></text>
+    <rect x="150" y="50" width="70" height="50" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.6" />
+    <text x="185.0" y="70" text-anchor="middle" font-size="15" fill="currentColor"><tspan dy="0">q</tspan><tspan dy="4" font-size="10">2</tspan></text>
+    <text x="185.0" y="90" text-anchor="middle" font-size="12" fill="currentColor"><tspan dy="0">q</tspan><tspan dy="4" font-size="10">2</tspan><tspan dy="-4">q</tspan><tspan dy="4" font-size="10">3</tspan></text>
+    <rect x="220" y="50" width="70" height="50" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.6" />
+    <text x="255.0" y="70" text-anchor="middle" font-size="15" fill="currentColor"><tspan dy="0">q</tspan><tspan dy="4" font-size="10">1</tspan></text>
+    <text x="255.0" y="90" text-anchor="middle" font-size="12" fill="currentColor"><tspan dy="0">q</tspan><tspan dy="4" font-size="10">1</tspan><tspan dy="-4">q</tspan><tspan dy="4" font-size="10">2</tspan><tspan dy="-4">q</tspan><tspan dy="4" font-size="10">3</tspan></text>
+    <rect x="80" y="150" width="70" height="50" fill="#e5484d" fill-opacity="0.2" stroke="currentColor" stroke-opacity="0.6" />
+    <text x="115.0" y="181" text-anchor="middle" font-size="15" fill="currentColor"><tspan dy="0">q</tspan><tspan dy="4" font-size="10">4</tspan></text>
+    <rect x="150" y="150" width="70" height="50" fill="#e5484d" fill-opacity="0.2" stroke="currentColor" stroke-opacity="0.6" />
+    <text x="185.0" y="181" text-anchor="middle" font-size="15" fill="currentColor"><tspan dy="0">q</tspan><tspan dy="4" font-size="10">5</tspan></text>
+    <rect x="220" y="150" width="70" height="50" fill="#e5484d" fill-opacity="0.2" stroke="currentColor" stroke-opacity="0.6" />
+    <text x="255.0" y="181" text-anchor="middle" font-size="15" fill="currentColor"><tspan dy="0">q</tspan><tspan dy="4" font-size="10">6</tspan></text>
+    <rect x="290" y="150" width="70" height="50" fill="#e5484d" fill-opacity="0.2" stroke="currentColor" stroke-opacity="0.6" />
+    <text x="325.0" y="181" text-anchor="middle" font-size="15" fill="currentColor"><tspan dy="0">q</tspan><tspan dy="4" font-size="10">7</tspan></text>
+    <text x="68" y="80" text-anchor="end" font-size="14" fill="currentColor">front</text>
+    <text x="68" y="180" text-anchor="end" font-size="14" fill="currentColor">back</text>
+    <text x="115.0" y="42" text-anchor="middle" font-size="12" fill="currentColor">底</text>
+    <text x="255.0" y="42" text-anchor="middle" font-size="12" fill="currentColor">一番上</text>
+    <text x="115.0" y="142" text-anchor="middle" font-size="12" fill="currentColor">底</text>
+    <text x="325.0" y="142" text-anchor="middle" font-size="12" fill="currentColor">一番上</text>
+    <line x1="294" y1="75.0" x2="344" y2="75.0" stroke="currentColor" stroke-width="2" marker-end="url(#swag-arr)" />
+    <text x="352" y="80.0" text-anchor="start" font-size="13" fill="currentColor">pop</text>
+    <line x1="414" y1="175.0" x2="366" y2="175.0" stroke="currentColor" stroke-width="2" marker-end="url(#swag-arr)" />
+    <text x="422" y="180.0" text-anchor="start" font-size="13" fill="currentColor">push</text>
+    <text x="80" y="120" text-anchor="start" font-size="12" fill="currentColor">各マスの下段: <tspan dy="0">F</tspan><tspan dy="4" font-size="10">1</tspan><tspan dy="-4">, </tspan><tspan dy="0">F</tspan><tspan dy="4" font-size="10">2</tspan><tspan dy="-4">, </tspan><tspan dy="0">F</tspan><tspan dy="4" font-size="10">3</tspan><tspan dy="-4">（その位置から底までの積）</tspan></text>
+    <text x="80" y="222" text-anchor="start" font-size="13" fill="currentColor"><tspan>B = </tspan><tspan dy="0">q</tspan><tspan dy="4" font-size="10">4</tspan><tspan dy="-4">q</tspan><tspan dy="4" font-size="10">5</tspan><tspan dy="-4">q</tspan><tspan dy="4" font-size="10">6</tspan><tspan dy="-4">q</tspan><tspan dy="4" font-size="10">7</tspan><tspan dy="-4">（back 全体の積）</tspan></text>
+  </g>
+</svg>
 
 `pop` しようとして front が空のときは、back の要素を上から順に（$q_n, q_{n-1}, \dots, q_{k+1}$ の順に）front に積み替える.
 すると front の一番上は back の底にあった要素、つまり先頭の要素になり、上の形が保たれる.
@@ -62,15 +108,7 @@ $$
 q_1 \cdot q_2 \cdots q_n = F_1 \cdot B
 $$
 
-で $O(1)$ で求まる. front の一番上の累積 $F_1$ が前半の積、$B$ が後半の積であり、どちらもキューの並び順を崩さずに掛けているので、**交換法則を使っていない**.
-
-:::note[掛ける向きを間違えないこと]
-front に積むときは新しい要素を左から、back に積むときは新しい要素を右から掛ける.
-min や sum のような可換な演算では向きを間違えても答えが変わらないので、非可換な演算（行列積や文字列の連結など）でテストするとよい.
-:::
-
-back は一番上からしか取り出さず、取り出すのは積み替えでまとめて空にするときだけなので、back は各位置の累積を持たなくても全体の累積 $B$ と要素の列だけでよい.
-逆に front は積み替えの後に要素そのものは使わないので、累積 $F_i$ だけ持てばよい.
+で $O(1)$ で求まる.
 
 ### 3.3. 計算量
 
@@ -135,21 +173,4 @@ struct swag {
   vector<S> back_val;  // back の要素（左から右の順）
   S back_sum = e();    // back_val の総積
 };
-```
-
-使用例（アフィン変換の合成. キューに入っている変換を先頭から順に $x$ に施した結果を求める）:
-
-```cpp
-const long long MOD = 998244353;
-using S = pair<long long, long long>;  // x -> first * x + second
-
-// f を施してから g を施す
-S op(S f, S g) { return {f.first * g.first % MOD, (g.first * f.second + g.second) % MOD}; }
-S e() { return {1, 0}; }
-
-swag<S, op, e> sw;
-sw.push({a, b});
-sw.pop();
-auto [c, d] = sw.all_prod();
-long long y = (c * x + d) % MOD;
 ```

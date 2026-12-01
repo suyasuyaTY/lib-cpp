@@ -1,6 +1,7 @@
 ---
 title: "重み付き Union-Find"
 tags: [union-find, potential]
+status: verified
 sidebar:
   order: 17
 ---
@@ -13,13 +14,13 @@ sidebar:
 
 を答えるデータ構造. Union-Find（[AtCoder Library の `dsu`](https://atcoder.github.io/ac-library/production/document_ja/dsu.html)）の各辺に重みを持たせて実現する.
 
-| 操作 | 計算量 |
-| --- | --- |
-| 制約の追加・矛盾判定（`merge`） | 償却 $O(\alpha(N))$ |
-| 連結判定（`same`） | 償却 $O(\alpha(N))$ |
-| 差の取得（`diff`） | 償却 $O(\alpha(N))$ |
-| リーダー・サイズ（`leader`, `size`） | 償却 $O(\alpha(N))$ |
-| 連結成分の一覧（`groups`） | $O(N \alpha(N))$ |
+| 関数 | 計算量 | 操作 |
+| --- | --- | --- |
+| `merge` | 償却 $O(\alpha(N))$ | 制約の追加・矛盾判定 |
+| `same` | 償却 $O(\alpha(N))$ | 連結判定 |
+| `diff` | 償却 $O(\alpha(N))$ | 差の取得 |
+| `leader`, `size` | 償却 $O(\alpha(N))$ | リーダー・サイズ |
+| `groups` | $O(N \alpha(N))$ | 連結成分の一覧 |
 
 重みは加法についての**可換群**（`int`, `long long`, modint など. `+` と `-` が使える型）であればよい.
 
@@ -96,16 +97,6 @@ union by size のために逆に $x$ を $y$ の子にするときは、$d(x) = 
 
 計算量は通常の Union-Find と同じで、各操作は償却 $O(\alpha(N))$ である.
 
-:::tip
-矛盾判定は「すべての制約を満たす $p$ が存在するか」の判定になる.
-制約を 1 つずつ `merge` して、`false` が返ったところで矛盾が見つかる.
-:::
-
-:::caution
-重みには逆元（引き算）が必要である. 結合法則と交換法則も使うので、加法の可換群でなければならない.
-足し算が積み重なるので、`int` ではオーバーフローに注意する.
-:::
-
 ## 4. 参考資料
 
 - [Union-Find の計算量上界 - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/unionfind_complexity)（union by size と経路圧縮の計算量）
@@ -115,7 +106,7 @@ union by size のために逆に $x$ を $y$ の子にするときは、$d(x) = 
 
 - `weighted_dsu<T>`: 重みの型 `T` は加法の可換群（`+`, `-`, `T(0)` が使える型）.
 - `weighted_dsu(n)`: $n$ 頂点、制約なしで初期化する. $O(n)$.
-- `merge(a, b, w)`: 制約 $p(b) - p(a) = w$ を加える. $a, b$ がすでに連結なら何も変えず、制約と矛盾しなければ `true`、矛盾すれば `false` を返す. 連結でなければ併合して `true` を返す. 償却 $O(\alpha(n))$.
+- `merge(a, b, w)`: 制約 $p(b) - p(a) = w$ を加え、`{成功したか, リーダー}` を返す. $a, b$ が連結でなければ併合して `{true, 併合後のリーダー}` を返す. すでに連結なら何も変えず、制約と矛盾しなければ `{true, リーダー}`、矛盾すれば `{false, リーダー}` を返す. 償却 $O(\alpha(n))$.
 - `same(a, b)`: $a, b$ が連結（差が決まる）かを返す. 償却 $O(\alpha(n))$.
 - `diff(a, b)`: $p(b) - p(a)$ を返す. $a, b$ が連結であること. 償却 $O(\alpha(n))$.
 - `weight(a)`: $p(a) - p(\mathrm{leader}(a))$ を返す. 償却 $O(\alpha(n))$.
@@ -132,13 +123,13 @@ struct weighted_dsu {
   // n 頂点、辺なし、ポテンシャル差の制約なしで初期化する. O(n)
   explicit weighted_dsu(int n) : _n(n), parent_or_size(n, -1), diff_to_parent(n, T(0)) {}
 
-  // 制約 v[b] - v[a] = w を加える.
-  // すでに a, b が連結なら何も変えず、制約と矛盾しないかを返す. 償却 O(α(n))
-  bool merge(int a, int b, T w) {
+  // 制約 v[b] - v[a] = w を加え, {成功したか, 併合後のリーダー} を返す.
+  // すでに a, b が連結なら何も変えず, {制約と矛盾しないか, リーダー} を返す. 償却 O(α(n))
+  pair<bool, int> merge(int a, int b, T w) {
     assert(0 <= a && a < _n);
     assert(0 <= b && b < _n);
     int x = leader(a), y = leader(b);
-    if (x == y) return diff(a, b) == w;
+    if (x == y) return {diff(a, b) == w, x};
     // v[y] - v[x] = w + (v[a] - v[x]) - (v[b] - v[y])
     w += diff_to_parent[a] - diff_to_parent[b];
     if (-parent_or_size[x] < -parent_or_size[y]) {
@@ -149,7 +140,7 @@ struct weighted_dsu {
     parent_or_size[x] += parent_or_size[y];
     parent_or_size[y] = x;
     diff_to_parent[y] = w;
-    return true;
+    return {true, x};
   }
 
   // a と b が連結か. 償却 O(α(n))
@@ -216,5 +207,5 @@ struct weighted_dsu {
 ```cpp
 weighted_dsu<long long> d(n);
 bool ok = true;
-for (int i = 0; i < m; i++) ok &= d.merge(l[i], r[i], w[i]);
+for (int i = 0; i < m; i++) ok &= d.merge(l[i], r[i], w[i]).first;
 ```
