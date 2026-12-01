@@ -1,7 +1,7 @@
 ---
 title: "距離の変換"
 sidebar:
-  order: 5
+  order: 6
 ---
 ## 1. 概要
 

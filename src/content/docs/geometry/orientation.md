@@ -2,7 +2,7 @@
 title: "外積と向きの判定"
 tags: [precision]
 sidebar:
-  order: 1
+  order: 2
 ---
 ## 1. 概要
 
@@ -270,81 +270,26 @@ $\boldsymbol a\times\boldsymbol b>0$ は、下から上へ向かう有向線分 
 
 ## 8. コード
 
-### 8.1. 点と外積・ccw（3 章・4 章）
+[点と直線のライブラリ](../../geometry/point-line-library/) の整数版の点（6.1 節）を使う. 外積と $\operatorname{ccw}$（3 章・4 章）は `cross` と `ccw` として実装されている.
 
-- `Point<T>`: 加減算・スカラー倍・比較をもつ点（ベクトル）.
-- `dot(a, b)` / `cross(a, b)`: 内積と外積.
-- `cross(A, B, C)`: $\overrightarrow{AB}\times\overrightarrow{AC}$. 正なら $A\to B\to C$ は反時計回り.
-- `ccw(A, B, C)`: 4.2. の表の戻り値（$+1$: 反時計回り, $-1$: 時計回り, $+2$: $C\to A\to B$, $-2$: $A\to B\to C$, $0$: $C$ が線分 $AB$ 上）.
-
-```cpp title="point.cpp"
-template <class T>
-struct Point {
-  T x, y;
-
-  Point(T x = 0, T y = 0) : x(x), y(y) {}
-
-  Point operator+(const Point &p) const { return Point(x + p.x, y + p.y); }
-  Point operator-(const Point &p) const { return Point(x - p.x, y - p.y); }
-  Point operator*(T k) const { return Point(x * k, y * k); }
-
-  bool operator<(const Point &p) const {
-    if (x != p.x) return x < p.x;
-    return y < p.y;
-  }
-  bool operator==(const Point &p) const { return x == p.x && y == p.y; }
-};
-
-template <class T>
-T dot(const Point<T> &a, const Point<T> &b) { return a.x * b.x + a.y * b.y; }
-
-template <class T>
-T cross(const Point<T> &a, const Point<T> &b) { return a.x * b.y - a.y * b.x; }
-
-// 長さの 2 乗
-template <class T>
-T norm(const Point<T> &a) { return dot(a, a); }
-
-// AB と AC の外積. 正なら A→B→C は反時計回り
-template <class T>
-T cross(const Point<T> &A, const Point<T> &B, const Point<T> &C) {
-  return cross(B - A, C - A);
-}
-
-// +1: 反時計回り, -1: 時計回り,
-// +2: C→A→B の順に一直線上, -2: A→B→C の順に一直線上, 0: C が線分 AB 上
-template <class T>
-int ccw(const Point<T> &A, const Point<T> &B, const Point<T> &C) {
-  Point<T> b = B - A, c = C - A;
-  T cr = cross(b, c);
-  if (cr > 0) return +1;
-  if (cr < 0) return -1;
-  if (dot(b, c) < 0) return +2;
-  if (norm(b) < norm(c)) return -2;
-  return 0;
-}
-```
-
-### 8.2. 多角形の面積と向き（5 章）
+### 8.1. 多角形の面積と向き（5 章）
 
 - `area2(P)`: 符号付き面積の 2 倍 $D$. 反時計回りなら正、時計回りなら負. 面積は `abs(area2(P)) / 2`.
 - `is_ccw(P)`: 頂点が反時計回りに並んでいるか.
 
 ```cpp title="polygon_area.cpp"
 // 符号付き面積の 2 倍. 反時計回りなら正
-template <class T>
-T area2(const vector<Point<T>> &P) {
+long long area2(const vector<Point> &P) {
   int n = P.size();
-  T res = 0;
+  long long res = 0;
   for (int i = 1; i + 1 < n; i++) res += cross(P[0], P[i], P[i + 1]);
   return res;
 }
 
-template <class T>
-bool is_ccw(const vector<Point<T>> &P) { return area2(P) > 0; }
+bool is_ccw(const vector<Point> &P) { return area2(P) > 0; }
 ```
 
-### 8.3. 点と多角形の包含判定（6 章）
+### 8.2. 点と多角形の包含判定（6 章）
 
 - `contains(P, Q)`: 単純多角形 $P$ に対する点 $Q$ の位置を `OUT` / `ON` / `IN` で返す. $P$ の向きはどちらでもよい.
 
@@ -352,12 +297,11 @@ bool is_ccw(const vector<Point<T>> &P) { return area2(P) > 0; }
 enum { OUT = 0, ON = 1, IN = 2 };
 
 // 点 Q が単純多角形 P の外部・境界・内部のどこにあるか
-template <class T>
-int contains(const vector<Point<T>> &P, const Point<T> &Q) {
+int contains(const vector<Point> &P, const Point &Q) {
   int n = P.size();
   bool in = false;
   for (int i = 0; i < n; i++) {
-    Point<T> a = P[i] - Q, b = P[(i + 1) % n] - Q;
+    Point a = P[i] - Q, b = P[(i + 1) % n] - Q;
     if (cross(a, b) == 0 && dot(a, b) <= 0) return ON;
     if (a.y > b.y) swap(a, b);
     if (a.y <= 0 && 0 < b.y && cross(a, b) > 0) in = !in;

@@ -1,7 +1,7 @@
 ---
 title: "円の弦の交差グラフ"
 sidebar:
-  order: 6
+  order: 7
 ---
 ## 1. 概要
 

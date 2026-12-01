@@ -2,7 +2,7 @@
 title: "直線と線分"
 tags: [precision]
 sidebar:
-  order: 2
+  order: 3
 ---
 ## 1. 概要
 
@@ -14,7 +14,7 @@ sidebar:
 
 ## 2. 前提知識
 
-- [外積と向きの判定](../../geometry/orientation/): 外積 $\boldsymbol a\times\boldsymbol b$ の符号と向きの関係（3.2 節）、$\overrightarrow{AB}\times\overrightarrow{AC}$ による 3 点の向き（4.1 節）、`Point` と `cross`（8.1 節）.
+- [外積と向きの判定](../../geometry/orientation/): 外積 $\boldsymbol a\times\boldsymbol b$ の符号と向きの関係（3.2 節）、$\overrightarrow{AB}\times\overrightarrow{AC}$ による 3 点の向き（4.1 節）.
 
 ## 3. 直線の表し方
 
@@ -200,132 +200,14 @@ $X(u)=A+u\overrightarrow{AB}$, $Y(v)=C+v\overrightarrow{CD}$ とし、$[0,1]^2$ 
 
 ## 7. コード
 
-[外積と向きの判定](../../geometry/orientation/) 8.1 節の `Point`, `dot`, `cross`, `norm` を使う.
+[点と直線のライブラリ](../../geometry/point-line-library/) に実装がある. 3 章から 5 章の内容と、ライブラリの関数の対応は次のとおり.
 
-### 7.1. 整数係数の直線（3 章）
-
-- `Line(a, b, c)`: 直線 $ax+by+c=0$. 3.2 節の正規化をしてから持つ. `==` と `<` で比較できる.
-- `Line::through(P, Q)`: 相異なる 2 点 $P,Q$ を通る直線.
-- `is_parallel(l, m)` / `is_perpendicular(l, m)`: 平行（一致を含む）か / 垂直か.
-- `parallel_line(l, P)` / `perpendicular_line(l, P)`: 点 $P$ を通り $l$ に平行な直線 / 垂直な直線.
-
-座標の絶対値が $M$ 以下のとき、`through` の係数の絶対値は $|a|,|b|\le2M$, $|c|\le2M^2$ で、$M=10^9$ でも `long long` に収まる.
-
-```cpp title="line.cpp"
-// 整数係数の直線 a x + b y + c = 0
-// gcd(|a|, |b|, |c|) = 1 で, a > 0 または (a = 0 かつ b > 0) に正規化して持つ
-struct Line {
-  long long a, b, c;
-
-  Line(long long a, long long b, long long c) : a(a), b(b), c(c) { normalize(); }
-
-  // 相異なる 2 点 P, Q を通る直線
-  static Line through(const Point<long long> &P, const Point<long long> &Q) {
-    return Line(P.y - Q.y, Q.x - P.x, P.x * Q.y - P.y * Q.x);
-  }
-
-  void normalize() {
-    long long g = gcd(gcd(abs(a), abs(b)), abs(c));
-    a /= g, b /= g, c /= g;
-    if (a < 0 || (a == 0 && b < 0)) a = -a, b = -b, c = -c;
-  }
-
-  bool operator==(const Line &l) const { return a == l.a && b == l.b && c == l.c; }
-  bool operator<(const Line &l) const { return tie(a, b, c) < tie(l.a, l.b, l.c); }
-};
-
-// 平行か (一致を含む)
-bool is_parallel(const Line &l, const Line &m) { return l.a * m.b - l.b * m.a == 0; }
-
-// 垂直か
-bool is_perpendicular(const Line &l, const Line &m) { return l.a * m.a + l.b * m.b == 0; }
-
-// 点 P を通り l に平行な直線
-Line parallel_line(const Line &l, const Point<long long> &P) {
-  return Line(l.a, l.b, -(l.a * P.x + l.b * P.y));
-}
-
-// 点 P を通り l に垂直な直線
-Line perpendicular_line(const Line &l, const Point<long long> &P) {
-  return Line(l.b, -l.a, -(l.b * P.x - l.a * P.y));
-}
-```
-
-### 7.2. 交差判定と交点（4 章）
-
-- `segments_intersect(A, B, C, D)`: 線分 $AB$ と線分 $CD$ が共有点をもつか（端点を含む）. $A\ne B$, $C\ne D$ とする. 座標が整数なら誤差なく判定する.
-- `line_intersection(A, B, C, D)`: 直線 $AB$ と直線 $CD$ の交点. 2 直線は平行でないとする. 線分の交点も、交わることを確かめてからこの関数で求める.
-
-```cpp title="segment_intersection.cpp"
-template <class T>
-int sign(T x) { return (x > 0) - (x < 0); }
-
-// 線分 AB と線分 CD が共有点をもつか (端点を含む). A != B, C != D
-template <class T>
-bool segments_intersect(const Point<T> &A, const Point<T> &B, const Point<T> &C, const Point<T> &D) {
-  Point<T> d = B - A, e = D - C;
-  if (cross(d, e) != 0) {
-    return sign(cross(d, C - A)) * sign(cross(d, D - A)) <= 0 &&
-           sign(cross(e, A - C)) * sign(cross(e, B - C)) <= 0;
-  }
-  if (cross(d, C - A) != 0) return false;  // 平行で一致しない
-  // 4 点が同一直線上にある. AB 方向への射影で区間の共通部分を調べる
-  T c = dot(C - A, d), c2 = dot(D - A, d);
-  if (c > c2) swap(c, c2);
-  return max(T(0), c) <= min(norm(d), c2);
-}
-
-// 直線 AB と直線 CD の交点. 平行でないこと
-template <class T>
-Point<long double> line_intersection(const Point<T> &A, const Point<T> &B, const Point<T> &C, const Point<T> &D) {
-  Point<T> d = B - A, e = D - C;
-  long double t = (long double)cross(C - A, e) / cross(d, e);
-  return Point<long double>(A.x + t * d.x, A.y + t * d.y);
-}
-```
-
-### 7.3. 射影と距離（5 章）
-
-- `projection(A, B, P)`: 点 $P$ から直線 $AB$ に下ろした垂線の足.
-- `reflection(A, B, P)`: 直線 $AB$ に関して $P$ と線対称な点.
-- `dist_point_line(A, B, P)` / `dist_point_segment(A, B, P)`: 点 $P$ と直線 $AB$ / 線分 $AB$ の距離.
-- `dist_segments(A, B, C, D)`: 線分 $AB$ と線分 $CD$ の距離.
-
-いずれも $A\ne B$（`dist_segments` では $C\ne D$ も）とする.
-
-```cpp title="line_distance.cpp"
-// 点 P から直線 AB に下ろした垂線の足
-template <class T>
-Point<long double> projection(const Point<T> &A, const Point<T> &B, const Point<T> &P) {
-  Point<T> d = B - A;
-  long double t = (long double)dot(P - A, d) / norm(d);
-  return Point<long double>(A.x + t * d.x, A.y + t * d.y);
-}
-
-// 直線 AB に関して P と線対称な点
-template <class T>
-Point<long double> reflection(const Point<T> &A, const Point<T> &B, const Point<T> &P) {
-  Point<long double> H = projection(A, B, P);
-  return Point<long double>(2 * H.x - P.x, 2 * H.y - P.y);
-}
-
-template <class T>
-long double dist_point_line(const Point<T> &A, const Point<T> &B, const Point<T> &P) {
-  return fabsl((long double)cross(B - A, P - A)) / sqrtl((long double)norm(B - A));
-}
-
-template <class T>
-long double dist_point_segment(const Point<T> &A, const Point<T> &B, const Point<T> &P) {
-  Point<T> d = B - A;
-  if (dot(P - A, d) < 0) return sqrtl((long double)norm(P - A));
-  if (dot(P - B, d) > 0) return sqrtl((long double)norm(P - B));
-  return dist_point_line(A, B, P);
-}
-
-template <class T>
-long double dist_segments(const Point<T> &A, const Point<T> &B, const Point<T> &C, const Point<T> &D) {
-  if (segments_intersect(A, B, C, D)) return 0;
-  return min({dist_point_segment(C, D, A), dist_point_segment(C, D, B),
-              dist_point_segment(A, B, C), dist_point_segment(A, B, D)});
-}
-```
+| 内容 | 整数版（6.2 節） | 浮動小数版（6.4 節） |
+| --- | --- | --- |
+| 整数係数の直線の正規化（3.2 節） | `Line`, `Line::through` | — |
+| 方程式から直線を作る（3.2 節） | — | `Line::from_equation` |
+| 平行と垂直（3.3 節） | `is_parallel`, `is_perpendicular`, `parallel_line`, `perpendicular_line` | `is_parallel`, `is_orthogonal` |
+| 2 直線の交点・線分の交点（4.1 節・4.3 節） | — | `cross_point` |
+| 線分の交差判定（4.2 節） | `segments_intersect` | `intersect` |
+| 垂線の足と線対称な点（5.1 節） | — | `projection`, `reflection` |
+| 点と直線・線分の距離、2 線分の距離（5.2 節・5.3 節） | — | `dist` |
