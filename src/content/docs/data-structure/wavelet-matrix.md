@@ -1,7 +1,7 @@
 ---
 title: "Wavelet Matrix"
 sidebar:
-  order: 10
+  order: 11
 ---
 ## 1. 概要
 

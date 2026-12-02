@@ -1,7 +1,7 @@
 ---
 title: ABC334 G - Christmas Color Grid 2
 problem: https://atcoder.jp/contests/abc334/tasks/abc334_g
-uses: [data-structure/rollback-union-find]
+uses: [data-structure/rollback-union-find, graph/lowlink]
 ---
 [問題](https://atcoder.jp/contests/abc334/tasks/abc334_g)
 
@@ -46,3 +46,22 @@ $$
 取り消すときは、再帰の前に覚えておいた $\mathrm{comp}$ の値に戻す.
 
 各マスは再帰の深さ $O(\log K)$ のそれぞれで 1 回ずつ加えられるので、merge は $O(K \log K)$ 回で、全体の計算量は $O(K \log^2 K)$ である（$K \leq HW$）.
+
+## 4. 別解: Lowlink
+
+緑のマスのグラフ全体の連結成分数を $\mathrm{comp}$ とする.
+緑のマス $c_i$ を赤にすると、$c_i$ を含む連結成分は「$c_i$ を除いたときに分かれる個数」$g(i)$ 個になるので、
+
+$$
+f(i) = \mathrm{comp} - 1 + g(i)
+$$
+
+である. $g(i)$ は [Lowlink](../../graph/lowlink/) の $ord$ と $low$ から求められる.
+緑の連結成分ごとに DFS 木を作り、関節点の判定（4 章）と同じ考え方で数える.
+
+- $c_i$ が DFS 木の根のとき: $g(i)$ は DFS 木での子の数（孤立したマスなら $0$）.
+- $c_i$ が根でないとき: $g(i) = 1 + (\text{子 } w \text{ のうち } ord[c_i] \le low[w] \text{ を満たすものの個数})$.
+  - $ord[c_i] > low[w]$ を満たす子 $w$ の部分木は、$c_i$ を除いても親側の部分木と連結である.
+  - $ord[c_i] \le low[w]$ を満たす子 $w$ の部分木は、$c_i$ を除くと独立した連結成分になる.
+
+全体の計算量は $O(HW)$ である. DFS の再帰が深さ $HW$ になりうるので、スタックサイズに注意する.

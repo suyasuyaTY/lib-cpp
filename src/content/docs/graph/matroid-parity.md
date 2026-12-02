@@ -1,7 +1,7 @@
 ---
 title: "マトロイドパリティ"
 sidebar:
-  order: 11
+  order: 10
 ---
 ## 1. 概要
 
