@@ -1,10 +1,12 @@
 ---
 title: ABC342 G - Retroactive Range Chmax
 problem: https://atcoder.jp/contests/abc342/tasks/abc342_g
+submission: https://atcoder.jp/contests/abc342/submissions/78663136
 uses: [data-structure/dual-segment-tree]
+status: verified
 tags: []
 ---
-[問題](https://atcoder.jp/contests/abc342/tasks/abc342_g)
+[問題](https://atcoder.jp/contests/abc342/tasks/abc342_g) / [提出コード](https://atcoder.jp/contests/abc342/submissions/78663136)
 
 ## 問題
 
@@ -40,8 +42,62 @@ $$
 - 取り消し: 同じ区間を同じノードに分解し、各ノードの多重集合から $x$ を 1 つ消す.
 - 取得: 葉から根までの各ノードの多重集合の最大値と、初期値の $\max$ をとる.
 
-$\max$ は可換で、値を書き込んだ順序によらず最大値は変わらないので、作用を子へ下ろす `push` は不要である.
-そのため、各ノードの多重集合はノードに置いたままでよい.
+$\max$ は可換で、値を書き込んだ順序によらず最大値は変わらないので、作用を子へ下ろす `push` は不要であるので、ライブラリをもとに簡易的な双対セグメント木を実装する.
+
+- `range_insert(l, r, x)` / `range_erase(l, r, x)`: 区間 $[l, r)$ を分解した各ノードに $x$ を追加する / $x$ を 1 つ削除する.
+- `get(i, init_value)`: 葉 $i$ から根までの各ノードの最大値と `init_value` の最大値を返す.
+
+```cpp
+struct dual_segtree {
+  int n;
+  vector<erasable_priority_queue> node;
+
+  dual_segtree(int n) : n(n), node(2 * n) {}
+
+  void range_insert(int l, int r, int x) {
+    l += n;
+    r += n;
+
+    while (l < r) {
+      if (l & 1) {
+        node[l++].push(x);
+      }
+      if (r & 1) {
+        node[--r].push(x);
+      }
+
+      l >>= 1;
+      r >>= 1;
+    }
+  }
+
+  void range_erase(int l, int r, int x) {
+    l += n;
+    r += n;
+
+    while (l < r) {
+      if (l & 1) {
+        node[l++].remove(x);
+      }
+      if (r & 1) {
+        node[--r].remove(x);
+      }
+
+      l >>= 1;
+      r >>= 1;
+    }
+  }
+
+  int get(int i, int init_value) {
+    int res = init_value;
+
+    for (int k = i + n; k > 0; k >>= 1) {
+      res = max(res, node[k].top());
+    }
+    return res;
+  }
+};
+```
 
 ## 3. 削除できる優先度付きキュー
 
@@ -52,3 +108,30 @@ $\max$ は可換で、値を書き込んだ順序によらず最大値は変わ�
 - 最大値を求めるときは、`add.top() == erase.top()` の間、両方から取り除く. その後の `add.top()` が最大値である（空なら $-\infty$）.
 
 1 回の操作で $O(\log N)$ 個のノードを触り、各ノードの操作はならし $O(\log Q)$ なので、全体で $O(Q \log N \log Q)$ である.
+
+- `push(x)` / `remove(x)`: $x$ を追加する / $x$ を 1 つ削除する. `remove` する値は追加済みであること.
+- `top()`: 最大値を返す. 空なら $-\infty$ の代わりに $0$ を返す（$A_i$ と $x$ は $1$ 以上なので、`get` の結果は変わらない）.
+
+```cpp
+struct erasable_priority_queue {
+  priority_queue<int> add;
+  priority_queue<int> erase;
+
+  void push(int x) {
+    add.push(x);
+  }
+
+  void remove(int x) {
+    erase.push(x);
+  }
+
+  int top() {
+    while (!erase.empty() && !add.empty() && add.top() == erase.top()) {
+      add.pop();
+      erase.pop();
+    }
+    if (add.empty()) return 0;
+    return add.top();
+  }
+};
+```
