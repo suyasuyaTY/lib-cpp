@@ -1,6 +1,5 @@
 ---
 title: "グループ分けを1要素ずつ進める bit DP"
-tags: [bit-dp]
 sidebar:
   order: 5
 ---

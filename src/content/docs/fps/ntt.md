@@ -1,6 +1,5 @@
 ---
 title: "NTT, Inverse NTT"
-tags: [convolution]
 sidebar:
   order: 2
 ---

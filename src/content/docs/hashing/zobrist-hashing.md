@@ -1,6 +1,5 @@
 ---
 title: "Zobrist hashing"
-tags: [hashing, randomized]
 sidebar:
   order: 2
 ---

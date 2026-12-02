@@ -1,6 +1,5 @@
 ---
 title: "双対セグメント木"
-tags: [range-update, monoid]
 status: verified
 sidebar:
   order: 2

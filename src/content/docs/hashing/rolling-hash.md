@@ -1,6 +1,5 @@
 ---
 title: "ローリングハッシュ"
-tags: [string-search, randomized]
 sidebar:
   order: 1
 ---

@@ -1,6 +1,5 @@
 ---
 title: "Baby-step giant-step"
-tags: [number-theory, modular]
 sidebar:
   order: 9
 ---

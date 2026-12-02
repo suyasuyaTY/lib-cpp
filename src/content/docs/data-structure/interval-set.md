@@ -1,6 +1,5 @@
 ---
 title: "Interval Set"
-tags: [interval]
 status: verified
 sidebar:
   order: 15

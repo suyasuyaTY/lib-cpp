@@ -1,6 +1,5 @@
 ---
 title: "木上のマージテク と DSU on Tree"
-tags: [tree, subtree-query]
 sidebar:
   order: 16
 ---

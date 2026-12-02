@@ -1,6 +1,5 @@
 ---
 title: "連結成分を分解するDP"
-tags: [bit-dp, counting]
 sidebar:
   order: 7
 ---

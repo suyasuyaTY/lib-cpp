@@ -1,6 +1,5 @@
 ---
 title: "多次元累積和"
-tags: [range-query, static, 2d]
 status: verified
 sidebar:
   order: 6

@@ -2,7 +2,6 @@
 title: ABC426 G - Range Knapsack Query
 problem: https://atcoder.jp/contests/abc426/tasks/abc426_g
 uses: [data-structure/disjoint-sparse-table]
-tags: [offline]
 ---
 [問題](https://atcoder.jp/contests/abc426/tasks/abc426_g)
 

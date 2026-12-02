@@ -1,6 +1,5 @@
 ---
 title: "スパーステーブル"
-tags: [range-query, static]
 status: verified
 sidebar:
   order: 7

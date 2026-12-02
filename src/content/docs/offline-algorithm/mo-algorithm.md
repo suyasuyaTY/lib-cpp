@@ -1,6 +1,5 @@
 ---
 title: "Mo's Algorithm"
-tags: [offline, range-query, sqrt]
 sidebar:
   order: 1
 ---

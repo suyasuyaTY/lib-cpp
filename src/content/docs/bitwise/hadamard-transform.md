@@ -1,6 +1,5 @@
 ---
 title: "アダマール変換（XOR畳み込み）"
-tags: [xor, convolution]
 sidebar:
   order: 3
 ---

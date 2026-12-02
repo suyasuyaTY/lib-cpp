@@ -1,6 +1,5 @@
 ---
 title: "ポテンシャル"
-tags: [shortest-path, potential]
 sidebar:
   order: 8
 ---

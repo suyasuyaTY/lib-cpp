@@ -1,6 +1,5 @@
 ---
 title: "二次元セグメント木"
-tags: [range-query, point-update, 2d, monoid]
 status: verified
 sidebar:
   order: 5

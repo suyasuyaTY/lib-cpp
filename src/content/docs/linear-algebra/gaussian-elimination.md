@@ -1,6 +1,5 @@
 ---
 title: "掃き出し法"
-tags: [xor]
 sidebar:
   order: 2
 ---

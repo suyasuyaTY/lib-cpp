@@ -1,6 +1,5 @@
 ---
 title: "重み付き Union-Find"
-tags: [union-find, potential]
 status: verified
 sidebar:
   order: 17

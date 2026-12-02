@@ -1,6 +1,5 @@
 ---
 title: "凸包（Monotone Chain）"
-tags: [convexity]
 sidebar:
   order: 3
 ---

@@ -1,12 +1,12 @@
 ---
 // トップページの全ページ一覧. 分野ごとに、サイドバーと同じ順で確認状態の絵文字付きで並べる.
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORY_LABELS, docHref, getTagIndex } from '../lib/tags';
+import { CATEGORY_LABELS, docHref, getDocIndex } from '../lib/docs';
 import { STATUS_INFO, STATUSES, hasStatus } from '../lib/status';
 
 type Doc = CollectionEntry<'docs'>;
 
-const { byId } = await getTagIndex();
+const { byId } = await getDocIndex();
 const docs = [...byId.values()].filter(hasStatus);
 
 const groups = new Map<string, Doc[]>(Object.keys(CATEGORY_LABELS).map((c) => [c, []]));

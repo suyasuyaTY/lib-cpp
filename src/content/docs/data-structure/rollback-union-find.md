@@ -1,6 +1,5 @@
 ---
 title: "Rollback 付き Union-Find"
-tags: [union-find, offline]
 status: verified
 sidebar:
   order: 18

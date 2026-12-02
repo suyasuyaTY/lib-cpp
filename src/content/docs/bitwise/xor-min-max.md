@@ -1,6 +1,5 @@
 ---
 title: "XOR の最小化・最大化"
-tags: [xor]
 sidebar:
   order: 1
 ---

@@ -1,6 +1,5 @@
 ---
 title: "線形代数の基礎"
-tags: [xor]
 sidebar:
   order: 1
 ---

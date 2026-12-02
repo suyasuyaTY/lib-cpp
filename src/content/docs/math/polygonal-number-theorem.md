@@ -1,6 +1,5 @@
 ---
 title: "多角数定理"
-tags: [number-theory]
 sidebar:
   order: 19
 ---

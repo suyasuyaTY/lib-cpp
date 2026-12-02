@@ -1,6 +1,5 @@
 ---
 title: "セグメント木"
-tags: [range-query, point-update, range-update, monoid]
 status: verified
 sidebar:
   order: 1

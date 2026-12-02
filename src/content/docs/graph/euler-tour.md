@@ -1,6 +1,5 @@
 ---
 title: "オイラーツアー"
-tags: [tree, subtree-query, path-query, inverse-required]
 sidebar:
   order: 12
 ---

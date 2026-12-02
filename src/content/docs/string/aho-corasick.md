@@ -1,6 +1,5 @@
 ---
 title: "Aho-Corasick"
-tags: [string-search]
 sidebar:
   order: 3
 ---

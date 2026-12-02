@@ -1,6 +1,5 @@
 ---
 title: "Trie"
-tags: [string-search]
 sidebar:
   order: 2
 ---

@@ -1,6 +1,5 @@
 ---
 title: "Suffix Automaton"
-tags: [string-search]
 sidebar:
   order: 4
 ---

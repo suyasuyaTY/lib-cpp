@@ -2,7 +2,6 @@
 title: AALC001 N - 九九
 problem: https://atcoder.jp/contests/aalc001/tasks/aalc001_n
 uses: [data-structure/segment-tree]
-tags: [offline]
 ---
 [問題](https://atcoder.jp/contests/aalc001/tasks/aalc001_n)
 

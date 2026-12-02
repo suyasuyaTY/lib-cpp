@@ -4,7 +4,6 @@ problem: https://atcoder.jp/contests/abc342/tasks/abc342_g
 submission: https://atcoder.jp/contests/abc342/submissions/78663136
 uses: [data-structure/dual-segment-tree]
 status: verified
-tags: []
 ---
 [問題](https://atcoder.jp/contests/abc342/tasks/abc342_g) / [提出コード](https://atcoder.jp/contests/abc342/submissions/78663136)
 

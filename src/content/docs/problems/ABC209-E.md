@@ -2,7 +2,6 @@
 title: ABC209 E - Shiritori
 problem: https://atcoder.jp/contests/abc209/tasks/abc209_e
 uses: [game/winning-strategy]
-tags: []
 ---
 [問題](https://atcoder.jp/contests/abc209/tasks/abc209_e)
 

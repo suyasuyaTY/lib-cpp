@@ -1,6 +1,5 @@
 ---
 title: "重軽分解(HLD)"
-tags: [tree, path-query, range-query]
 sidebar:
   order: 14
 ---

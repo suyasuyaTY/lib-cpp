@@ -6,7 +6,8 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeBreakableMath from './src/lib/rehype-breakable-math.mjs';
 
-// サイドバーに表示するカテゴリ（src/content/docs の直下のフォルダ）と並び順
+// サイドバーに表示するカテゴリ（src/content/docs の直下のフォルダ）と並び順.
+// 問題ページ（problems）は一番下に置く.
 const categories = [
 	['data-structure', 'データ構造'],
 	['graph', 'グラフ'],
@@ -51,13 +52,12 @@ export default defineConfig({
 				MarkdownContent: './src/components/MarkdownContent.astro',
 			},
 			sidebar: [
-				{ label: 'タグ一覧', link: '/#tags' },
-				{ label: '問題', collapsed: true, items: [{ autogenerate: { directory: 'problems' } }] },
 				...categories.map(([directory, label]) => ({
 					label,
 					collapsed: true,
 					items: [{ autogenerate: { directory } }],
 				})),
+				{ label: '問題', collapsed: true, items: [{ autogenerate: { directory: 'problems' } }] },
 			],
 		}),
 	],

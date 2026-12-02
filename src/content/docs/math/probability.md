@@ -1,6 +1,5 @@
 ---
 title: "確率と期待値"
-tags: [probability]
 sidebar:
   order: 17
 ---

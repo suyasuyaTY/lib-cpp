@@ -1,6 +1,5 @@
 ---
 title: "Functional Graph"
-tags: [doubling]
 sidebar:
   order: 3
 ---

@@ -1,6 +1,5 @@
 ---
 title: "SWAG（Sliding Window Aggregation）"
-tags: [sliding-window, monoid]
 status: verified
 sidebar:
   order: 12

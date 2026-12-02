@@ -1,6 +1,5 @@
 ---
 title: "燃やす埋める問題でよく使うテクニック"
-tags: [min-cut]
 sidebar:
   order: 4
 ---

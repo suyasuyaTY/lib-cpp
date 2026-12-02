@@ -1,6 +1,5 @@
 ---
 title: "動的セグメント木"
-tags: [range-query, point-update, monoid]
 status: verified
 sidebar:
   order: 3

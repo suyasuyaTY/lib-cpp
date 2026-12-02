@@ -1,6 +1,5 @@
 ---
 title: "Cartesian Tree"
-tags: [tree, monotonic-stack]
 sidebar:
   order: 14
 ---

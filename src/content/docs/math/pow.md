@@ -1,6 +1,5 @@
 ---
 title: "べき乗"
-tags: [modular]
 sidebar:
   order: 3
 ---

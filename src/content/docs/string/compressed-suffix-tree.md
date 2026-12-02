@@ -1,6 +1,5 @@
 ---
 title: "Compressed Suffix Tree"
-tags: [string-search]
 sidebar:
   order: 5
 ---
