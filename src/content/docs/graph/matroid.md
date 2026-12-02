@@ -1,7 +1,7 @@
 ---
 title: "マトロイド（基礎）"
 sidebar:
-  order: 9
+  order: 8
 ---
 ## 1. 概要
 

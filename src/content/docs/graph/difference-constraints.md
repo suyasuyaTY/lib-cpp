@@ -1,7 +1,7 @@
 ---
 title: "牛ゲー（差分制約系）"
 sidebar:
-  order: 7
+  order: 6
 ---
 ## 1. 概要
 

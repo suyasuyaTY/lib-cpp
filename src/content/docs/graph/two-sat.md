@@ -1,7 +1,7 @@
 ---
 title: "2-SAT"
 sidebar:
-  order: 6
+  order: 5
 ---
 ## 1. 概要
 
@@ -22,7 +22,7 @@ Yes/No で答える選択がいくつもあるとき、与えられた条件を�
 - 強連結成分分解（SCC）とトポロジカル順序
 - 論理演算（否定 $\lnot$、論理和 $\lor$、論理積 $\land$、含意 $\Rightarrow$）
 
-### 2.1 2-SAT とは
+### 2.1. 2-SAT とは
 
 真偽値をとる変数 $x_0,\dots,x_{N-1}$ を考える.
 
@@ -43,7 +43,7 @@ $$
 
 ## 3. アルゴリズム
 
-### 3.1 含意グラフ
+### 3.1. 含意グラフ
 
 節 $a\lor b$ は、次の 2 つの含意と同値である.
 
@@ -64,11 +64,13 @@ $$
 
 辺は必ず $\lnot a\to b$ と $\lnot b\to a$ の組で張られるため、「$u\to v$ のパスがあれば $\lnot v\to\lnot u$ のパスもある」という対称性がある.
 
-### 3.2 充足可能性の判定
+### 3.2. 充足可能性の判定
 
-> **定理**
->
-> 式が充足可能 $\iff$ どの $i$ についても、$x_i$ と $\lnot x_i$ が同じ強連結成分に属さない.
+:::note[定理]
+式が充足可能 $\iff$ どの $i$ についても、$x_i$ と $\lnot x_i$ が同じ強連結成分に属さない.
+:::
+
+<details><summary>証明</summary>
 
 $(\Rightarrow)$
 $x_i$ と $\lnot x_i$ が同じ強連結成分にあると、$x_i\to\lnot x_i$ と $\lnot x_i\to x_i$ のパスが両方ある.
@@ -76,9 +78,11 @@ $x_i$ を真にすると $\lnot x_i$ も真になり、$x_i$ を偽にすると�
 どちらでも矛盾するので、充足不能である.
 
 $(\Leftarrow)$
-次の 3.3 で、実際に条件を満たす割り当てを構成する.
+次の 3.3 節で、実際に条件を満たす割り当てを構成する.
 
-### 3.3 解の構成
+</details>
+
+### 3.3. 解の構成
 
 含意グラフを強連結成分分解し、成分をトポロジカル順序に並べる.
 頂点 $v$ が属する成分の順番を $\mathrm{ord}(v)$ と書く.
@@ -97,7 +101,8 @@ $$
 3.2 の条件から $\mathrm{ord}(x_i)\ne\mathrm{ord}(\lnot x_i)$ なので、必ずどちらか一方に決まる.
 この規則は「真になったリテラル $\ell$ は $\mathrm{ord}(\lnot\ell)<\mathrm{ord}(\ell)$ を満たす」と言い換えられる.
 
-**正しさの証明.**
+<details><summary>証明（3.3 節の割り当てですべての節が真になること）</summary>
+
 ある節 $a\lor b$ が偽になったと仮定する.
 $a,b$ がともに偽なので $\lnot a,\lnot b$ が真であり、上の言い換えから
 
@@ -105,7 +110,7 @@ $$
 \mathrm{ord}(a)<\mathrm{ord}(\lnot a),\qquad \mathrm{ord}(b)<\mathrm{ord}(\lnot b)
 $$
 
-一方、この節から張った辺 $\lnot a\to b$, $\lnot b\to a$ により
+一方、節 $a\lor b$ から張った辺 $\lnot a\to b$, $\lnot b\to a$ により
 
 $$
 \mathrm{ord}(\lnot a)\le\mathrm{ord}(b),\qquad \mathrm{ord}(\lnot b)\le\mathrm{ord}(a)
@@ -117,9 +122,11 @@ $$
 \mathrm{ord}(a)<\mathrm{ord}(\lnot a)\le\mathrm{ord}(b)<\mathrm{ord}(\lnot b)\le\mathrm{ord}(a)
 $$
 
-となり矛盾する.よって、すべての節が真になる.
+となり矛盾する. よって、すべての節が真になる.
 
-### 3.4 計算量
+</details>
+
+### 3.4. 計算量
 
 頂点数 $2N$、辺数 $2M$ のグラフの強連結成分分解なので $O(N+M)$.
 
@@ -140,7 +147,7 @@ $$
 $a,b$ はリテラルなので、否定が付いたものを代入してもよい.
 例えば「$a$ を選ばないなら $b$ を選ぶ」は $\lnot a\Rightarrow b$ なので $a\lor b$ となる.
 
-### 4.1 たくさんのリテラルのうち高々 1 つ
+### 4.1. たくさんのリテラルのうち高々 1 つ
 
 リテラル $\ell_1,\dots,\ell_k$ のうち真になるのを高々 1 つにしたいとき、全ペアに $\lnot\ell_i\lor\lnot\ell_j$ を張ると $O(k^2)$ 本の節が必要になる.
 
@@ -154,18 +161,15 @@ $a,b$ はリテラルなので、否定が付いたものを代入してもよ�
 
 1 行目は $1\le i\le k$、2・3 行目は $2\le i\le k$ について張る.
 
+<details><summary>証明（元の制約と同値であること）</summary>
+
 - 2 つのリテラル $\ell_i,\ell_j\ (i<j)$ が真なら、$\ell_i\Rightarrow p_i\Rightarrow\dots\Rightarrow p_{j-1}\Rightarrow\lnot\ell_j$ となり矛盾する.
 - 真が高々 1 つなら、$p_i=\ell_1\lor\dots\lor\ell_i$ と置けばすべての節が満たされる.
 
 よって、元の制約と同値である.
 
-## 5. 問題例
+</details>
 
-- [ABC210-F Coprime Solitaire](https://atcoder.jp/contests/abc210/tasks/abc210_f)
-  - カード $i$ を表にすることを $x_i$ とする.
-  - 各素数 $p$ について、「見えている数が $p$ で割り切れる」ことを表すリテラル（$A_i$ が $p$ の倍数なら $x_i$、$B_i$ が $p$ の倍数なら $\lnot x_i$）を集め、真になるのを高々 1 つにする.
-  - リテラルの総数が多いので、全ペアではなく 4.1 の方法で節を張る.
-
-## 6. 参考文献
+## 5. 参考資料
 
 - [AtCoder Library ドキュメント: 2-SAT](https://atcoder.github.io/ac-library/production/document_ja/twosat.html)
