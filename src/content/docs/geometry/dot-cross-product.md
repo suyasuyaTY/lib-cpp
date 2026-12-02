@@ -1,39 +1,43 @@
 ---
-title: "外積と向きの判定"
+title: "外積・内積"
 tags: [precision]
+status: verified
 sidebar:
-  order: 2
+  order: 1
 ---
 ## 1. 概要
 
-平面幾何の判定の多くは、2 つのベクトルの**外積**の符号に帰着できる.
-外積を使う基本的な判定として、次の 3 つをまとめる.
+平面ベクトルの**内積**と**外積**の定義と図形的な意味をまとめる. 平面幾何の判定の多くは、内積と外積の符号に帰着できる.
+外積を使う判定として、次の 3 つもまとめる.
 
 - 3 点 $A,B,C$ について、$A\to B\to C$ が反時計回りか時計回りか一直線上か（ccw）.
 - 多角形の符号付き面積と、頂点の並びが反時計回りか時計回りか.
-- 多角形のどちら側が内部か、点が多角形の内部・境界・外部のどこにあるか.
+- 点が多角形の内部・境界・外部のどこにあるか.
 
 座標が整数なら、どの判定も加減算と乗算だけで行えるので誤差が出ない.
 
 ## 2. 前提知識
 
-- 平面ベクトルの成分表示と内積.
+- 平面ベクトルの成分表示.
 
-## 3. 外積
+## 3. 内積と外積
 
 ### 3.1. 定義
 
-平面ベクトル $\boldsymbol a=(a_x,a_y)$, $\boldsymbol b=(b_x,b_y)$ の**外積**を
+平面ベクトル $\boldsymbol a=(a_x,a_y)$, $\boldsymbol b=(b_x,b_y)$ の**内積**と**外積**を
 
 $$
+\boldsymbol a\cdot\boldsymbol b=a_xb_x+a_yb_y,\qquad
 \boldsymbol a\times\boldsymbol b=a_xb_y-a_yb_x
 $$
 
-と定める. 3 次元の外積の $z$ 成分にあたる値で、平面ではスカラーとして扱う.
+と定める. 外積は 3 次元の外積の $z$ 成分にあたる値で、平面ではスカラーとして扱う.
 次の性質が成り立つ.
 
-- 反対称: $\boldsymbol b\times\boldsymbol a=-(\boldsymbol a\times\boldsymbol b)$. 特に $\boldsymbol a\times\boldsymbol a=0$.
-- 双線形: $(\boldsymbol a+\boldsymbol a')\times\boldsymbol b=\boldsymbol a\times\boldsymbol b+\boldsymbol a'\times\boldsymbol b$, $(k\boldsymbol a)\times\boldsymbol b=k(\boldsymbol a\times\boldsymbol b)$（$\boldsymbol b$ についても同様）.
+- 内積は対称: $\boldsymbol b\cdot\boldsymbol a=\boldsymbol a\cdot\boldsymbol b$. 特に $\boldsymbol a\cdot\boldsymbol a=|\boldsymbol a|^2$.
+- 外積は反対称: $\boldsymbol b\times\boldsymbol a=-(\boldsymbol a\times\boldsymbol b)$. 特に $\boldsymbol a\times\boldsymbol a=0$.
+- どちらも双線形: $(\boldsymbol a+\boldsymbol a')\times\boldsymbol b=\boldsymbol a\times\boldsymbol b+\boldsymbol a'\times\boldsymbol b$, $(k\boldsymbol a)\times\boldsymbol b=k(\boldsymbol a\times\boldsymbol b)$（$\boldsymbol b$ についても、内積についても同様）.
+- $\boldsymbol a$ を反時計回りに 90° 回転したベクトルを $\boldsymbol a^{\perp}=(-a_y,a_x)$ とすると、$\boldsymbol a\times\boldsymbol b=\boldsymbol a^{\perp}\cdot\boldsymbol b$ である.
 
 ### 3.2. 図形的な意味
 
@@ -44,7 +48,12 @@ $$
 \boldsymbol a\times\boldsymbol b=|\boldsymbol a||\boldsymbol b|\sin\theta
 $$
 
-となる. 外積の式から次の 2 つが分かる.
+となる. 内積の式から次の 2 つが分かる.
+
+- 内積の符号から角の大きさが分かる. $\boldsymbol a\cdot\boldsymbol b>0$ なら $\boldsymbol a$ と $\boldsymbol b$ のなす角は鋭角、$=0$ なら直角（垂直）、$<0$ なら鈍角である.
+- $\boldsymbol a\ne\boldsymbol 0$ のとき、$\dfrac{\boldsymbol a\cdot\boldsymbol b}{|\boldsymbol a|}$ は $\boldsymbol b$ を $\boldsymbol a$ の方向へ正射影した長さ（符号付き）である.
+
+外積の式から次の 2 つが分かる.
 
 - 外積の符号から向きが分かる. $\boldsymbol a\times\boldsymbol b>0$ のとき $\boldsymbol b$ は $\boldsymbol a$ の左側（反時計回りに $0<\theta<\pi$ 回した側）にあり、$\boldsymbol a\times\boldsymbol b<0$ のとき右側にある. $\boldsymbol a\times\boldsymbol b=0$ のとき $\boldsymbol a$ と $\boldsymbol b$ は平行（どちらかが零ベクトルの場合を含む）.
 - 外積の絶対値から面積が分かる. $|\boldsymbol a\times\boldsymbol b|$ は $\boldsymbol a$ と $\boldsymbol b$ が張る平行四辺形の面積で、$|\boldsymbol a\times\boldsymbol b|/2$ が $\boldsymbol a$ と $\boldsymbol b$ が張る三角形の面積である. 符号まで含めた $\boldsymbol a\times\boldsymbol b$ を**符号付き面積**という.
@@ -64,7 +73,7 @@ $$
 
 ### 3.3. 値の大きさ
 
-座標の絶対値が $M$ 以下の整数のとき、差ベクトルの成分は絶対値 $2M$ 以下なので、3 点から作る外積の絶対値は $2\cdot(2M)^2=8M^2$ 以下である.
+座標の絶対値が $M$ 以下の整数のとき、差ベクトルの成分は絶対値 $2M$ 以下なので、差ベクトルどうしの外積と内積の絶対値は $2\cdot(2M)^2=8M^2$ 以下である.
 $M=10^9$ なら $8\times10^{18}<2^{63}\approx9.22\times10^{18}$ なので `long long` に収まる. ただし外積どうしをさらに掛ける計算（線分の交点など）は `__int128` が必要になる.
 
 ## 4. 3 点の向き（ccw）
@@ -180,7 +189,7 @@ $\boldsymbol b=\overrightarrow{AB}$, $\boldsymbol c=\overrightarrow{AC}$ とお�
   </g>
 </svg>
 
-$\operatorname{ccw}$ を使った線分の交差判定は [直線と線分](../../geometry/line/) にまとめる.
+$\operatorname{ccw}$ を使った線分の交差判定は [直線・線分・円](../../geometry/line-segment-circle/) の 3.4 節にまとめる.
 
 ## 5. 多角形の面積と向き
 
@@ -203,6 +212,12 @@ $$
 平面上の点 $Q$（$O$ と多角形の辺の上にない点）を 1 つ固定し、三角形 $OP_iP_{i+1}$ が $Q$ を含むとき、三角形 $OP_iP_{i+1}$ の向きに応じて $+1$ か $-1$ を数える.
 $O$ から $Q$ を通る半直線を考えると、三角形 $OP_iP_{i+1}$ が $Q$ を含むことと、辺 $P_iP_{i+1}$ がその半直線の $Q$ より先の部分と交わることは同値である. 交わる向きが反時計回りなら $+1$、時計回りなら $-1$ になる.
 したがって、全三角形について足した値は、多角形の境界が $Q$ のまわりを反時計回りに回る回数（**回転数**, winding number）に等しい.
+
+:::note[回転数]
+多角形の境界の上にない点 $Q$ について、境界上の点 $P$ が境界を一周するあいだに、ベクトル $P-Q$ が $Q$ のまわりを反時計回りに正味何周するかを表す整数を、$Q$ の**回転数**という. 時計回りの回転は負として数える.
+$Q$ から伸ばした半直線を境界が横切るたびに、$Q$ のまわりを反時計回りに横切るなら $+1$、時計回りに横切るなら $-1$ を足すと、合計は回転数に等しい.
+:::
+
 単純多角形の回転数は、頂点が反時計回りに並ぶとき内部の点で $1$、時計回りのとき $-1$、外部の点で $0$ である.
 よって $D$ は、反時計回りのとき $2S$、時計回りのとき $-2S$ になる.
 
@@ -243,21 +258,111 @@ $$
 凸とは限らない単純多角形 $P_0,\dots,P_{n-1}$ と点 $Q$ について、$Q$ が内部・境界・外部のどれにあるかを判定する.
 
 $Q$ から $x$ 軸の正の向きに半直線 $R$ を伸ばし、多角形の辺と $R$ が交わる回数を数える. 交わる回数が奇数なら $Q$ は内部、偶数なら外部にある（**交差数**, crossing number）.
-境界を外から内へ横切るたびに内外が入れ替わり、$R$ の十分遠くは外部だからである.
+図 3 は、凹んだ多角形で内部の点 $Q_1$ と外部の点 $Q_2$ から右へ半直線を伸ばした例である. $Q_1$ からの半直線は境界を 3 回、$Q_2$ からの半直線は 2 回横切る.
+
+:::note[交差数]
+点 $Q$ から 1 つの向きに伸ばした半直線を、多角形の境界が横切る回数を $Q$ の**交差数**という. 半直線を $Q$ から遠くへたどると、境界を横切るたびに内部と外部が入れ替わり、十分遠くでは外部にいる. そのため、交差数の偶奇で $Q$ が内部にあるか外部にあるかが分かる.
+:::
+
+<svg viewBox="0 0 480 280" role="img" aria-label="図 3: 凹んだ多角形と 2 点. 内部の点 Q1 から右へ伸ばした半直線は境界を 3 回横切り, 外部の点 Q2 から右へ伸ばした半直線は 2 回横切る" class="geo-figure">
+  <defs>
+    <marker id="ori-arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="479" height="279" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <polygon points="60,40 180,40 180,160 300,160 300,40 420,40 420,220 60,220" class="geo-accent-fill" stroke="currentColor" stroke-width="1.8" />
+  <g stroke="currentColor" stroke-width="1.6" marker-end="url(#ori-arrow3)">
+    <line x1="110" y1="90" x2="468" y2="90" />
+    <line x1="240" y1="125" x2="468" y2="125" />
+  </g>
+  <g fill="currentColor">
+    <circle cx="110" cy="90" r="4.5" />
+    <circle cx="240" cy="125" r="4.5" />
+  </g>
+  <g class="geo-accent" fill="none" stroke-width="2.4">
+    <circle cx="180" cy="90" r="5.5" />
+    <circle cx="300" cy="90" r="5.5" />
+    <circle cx="420" cy="90" r="5.5" />
+    <circle cx="300" cy="125" r="5.5" />
+    <circle cx="420" cy="125" r="5.5" />
+  </g>
+  <g fill="currentColor" font-size="13" text-anchor="middle">
+    <text x="190" y="80">1</text>
+    <text x="310" y="80">2</text>
+    <text x="430" y="80">3</text>
+    <text x="310" y="145">1</text>
+    <text x="430" y="145">2</text>
+  </g>
+  <g fill="currentColor" font-size="17" font-family="serif" font-style="italic">
+    <text x="88" y="84">Q<tspan font-size="12" dy="4">1</tspan></text>
+    <text x="216" y="120">Q<tspan font-size="12" dy="4">2</tspan></text>
+  </g>
+  <g fill="currentColor" font-size="14" text-anchor="middle">
+    <text x="240" y="245">Q₁: 3 回（奇数）なので内部</text>
+    <text x="240" y="267">Q₂: 2 回（偶数）なので外部</text>
+  </g>
+</svg>
 
 $R$ が頂点を通る場合や、辺が $R$ に重なる場合に二重に数えないように、各辺 $P_iP_{i+1}$ について $\boldsymbol a=P_i-Q$, $\boldsymbol b=P_{i+1}-Q$ とし、$a_y\le b_y$ となるように必要なら $\boldsymbol a,\boldsymbol b$ を入れ替えてから次のように判定する.
 
 1. $\boldsymbol a\times\boldsymbol b=0$ かつ $\boldsymbol a\cdot\boldsymbol b\le0$ なら、$Q$ は辺 $P_iP_{i+1}$ 上にある. 境界と答えて終了する.
 2. $a_y\le0<b_y$ かつ $\boldsymbol a\times\boldsymbol b>0$ なら、辺 $P_iP_{i+1}$ は $R$ と交わるので、交差の回数に 1 を足す.
 
-2. の $a_y\le0<b_y$ は、辺の $y$ 座標の範囲を下端を含み上端を含まない半開区間として扱う条件である. 頂点 $P_j$ が $R$ 上にあるとき、$P_j$ を共有する 2 辺のうち、$R$ を実際に横切る場合だけちょうど 1 回数えられる. 水平な辺は $a_y=b_y$ なので数えない.
-$\boldsymbol a\times\boldsymbol b>0$ は、下から上へ向かう有向線分 $\boldsymbol a\to\boldsymbol b$ の左側に $Q$（原点）があること、すなわち辺と直線 $y=Q_y$ の交点が $Q$ の右にあることを表す.
+条件 $a_y\le0<b_y$ は、辺の $y$ 座標の範囲を、下端を含み上端を含まない半開区間として扱う. そのため $R$ 上にある頂点は、上へ向かう辺の下端としてだけ数えられる.
+
+頂点 $P_j$ が $R$ 上にあるとき、$P_j$ を共有する 2 辺の数え方は、2 辺の $P_j$ でない端点が $R$ の上下どちらにあるかで決まる（図 4）.
+
+| 2 辺の $P_j$ でない端点 | 境界と $R$ の関係 | 数える辺 | 回数 |
+| --- | --- | --- | --- |
+| 一方が上、他方が下 | $P_j$ で横切る | 上へ向かう辺だけ | $1$ |
+| 両方とも上 | 上から触れるだけ | 2 辺とも | $2$ |
+| 両方とも下 | 下から触れるだけ | なし | $0$ |
+
+境界が $R$ を横切るときは奇数回、触れるだけのときは偶数回になるので、交差数の偶奇は正しく保たれる.
+
+水平な辺は $a_y=b_y$ なので $a_y\le0<b_y$ を満たさず、数えない. 水平な辺が $R$ に重なるときは、両端の頂点で隣の辺を表と同じ規則で数えることになり、偶奇は正しく保たれる.
+
+<svg viewBox="0 0 480 240" role="img" aria-label="図 4: 半直線 R が頂点 P を通る場合. 左は境界が R を横切る場合で, P の上側の辺だけを数えて 1 回. 右は境界が R に上から触れるだけの場合で, P から上へ向かう 2 辺を数えて 2 回" class="geo-figure">
+  <rect x="0.5" y="0.5" width="479" height="239" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <line x1="240" y1="10" x2="240" y2="230" stroke="currentColor" stroke-opacity="0.3" />
+  <line x1="30" y1="120" x2="228" y2="120" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" />
+  <line x1="260" y1="120" x2="468" y2="120" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" />
+  <line x1="110" y1="195" x2="150" y2="120" stroke="currentColor" stroke-width="2" stroke-opacity="0.5" />
+  <line x1="150" y1="120" x2="200" y2="45" class="geo-accent" stroke-width="3" />
+  <line x1="380" y1="120" x2="335" y2="45" class="geo-accent" stroke-width="3" />
+  <line x1="380" y1="120" x2="440" y2="50" class="geo-accent" stroke-width="3" />
+  <g fill="currentColor">
+    <circle cx="30" cy="120" r="4.5" />
+    <circle cx="260" cy="120" r="4.5" />
+    <circle cx="150" cy="120" r="4" />
+    <circle cx="380" cy="120" r="4" />
+  </g>
+  <g fill="currentColor" font-size="17" font-family="serif" font-style="italic">
+    <text x="24" y="110">Q</text>
+    <text x="254" y="110">Q</text>
+    <text x="156" y="140">P</text>
+    <text x="374" y="142">P</text>
+    <text x="214" y="114">R</text>
+    <text x="452" y="114">R</text>
+  </g>
+  <g fill="currentColor" font-size="13">
+    <text x="182" y="80">数える</text>
+    <text x="70" y="180">数えない</text>
+    <text x="290" y="70">数える</text>
+    <text x="420" y="88">数える</text>
+  </g>
+  <g fill="currentColor" font-size="14" text-anchor="middle">
+    <text x="120" y="225">横切る: 1 回</text>
+    <text x="360" y="225">触れるだけ: 2 回（偶数）</text>
+  </g>
+</svg>
 
 計算量は $O(n)$ で、頂点の並びの向きによらず使える.
-凸多角形に対する多数のクエリには、二分探索で $O(\log n)$ にする方法もある（参考資料の cp-algorithms を参照）.
 
 ## 7. 参考資料
 
+- [Dot product - Wikipedia](https://en.wikipedia.org/wiki/Dot_product)（内積の定義と図形的な意味）
 - [Oriented area of a triangle - cp-algorithms](https://cp-algorithms.com/geometry/oriented-triangle-area.html)（外積と符号付き面積）
 - [Finding area of simple polygon in O(N) - cp-algorithms](https://cp-algorithms.com/geometry/area-of-simple-polygon.html)（靴紐公式）
 - [Shoelace formula - Wikipedia](https://en.wikipedia.org/wiki/Shoelace_formula)（靴紐公式と符号付き面積）
@@ -270,7 +375,7 @@ $\boldsymbol a\times\boldsymbol b>0$ は、下から上へ向かう有向線分 
 
 ## 8. コード
 
-[点と直線のライブラリ](../../geometry/point-line-library/) の整数版の点（6.1 節）を使う. 外積と $\operatorname{ccw}$（3 章・4 章）は `cross` と `ccw` として実装されている.
+[直線・線分・円](../../geometry/line-segment-circle/) の `Point<T>`（6.1 節）を使う. 外積と $\operatorname{ccw}$（3 章・4 章）は `a.cross(b)`, `cross(A, B, C)`, `ccw(A, B, C)` として実装されている.
 
 ### 8.1. 多角形の面積と向き（5 章）
 
@@ -279,14 +384,16 @@ $\boldsymbol a\times\boldsymbol b>0$ は、下から上へ向かう有向線分 
 
 ```cpp title="polygon_area.cpp"
 // 符号付き面積の 2 倍. 反時計回りなら正
-long long area2(const vector<Point> &P) {
+template <class T>
+T area2(const vector<Point<T>> &P) {
   int n = P.size();
-  long long res = 0;
+  T res = 0;
   for (int i = 1; i + 1 < n; i++) res += cross(P[0], P[i], P[i + 1]);
   return res;
 }
 
-bool is_ccw(const vector<Point> &P) { return area2(P) > 0; }
+template <class T>
+bool is_ccw(const vector<Point<T>> &P) { return area2(P) > 0; }
 ```
 
 ### 8.2. 点と多角形の包含判定（6 章）
@@ -297,14 +404,15 @@ bool is_ccw(const vector<Point> &P) { return area2(P) > 0; }
 enum { OUT = 0, ON = 1, IN = 2 };
 
 // 点 Q が単純多角形 P の外部・境界・内部のどこにあるか
-int contains(const vector<Point> &P, const Point &Q) {
+template <class T>
+int contains(const vector<Point<T>> &P, const Point<T> &Q) {
   int n = P.size();
   bool in = false;
   for (int i = 0; i < n; i++) {
-    Point a = P[i] - Q, b = P[(i + 1) % n] - Q;
-    if (cross(a, b) == 0 && dot(a, b) <= 0) return ON;
+    Point<T> a = P[i] - Q, b = P[(i + 1) % n] - Q;
+    if (a.cross(b) == 0 && a.dot(b) <= 0) return ON;
     if (a.y > b.y) swap(a, b);
-    if (a.y <= 0 && 0 < b.y && cross(a, b) > 0) in = !in;
+    if (a.y <= 0 && 0 < b.y && a.cross(b) > 0) in = !in;
   }
   return in ? IN : OUT;
 }
