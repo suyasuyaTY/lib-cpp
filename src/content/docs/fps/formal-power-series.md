@@ -11,12 +11,7 @@ $$
 A(x) = a_0 + a_1 x + a_2 x^2 + \cdots
 $$
 
-という「無限次の多項式」として扱ったものを **形式的冪級数**（formal power series, FPS）という. 数え上げの DP の遷移は FPS の積や割り算で書けることが多く、FPS で書き直すと
-
-- 遷移を速く計算できる（積は [畳み込み](../../fps/convolution/) で $O(N \log N)$）
-- 式変形で係数を閉じた式で求められる
-
-という利点がある.
+という「無限次の多項式」として扱ったものを **形式的冪級数**（formal power series, FPS）という. 以下では、FPS の逆元・$\log$・$\exp$・累乗と多項式の割り算を $O(N \log N)$ で計算する方法を説明する. FPS を数え上げや DP に使う方法は [FPS の DP への応用](../../fps/fps-dp/) にまとめた.
 
 実装は 7 章の `FPS` 型（`vector<mint>` に演算を足したもの）を使う. 主な操作と計算量は次のとおり. $N$ は扱う項数である.
 
@@ -24,12 +19,11 @@ $$
 | --- | --- | --- |
 | `f + g`, `f - g`, `f * c` | 和・差・定数倍 | $O(N)$ |
 | `f * g` | 積（3.1 節） | $O(N \log N)$ |
-| `f.inv(n)` | $1 / f \bmod x^n$（3.2 節、5.1 節） | $O(n \log n)$ |
-| `f.log(n)`, `f.exp(n)` | $\log f$, $\exp f$ の先頭 $n$ 項（4.4 節、5.2 節、5.3 節） | $O(n \log n)$ |
-| `f.pow(k, n)` | $f^k \bmod x^n$（5.4 節） | $O(n \log n)$ |
-| `mul_sparse`, `div_sparse` | 項の少ない多項式との積・商（4.2 節） | $O(n t)$（$t$ は項数） |
-| `prod_all(fs)` | 多くの多項式の積（4.3 節） | $O(D \log D \log K)$ |
-| `f / g`, `f % g` | 多項式としての商と余り（5.5 節） | $O(N \log N)$ |
+| `f.inv(n)` | $1 / f \bmod x^n$（3.2 節、4.1 節） | $O(n \log n)$ |
+| `f.log(n)` | $\log f \bmod x^n$（4.2 節） | $O(n \log n)$ |
+| `f.exp(n)` | $\exp f \bmod x^n$（4.3 節） | $O(n \log n)$ |
+| `f.pow(k, n)` | $f^k \bmod x^n$（4.4 節） | $O(n \log n)$ |
+| `f / g`, `f % g` | 多項式としての商と余り（5 章） | $O(N \log N)$ |
 
 ## 2. 前提知識
 
@@ -64,201 +58,17 @@ $$
 
 で $b_n$ が小さい順に決まる. $a_0 = 0$ なら $a_0 b_0 = 1$ を満たす $b_0$ がないので、逆元は存在しない.
 
-漸化式どおりに計算すると先頭 $N$ 項で $O(N^2)$ かかる. [分割統治 FFT](../../fps/divide-and-conquer-fft/) を使えば $O(N \log^2 N)$、Newton 法（5.1 節）を使えば $O(N \log N)$ になる.
+漸化式どおりに計算すると先頭 $N$ 項で $O(N^2)$ かかる. [分割統治 FFT](../../fps/divide-and-conquer-fft/) を使えば $O(N \log^2 N)$、Newton 法（4.1 節）を使えば $O(N \log N)$ になる.
 
 FPS の割り算 $A / B$ は $A$ と $1 / B$ の積として計算する（`f * g.inv(n)`）.
 
 :::caution
-ライブラリの `f / g` は FPS の割り算ではなく、多項式としての商（5.5 節）である.
+ライブラリの `f / g` は FPS の割り算ではなく、多項式としての商（5 章）である.
 :::
 
-$F(x)$ の定数項が $0$ のとき、
+## 4. inv・log・exp・pow の計算
 
-$$
-\frac{1}{1 - F(x)} = 1 + F(x) + F(x)^2 + F(x)^3 + \cdots
-$$
-
-が成り立つ. 右辺は「$F$ で数えるものを $0$ 個以上並べる」数え上げを表す.
-
-<details><summary>証明</summary>
-
-$S_K = \sum_{k=0}^{K-1} F^k$ とおくと $(1 - F) S_K = 1 - F^K$ である. $F$ の定数項が $0$ なので $F^K$ は $K$ 次未満の項を持たず、$(1 - F) S_K \equiv 1 \pmod{x^K}$ となる. 両辺に $1 / (1 - F)$ を掛けると $S_K \equiv 1 / (1 - F) \pmod{x^K}$. $k \ge K$ の項 $F^k$ も $K$ 次未満の項を持たないので、無限和の先頭 $K$ 項は $S_K$ の先頭 $K$ 項に等しい. 全ての $K$ について先頭 $K$ 項が一致するので、両辺は等しい.
-
-</details>
-
-### 3.3. よく使う式
-
-$$
-\begin{aligned}
-\frac{1}{1 - cx} &= \sum_{n \ge 0} c^n x^n \\
-(1 + x)^m &= \sum_{n=0}^{m} \binom{m}{n} x^n \\
-\frac{1}{(1 - x)^m} &= \sum_{n \ge 0} \binom{n + m - 1}{m - 1} x^n \quad (m \ge 1) \\
-1 + x + \cdots + x^{m-1} &= \frac{1 - x^m}{1 - x}
-\end{aligned}
-$$
-
-$1 / (1 - x)^m$ の展開は、$1 / (1 - x)^m$ を $m$ 個の $1 / (1 - x) = 1 + x + x^2 + \cdots$ の積とみると、$[x^n]$ が「$m$ 個の非負整数の和が $n$ になる組の数」になることから分かる.
-
-係数の列に対する操作は次のように FPS の操作に対応する.
-
-| 係数の列の操作 | FPS の操作 |
-| --- | --- |
-| 累積和 $\sum_{i \le n} a_i$ | $A(x) / (1 - x)$ |
-| 差分 $a_n - a_{n-1}$ | $(1 - x) A(x)$ |
-| $k$ だけ後ろにずらす | $x^k A(x)$ |
-| $a_n c^n$ | $A(cx)$ |
-| 偶数番目だけ残す | $\dfrac{A(x) + A(-x)}{2}$ |
-| 奇数番目だけ残す | $\dfrac{A(x) - A(-x)}{2}$ |
-
-## 4. DP への応用
-
-### 4.1. DP の遷移を積で書く
-
-例として、次の問題を考える.
-
-> $N$ 種類の品物があり、品物 $i$ は $0$ 個以上 $a_i$ 個以下選べる. 合計 $K$ 個選ぶ方法は何通りか.
-
-品物 $0, \dots, i - 1$ から合計 $k$ 個選ぶ方法の数を $\mathrm{dp}[i][k]$ とすると、
-
-$$
-\mathrm{dp}[i + 1][k] = \sum_{j=0}^{a_i} \mathrm{dp}[i][k - j]
-$$
-
-である. $D_i(x) = \sum_k \mathrm{dp}[i][k] x^k$ とおき、品物 $i$ を表す多項式を $F_i(x) = 1 + x + \cdots + x^{a_i}$ とすると、遷移は畳み込みなので
-
-$$
-D_{i+1}(x) = D_i(x) F_i(x), \qquad D_N(x) = F_0(x) F_1(x) \cdots F_{N-1}(x)
-$$
-
-となり、答えは $[x^K] D_N(x)$ である.
-
-一般に「独立な選択を順に足していく」DP は、各選択の多項式の積で書ける. 積に直すと、掛ける順番を自由に変えたり、式変形で因子をまとめたりできる.
-
-### 4.2. 項の少ない多項式との積・商
-
-4.1 節の $F_i$ を素直に掛けると 1 回 $O(K a_i)$ かかる. $F_i$ は
-
-$$
-F_i(x) = \frac{1 - x^{a_i + 1}}{1 - x}
-$$
-
-と、項の少ない多項式 $1 - x^{a_i + 1}$ と $1 - x$ で表せる. $P(x) = \sum p_n x^n$ に $F_i$ を掛ける操作は次の 2 つに分けられ、それぞれ $O(K)$ で計算できる.
-
-- $1 - x^{a_i + 1}$ を掛ける：$q_n = p_n - p_{n - a_i - 1}$（添字が負の項は $0$）.
-- $1 - x$ で割る：累積和をとる. $Q = P / (1 - x)$ とすると $(1 - x) Q = P$ なので $q_n = p_n + q_{n-1}$.
-
-全体で $O(NK)$ になる.
-
-一般に、$t$ 項の多項式 $S(x) = \sum_e s_e x^e$ との積・商は先頭 $n$ 項を $O(nt)$ で計算できる.
-
-- 積 $Q = PS$：$q_n = \sum_e s_e \, p_{n-e}$.
-- 商 $Q = P / S$（$s_0 \ne 0$）：$SQ = P$ の係数を比べて $q_n = s_0^{-1} \left( p_n - \sum_{e > 0} s_e \, q_{n-e} \right)$.
-
-ライブラリの `mul_sparse`・`div_sparse` は、$S$ を（次数, 係数）の組の列で受け取る. 4.1 節の問題は次のように書ける.
-
-```cpp
-FPS D{1};
-for (int a : A) {
-  D = mul_sparse(D, {{0, 1}, {a + 1, -1}}, K + 1);  // 1 - x^{a+1} を掛ける
-  D = div_sparse(D, {{0, 1}, {1, -1}}, K + 1);      // 1 - x で割る
-}
-// D[K] が答え
-```
-
-#### 戻す DP
-
-$\prod_{j \ne i} F_j$ を全ての $i$ について求めたいときは、$D_N = \prod_j F_j$ を一度計算してから $D_N / F_i$ を求めればよい. $F_i$ の定数項が $0$ でなければ割り算ができる. $F_i = (1 - x^{a_i + 1}) / (1 - x)$ なら、$D_N / F_i$ は
-
-- $1 - x$ を掛ける（差分をとる）
-- $1 - x^{a_i + 1}$ で割る（$a_i + 1$ 個おきの累積和 $q_n = p_n + q_{n - a_i - 1}$ をとる）
-
-で $O(K)$ で求まる. 全ての $i$ について計算しても $O(NK)$ である. DP の表を 1 段「戻す」操作なので、戻す DP と呼ばれる.
-
-### 4.3. 多くの多項式の積
-
-$K$ 個の多項式 $F_0, \dots, F_{K-1}$ の次数の和を $D$ とする. 左から順に掛けると、途中の積の次数が大きくなって $O(KD \log D)$ かかることがある. 分割統治で
-
-$$
-F_0 \cdots F_{K-1} = (F_0 \cdots F_{m-1}) (F_m \cdots F_{K-1}) \quad \left(m = \lfloor K / 2 \rfloor\right)
-$$
-
-と半分ずつ掛けると、再帰の各段で掛ける多項式の次数の和は $D$ 以下なので、全体で $O(D \log D \log K)$ になる（`prod_all`）.
-
-例えば $\prod_{i=1}^{N} (1 + c_i x)$ の $x^k$ の係数は「$c$ から $k$ 個選んだ積の和」なので、全ての $k$ について $O(N \log^2 N)$ で求まる.
-
-### 4.4. log と exp で積を和にする
-
-> $N$ 種類の品物があり、品物 $i$ の大きさは $w_i$（$1 \le w_i \le M$）で、何個でも選べる. 大きさの合計が $k$ になる選び方を、全ての $k \le M$ について求めよ.
-
-答えは $\prod_i 1 / (1 - x^{w_i})$ の係数である. 積の $\log$ は $\log$ の和になり（5.2 節）、
-
-$$
-\log \frac{1}{1 - x^w} = \sum_{k \ge 1} \frac{x^{wk}}{k}
-$$
-
-である. 大きさ $w$ の品物の数を $c_w$ とすると
-
-$$
-\prod_i \frac{1}{1 - x^{w_i}} = \exp \left( \sum_{w=1}^{M} c_w \sum_{k \ge 1} \frac{x^{wk}}{k} \right)
-$$
-
-となる. $\exp$ の中身の先頭 $M + 1$ 項は、$w$ ごとに $M / w$ 項を足すので調和級数より $O(M \log M)$ で作れ、$\exp$ も $O(M \log M)$ で計算できる.
-
-```cpp
-// c[w]: 大きさ w の品物の数（1 <= w <= M）
-FPS L(M + 1);
-for (int w = 1; w <= M; w++) {
-  if (c[w] == 0) continue;
-  for (int k = 1; w * k <= M; k++) L[w * k] += mint(c[w]) / k;
-}
-FPS D = L.exp(M + 1);  // D[k]: 大きさの合計が k になる選び方の数
-```
-
-各品物を 1 個まで選べるときは $1 + x^w$ の積になり、$\log (1 + x^w) = \sum_{k \ge 1} (-1)^{k+1} x^{wk} / k$ を使えば同じように計算できる.
-
-同じ多項式 $F$ を $m$ 回掛けるときは、`F.pow(m, K + 1)` で $F^m \bmod x^{K+1}$ が $O(K \log K)$ で求まる.
-
-### 4.5. 式変形で係数を求める
-
-3.3 節の式を組み合わせると、係数を閉じた式で求められることがある.
-
-**例 1.** $[x^n] \dfrac{1 - x}{1 - 2x}$ を求める.
-
-$1 / (1 - 2x) = \sum 2^n x^n$ に $1 - x$ を掛けると差分をとることになるので、$[x^0] = 1$、$n \ge 1$ では $2^n - 2^{n-1} = 2^{n-1}$ である.
-
-**例 2.** $[x^K] (1 + x + \cdots + x^{m-1})^N$ を求める.
-
-$$
-(1 + x + \cdots + x^{m-1})^N = (1 - x^m)^N \cdot \frac{1}{(1 - x)^N} = \left( \sum_{j} (-1)^j \binom{N}{j} x^{jm} \right) \left( \sum_{n} \binom{n + N - 1}{N - 1} x^n \right)
-$$
-
-なので、
-
-$$
-[x^K] (1 + x + \cdots + x^{m-1})^N = \sum_{j=0}^{\lfloor K/m \rfloor} (-1)^j \binom{N}{j} \binom{K - jm + N - 1}{N - 1}
-$$
-
-である. 項数は $O(K / m)$ で、階乗を前計算すれば $O(K / m)$ で計算できる.
-
-**例 3.** $G(x, y) = x + x^{-1} + y + y^{-1}$ として、$[x^a y^b] G^T$ を求める（$x^{-1}$ のような負の次数の項も許す）.
-
-$G$ は因数分解できる.
-
-$$
-G = (xy)^{-1} (x^2 y + x y^2 + x + y) = (xy)^{-1} (xy + 1)(x + y)
-$$
-
-よって
-
-$$
-G^T = (xy)^{-T} \sum_{i=0}^{T} \binom{T}{i} (xy)^i \sum_{j=0}^{T} \binom{T}{j} x^j y^{T-j} = \sum_{i, j} \binom{T}{i} \binom{T}{j} x^{i + j - T} y^{i - j}
-$$
-
-となる. $i + j - T = a$ かつ $i - j = b$ を解いて $i = (T + a + b) / 2$、$j = (T + a - b) / 2$ とすると、$i, j$ が $0$ 以上 $T$ 以下の整数なら答えは $\binom{T}{i} \binom{T}{j}$、$i, j$ が整数でないか範囲の外なら $0$ である.
-
-## 5. inv・log・exp・pow の計算
-
-### 5.1. 逆元（Newton 法）
+### 4.1. 逆元（Newton 法）
 
 $A$ の逆元 $B = 1 / A$ の先頭 $k$ 項を $B_k = B \bmod x^k$ とする. $B_k$ から $B_{2k}$ を
 
@@ -286,7 +96,7 @@ $$
 
 </details>
 
-### 5.2. log
+### 4.2. log
 
 微分と積分を係数ごとに定める.
 
@@ -304,7 +114,7 @@ $$
 
 $\log$ は実数の場合と同じ性質 $\log (AB) = \log A + \log B$ を持つ. $(AB)' / (AB) = A' / A + B' / B$ による.
 
-### 5.3. exp
+### 4.3. exp
 
 定数項が $0$ の $A$ に対して、
 
@@ -336,7 +146,7 @@ $$
 
 定数項 $a_0$ が $0$ でないときは $\exp A = e^{a_0} \exp (A - a_0)$ だが、$e^{a_0}$ は mod の世界で定まらないので、問題に定数項が $0$ になるように式を立てる.
 
-### 5.4. pow
+### 4.4. pow
 
 $A^k \bmod x^n$ を求める. $A$ の係数で最初に $0$ でないものを $a_l$ とし、$A = a_l x^l H$（$H$ の定数項は $1$）とおくと、
 
@@ -346,7 +156,7 @@ $$
 
 で計算できる. $lk \ge n$ なら $A^k \equiv 0 \pmod{x^n}$ である. 計算量は $O(n \log n)$.
 
-### 5.5. 多項式の割り算
+## 5. 多項式の割り算
 
 $n$ 次多項式 $F$ と $m$ 次多項式 $G$（$n \ge m$）に対して、$F = QG + R$（$\deg R < m$）を満たす商 $Q$ と余り $R$ を求める.
 
@@ -373,7 +183,7 @@ $$
 
 ## 7. コード
 
-### 7.1. FPS 型（3 章、5 章）
+### 7.1. FPS 型（3〜5 章）
 
 `FPS f = {1, 2, 3};` は $1 + 2x + 3x^2$ を表す. `f[i]` が $[x^i] f$ である.
 
@@ -615,62 +425,4 @@ FPS eb = b.exp(6);       // exp(x + 2x^2) の先頭 6 項
 FPS pb = b.pow(3, 6);    // (x + 2x^2)^3 の先頭 6 項
 FPS ab = a * b;          // 積
 FPS q = a / FPS{1, 1};   // 多項式の商: (2x^2 + 3x + 1) / (x + 1) = 2x + 1
-```
-
-### 7.2. 項の少ない多項式との積・商（4.2 節）
-
-7.1 節の `FPS` を使う.
-
-- `mul_sparse(f, P, n)`：$f \cdot P \bmod x^n$. $P$ は（次数, 係数）の組の列. $O(n |P|)$.
-- `div_sparse(f, Q, n)`：$f / Q \bmod x^n$. $Q$ は（次数, 係数）の組の列で、定数項が $0$ でないこと. $O(n |Q|)$.
-
-```cpp title="FPS_sparse.cpp"
-// f * P mod x^n。P は (次数, 係数) の組で表した疎な多項式。O(n |P|)
-FPS mul_sparse(const FPS& f, const vector<pair<int, mint>>& P, int n) {
-  FPS g(n, mint(0));
-  for (int k = 0; k < min<int>(n, f.size()); k++) {
-    if (f[k] == mint(0)) continue;
-    for (auto [e, c] : P) {
-      if (k + e < n) g[k + e] += f[k] * c;
-    }
-  }
-  return g;
-}
-
-// f / Q mod x^n。Q は (次数, 係数) の組で表した疎な多項式で、定数項が 0 でないこと。O(n |Q|)
-FPS div_sparse(const FPS& f, const vector<pair<int, mint>>& Q, int n) {
-  mint q0 = 0;
-  for (auto [e, c] : Q) {
-    if (e == 0) q0 += c;
-  }
-  assert(q0 != mint(0));
-  mint q0_inv = q0.inv();
-  FPS g = f.pre(n);
-  for (int k = 0; k < n; k++) {
-    for (auto [e, c] : Q) {
-      if (e > 0 && k >= e) g[k] -= c * g[k - e];
-    }
-    g[k] *= q0_inv;
-  }
-  return g;
-}
-```
-
-### 7.3. 多くの多項式の積（4.3 節）
-
-7.1 節の `FPS` を使う.
-
-- `prod_all(fs)`：`fs[0] * fs[1] * ...`. 空なら $1$. 次数の和を $D$、個数を $K$ として $O(D \log D \log K)$.
-
-```cpp title="FPS_prod_all.cpp"
-// fs[0] * fs[1] * ... を分割統治で求める。次数の和を D、個数を K として O(D log D log K)
-FPS prod_all(const vector<FPS>& fs) {
-  if (fs.empty()) return FPS{mint(1)};
-  auto rec = [&](auto&& self, int l, int r) -> FPS {
-    if (r - l == 1) return fs[l];
-    int m = (l + r) / 2;
-    return self(self, l, m) * self(self, m, r);
-  };
-  return rec(rec, 0, fs.size());
-}
 ```
