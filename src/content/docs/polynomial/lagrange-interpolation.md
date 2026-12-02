@@ -21,7 +21,7 @@ $f(x)$ が $n$ 次以下の多項式であるとき、$x$ 座標が相異なる 
 実装例：[実装](#実装)
 
 - `lagrange_interpolation(y, t)`：連続整数の点から 1 点の値を求める（4 章）。等間隔の点での呼び出し例付き。
-- `Interpolation(x).interpolate(y)`, `interpolation_iota(y)`：係数を復元する（5 章）。多項式の積・剰余・微分は [形式的冪級数の実装](../../fps/formal-power-series/#7-コード) を使うので、先に貼っておく。
+- `Interpolation(x).interpolate(y)`, `interpolation_iota(y)`：係数を復元する（5 章）。多項式の積・剰余・微分は [形式的冪級数の実装](../../fps/formal-power-series/#10-コード) を使うので、先に貼っておく。
 
 ## 2. 前提知識
 

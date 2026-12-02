@@ -65,7 +65,7 @@ $\mathrm{solve}(0, N)$ を呼べば $f_0, \dots, f_{N-1}$ が求まる.
 
 ### 3.3. 例
 
-**逆元.** FPS $A$ の逆元 $B = 1 / A$ の係数は（[形式的冪級数](../../fps/formal-power-series/) の 3.2 節）
+**逆元.** FPS $A$ の逆元 $B = 1 / A$ の係数は（[形式的冪級数](../../fps/formal-power-series/) の 4.1 節）
 
 $$
 b_0 = a_0^{-1}, \qquad b_n = -a_0^{-1} \sum_{i=1}^{n} a_i b_{n-i} = -a_0^{-1} \sum_{j=0}^{n-1} b_j a_{n-j}

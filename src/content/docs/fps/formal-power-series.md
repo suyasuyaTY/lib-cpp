@@ -13,26 +13,24 @@ $$
 
 という「無限次の多項式」として扱ったものを **形式的冪級数**（formal power series, FPS）という. 以下では、FPS の逆元・$\log$・$\exp$・累乗と多項式の割り算を $O(N \log N)$ で計算する方法を説明する. FPS を数え上げや DP に使う方法は [FPS の DP への応用](../../fps/fps-dp/) にまとめた.
 
-実装は 7 章の `FPS` 型（`vector<mint>` に演算を足したもの）を使う. 主な操作と計算量は次のとおり. $N$ は扱う項数である.
+実装は 10 章の `FPS` 型（`vector<mint>` に演算を足したもの）を使う. 主な操作と計算量は次のとおり. $N$ は扱う項数である.
 
 | 操作 | 内容 | 計算量 |
 | --- | --- | --- |
 | `f + g`, `f - g`, `f * c` | 和・差・定数倍 | $O(N)$ |
-| `f * g` | 積（3.1 節） | $O(N \log N)$ |
-| `f.inv(n)` | $1 / f \bmod x^n$（3.2 節、4.1 節） | $O(n \log n)$ |
-| `f.log(n)` | $\log f \bmod x^n$（4.2 節） | $O(n \log n)$ |
-| `f.exp(n)` | $\exp f \bmod x^n$（4.3 節） | $O(n \log n)$ |
-| `f.pow(k, n)` | $f^k \bmod x^n$（4.4 節） | $O(n \log n)$ |
-| `f / g`, `f % g` | 多項式としての商と余り（5 章） | $O(N \log N)$ |
+| `f * g` | 積（3 章） | $O(N \log N)$ |
+| `f.inv(n)` | $1 / f \bmod x^n$（4 章） | $O(n \log n)$ |
+| `f.log(n)` | $\log f \bmod x^n$（5 章） | $O(n \log n)$ |
+| `f.exp(n)` | $\exp f \bmod x^n$（6 章） | $O(n \log n)$ |
+| `f.pow(k, n)` | $f^k \bmod x^n$（7 章） | $O(n \log n)$ |
+| `f / g`, `f % g` | 多項式としての商と余り（8 章） | $O(N \log N)$ |
 
 ## 2. 前提知識
 
 - [畳み込み](../../fps/convolution/)：FPS の積の計算.
 - mod $998244353$ での計算（`modint998244353`）. 係数はすべて $\bmod 998244353$ で考える.
 
-## 3. 形式的冪級数の計算
-
-### 3.1. 定義と記法
+## 3. 定義と記法
 
 $A(x) = \sum_{n \ge 0} a_n x^n$ の $x^n$ の係数を $[x^n] A(x)$ と書く. $x$ に値は代入せず、係数の列だけを扱う.
 
@@ -46,7 +44,9 @@ $$
 
 $[x^n](AB)$ は $a_0, \dots, a_n$ と $b_0, \dots, b_n$ だけで決まる. そこで、$n$ 次以上の項を捨てた先頭 $n$ 項を「$A \bmod x^n$」と書き、必要な次数までの項だけを持って計算する. $A \equiv B \pmod{x^n}$ は、$A$ と $B$ の先頭 $n$ 項が一致することを表す.
 
-### 3.2. 逆元
+## 4. 逆元（inv）
+
+### 4.1. 逆元の存在と漸化式
 
 $A(x) B(x) = 1$ を満たす $B(x)$ を $A(x)$ の **逆元** といい、$1 / A(x)$ と書く. 逆元は $a_0 \ne 0$ のときに限って存在する.
 
@@ -58,17 +58,15 @@ $$
 
 で $b_n$ が小さい順に決まる. $a_0 = 0$ なら $a_0 b_0 = 1$ を満たす $b_0$ がないので、逆元は存在しない.
 
-漸化式どおりに計算すると先頭 $N$ 項で $O(N^2)$ かかる. [分割統治 FFT](../../fps/divide-and-conquer-fft/) を使えば $O(N \log^2 N)$、Newton 法（4.1 節）を使えば $O(N \log N)$ になる.
+漸化式どおりに計算すると先頭 $N$ 項で $O(N^2)$ かかる. [分割統治 FFT](../../fps/divide-and-conquer-fft/) を使えば $O(N \log^2 N)$、Newton 法（4.2 節）を使えば $O(N \log N)$ になる.
 
 FPS の割り算 $A / B$ は $A$ と $1 / B$ の積として計算する（`f * g.inv(n)`）.
 
 :::caution
-ライブラリの `f / g` は FPS の割り算ではなく、多項式としての商（5 章）である.
+ライブラリの `f / g` は FPS の割り算ではなく、多項式としての商（8 章）である.
 :::
 
-## 4. inv・log・exp・pow の計算
-
-### 4.1. 逆元（Newton 法）
+### 4.2. Newton 法
 
 $A$ の逆元 $B = 1 / A$ の先頭 $k$ 項を $B_k = B \bmod x^k$ とする. $B_k$ から $B_{2k}$ を
 
@@ -96,7 +94,7 @@ $$
 
 </details>
 
-### 4.2. log
+## 5. log
 
 微分と積分を係数ごとに定める.
 
@@ -114,7 +112,7 @@ $$
 
 $\log$ は実数の場合と同じ性質 $\log (AB) = \log A + \log B$ を持つ. $(AB)' / (AB) = A' / A + B' / B$ による.
 
-### 4.3. exp
+## 6. exp
 
 定数項が $0$ の $A$ に対して、
 
@@ -146,7 +144,7 @@ $$
 
 定数項 $a_0$ が $0$ でないときは $\exp A = e^{a_0} \exp (A - a_0)$ だが、$e^{a_0}$ は mod の世界で定まらないので、問題に定数項が $0$ になるように式を立てる.
 
-### 4.4. pow
+## 7. pow
 
 $A^k \bmod x^n$ を求める. $A$ の係数で最初に $0$ でないものを $a_l$ とし、$A = a_l x^l H$（$H$ の定数項は $1$）とおくと、
 
@@ -156,7 +154,7 @@ $$
 
 で計算できる. $lk \ge n$ なら $A^k \equiv 0 \pmod{x^n}$ である. 計算量は $O(n \log n)$.
 
-## 5. 多項式の割り算
+## 8. 割り算
 
 $n$ 次多項式 $F$ と $m$ 次多項式 $G$（$n \ge m$）に対して、$F = QG + R$（$\deg R < m$）を満たす商 $Q$ と余り $R$ を求める.
 
@@ -174,16 +172,16 @@ $$
 
 で $Q$ の $n - m + 1$ 個の係数が求まる. $R = F - QG$ で余りも求まる.
 
-## 6. 参考資料
+## 9. 参考資料
 
 - [[多項式・形式的べき級数] （補足）定義や式変形の正当性の確認 | maspyのHP](https://maspypy.com/%e5%a4%9a%e9%a0%85%e5%bc%8f%e3%83%bb%e5%bd%a2%e5%bc%8f%e7%9a%84%e3%81%b9%e3%81%8d%e7%b4%9a%e6%95%b0-%ef%bc%88%e8%a3%9c%e8%b6%b3%ef%bc%89%e5%ae%9a%e7%be%a9%e3%82%84%e5%bc%8f%e5%a4%89%e5%bd%a2)（逆元の存在と式変形の正当性）
 - [AtCoder Beginner Contest 260 Ex 解説](https://atcoder.jp/contests/abc260/editorial/4434)（逆元の漸化式と Newton 法）
 - [Formal Power Series（形式的冪級数） | Luzhiled's Library](https://ei1333.github.io/library/math/fps/formal-power-series.hpp)（`FPS` 型の設計と inv・log・exp・pow の実装）
 - [AC Library ドキュメント: Convolution](https://atcoder.github.io/ac-library/production/document_ja/convolution.html)（積に使う `convolution`）
 
-## 7. コード
+## 10. コード
 
-### 7.1. FPS 型（3〜5 章）
+### 10.1. FPS 型（3〜8 章）
 
 `FPS f = {1, 2, 3};` は $1 + 2x + 3x^2$ を表す. `f[i]` が $[x^i] f$ である.
 
