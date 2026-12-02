@@ -1,6 +1,5 @@
 ---
 title: "マトロイドパリティ"
-tags: [matroid]
 sidebar:
   order: 11
 ---

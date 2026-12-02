@@ -2,7 +2,6 @@
 title: ABC278 G - Generalized Subtraction Game
 problem: https://atcoder.jp/contests/abc278/tasks/abc278_g
 uses: [game/winning-strategy, game/nim]
-tags: []
 ---
 [問題](https://atcoder.jp/contests/abc278/tasks/abc278_g)
 

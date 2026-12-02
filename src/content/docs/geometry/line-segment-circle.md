@@ -1,6 +1,5 @@
 ---
 title: "直線・線分・円"
-tags: [precision]
 status: verified
 sidebar:
   order: 2

@@ -1,6 +1,5 @@
 ---
 title: "中国剰余定理"
-tags: [number-theory, modular]
 sidebar:
   order: 7
 ---

@@ -3,7 +3,6 @@ title: ABC399 G - Colorful Spanning Tree
 problem: https://atcoder.jp/contests/abc399/tasks/abc399_g
 submission: https://atcoder.jp/contests/abc399/submissions/80573066
 uses: [graph/matroid-intersection, graph/matroid, linear-algebra/gaussian-elimination]
-tags: [randomized]
 ---
 [問題](https://atcoder.jp/contests/abc399/tasks/abc399_g) / [提出コード](https://atcoder.jp/contests/abc399/submissions/80573066)
 

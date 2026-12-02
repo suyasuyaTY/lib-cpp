@@ -1,6 +1,5 @@
 ---
 title: "乱数"
-tags: [randomized]
 sidebar:
   order: 2
 ---

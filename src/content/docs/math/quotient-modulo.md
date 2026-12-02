@@ -1,6 +1,5 @@
 ---
 title: "商の余り"
-tags: [modular]
 sidebar:
   order: 12
 ---

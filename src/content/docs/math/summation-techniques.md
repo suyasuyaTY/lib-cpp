@@ -1,6 +1,5 @@
 ---
 title: "和の高速化"
-tags: [sqrt]
 sidebar:
   order: 13
 ---

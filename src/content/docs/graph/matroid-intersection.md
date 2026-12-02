@@ -1,6 +1,5 @@
 ---
 title: "マトロイド交差"
-tags: [matroid]
 sidebar:
   order: 10
 ---

@@ -1,6 +1,5 @@
 ---
 title: "典型変形"
-tags: [counting]
 sidebar:
   order: 16
 ---

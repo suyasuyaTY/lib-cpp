@@ -1,14 +1,10 @@
 ---
-// Starlight の PageTitle を上書きして、タイトルの下に確認状態とタグを表示する.
+// Starlight の PageTitle を上書きして、タイトルの下に確認状態を表示する.
 // トップページではタイトルを出さない.
 import Default from '@astrojs/starlight/components/PageTitle.astro';
-import TagList from './TagList.astro';
-import { getTagIndex } from '../lib/tags';
 import { STATUS_INFO, hasStatus, isTopPage } from '../lib/status';
 
 const { entry } = Astro.locals.starlightRoute;
-const { tagsOf } = await getTagIndex();
-const tags = tagsOf.get(entry.id) ?? [];
 const status = hasStatus(entry) ? STATUS_INFO[entry.data.status] : undefined;
 const isTop = isTopPage(entry);
 ---
@@ -21,7 +17,6 @@ const isTop = isTopPage(entry);
 		</p>
 	)
 }
-<TagList tags={tags} />
 
 <style>
 	.page-status {

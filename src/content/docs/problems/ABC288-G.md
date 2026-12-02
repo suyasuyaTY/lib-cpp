@@ -2,7 +2,6 @@
 title: ABC288 G - 3^N Minesweeper
 problem: https://atcoder.jp/contests/abc288/tasks/abc288_g
 uses: [bitwise/subset-transform]
-tags: []
 ---
 [問題](https://atcoder.jp/contests/abc288/tasks/abc288_g)
 

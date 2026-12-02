@@ -2,7 +2,6 @@
 title: ABC471 F - Concat (maximize)
 problem: https://atcoder.jp/contests/abc471/tasks/abc471_f
 uses: [string/lexicographical-order]
-tags: []
 ---
 [問題](https://atcoder.jp/contests/abc471/tasks/abc471_f)
 

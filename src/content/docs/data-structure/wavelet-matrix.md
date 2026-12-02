@@ -1,6 +1,5 @@
 ---
 title: "Wavelet Matrix"
-tags: [range-query, static]
 sidebar:
   order: 10
 ---

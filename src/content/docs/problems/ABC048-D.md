@@ -2,7 +2,6 @@
 title: ABC048 D - An Ordinary Game
 problem: https://atcoder.jp/contests/abc048/tasks/arc064_b
 uses: [game/winning-strategy]
-tags: []
 ---
 [問題](https://atcoder.jp/contests/abc048/tasks/arc064_b)
 

@@ -1,6 +1,5 @@
 ---
 title: "Slope Trick"
-tags: [dp-optimization, convexity]
 sidebar:
   order: 9
 ---

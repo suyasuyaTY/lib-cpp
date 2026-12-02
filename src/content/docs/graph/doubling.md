@@ -1,6 +1,5 @@
 ---
 title: "ダブリング"
-tags: [doubling]
 sidebar:
   order: 2
 ---

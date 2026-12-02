@@ -1,6 +1,5 @@
 ---
 title: "長方形の和集合の面積"
-tags: [offline, range-query]
 sidebar:
   order: 2
 ---

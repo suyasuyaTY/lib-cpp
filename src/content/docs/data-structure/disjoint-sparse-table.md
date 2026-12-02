@@ -1,6 +1,5 @@
 ---
 title: "Disjoint Sparse Table"
-tags: [range-query, static, monoid]
 status: verified
 sidebar:
   order: 8

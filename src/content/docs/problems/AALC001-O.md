@@ -2,7 +2,6 @@
 title: AALC001 O - 最小値
 problem: https://atcoder.jp/contests/aalc001/tasks/aalc001_o
 uses: [data-structure/segment-tree]
-tags: [offline, monotonic-stack]
 ---
 [問題](https://atcoder.jp/contests/aalc001/tasks/aalc001_o)
 

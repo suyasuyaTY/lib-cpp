@@ -1,6 +1,5 @@
 ---
 title: "平方分割"
-tags: [range-query, point-update, sqrt]
 status: verified
 sidebar:
   order: 9

@@ -1,6 +1,5 @@
 ---
 title: "整数論"
-tags: [number-theory]
 sidebar:
   order: 2
 ---

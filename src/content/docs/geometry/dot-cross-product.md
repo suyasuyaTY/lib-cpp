@@ -1,6 +1,5 @@
 ---
 title: "外積・内積"
-tags: [precision]
 status: verified
 sidebar:
   order: 1

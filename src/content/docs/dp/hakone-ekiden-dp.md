@@ -1,6 +1,5 @@
 ---
 title: "箱根駅伝dp"
-tags: [counting]
 sidebar:
   order: 3
 ---

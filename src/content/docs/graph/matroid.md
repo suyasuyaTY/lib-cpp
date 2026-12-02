@@ -1,6 +1,5 @@
 ---
 title: "マトロイド（基礎）"
-tags: [matroid, greedy]
 sidebar:
   order: 9
 ---

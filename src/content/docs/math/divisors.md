@@ -1,6 +1,5 @@
 ---
 title: "約数に関するライブラリ"
-tags: [number-theory]
 sidebar:
   order: 4
 ---

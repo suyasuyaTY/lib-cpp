@@ -1,6 +1,5 @@
 ---
 title: "区分線形関数を imos で加算する方法"
-tags: [dp-optimization]
 sidebar:
   order: 10
 ---

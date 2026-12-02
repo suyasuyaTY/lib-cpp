@@ -1,6 +1,5 @@
 ---
 title: "最長部分増加列"
-tags: [binary-search, range-query]
 sidebar:
   order: 1
 ---

@@ -1,6 +1,5 @@
 ---
 title: "挿入dp"
-tags: [counting]
 sidebar:
   order: 2
 ---

@@ -1,6 +1,5 @@
 ---
 title: "形式的冪級数"
-tags: [convolution, counting]
 sidebar:
   order: 1
 ---

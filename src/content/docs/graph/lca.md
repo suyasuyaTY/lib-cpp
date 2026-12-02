@@ -1,6 +1,5 @@
 ---
 title: "LCA（最小共通祖先）"
-tags: [tree]
 sidebar:
   order: 13
 ---

@@ -1,6 +1,5 @@
 ---
 title: "合同方程式"
-tags: [number-theory, modular]
 sidebar:
   order: 6
 ---

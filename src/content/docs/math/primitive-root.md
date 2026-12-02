@@ -1,6 +1,5 @@
 ---
 title: "原始根"
-tags: [number-theory, modular]
 sidebar:
   order: 10
 ---

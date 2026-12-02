@@ -1,6 +1,5 @@
 ---
 title: "最大流"
-tags: [min-cut]
 sidebar:
   order: 1
 ---

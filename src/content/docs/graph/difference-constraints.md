@@ -1,6 +1,5 @@
 ---
 title: "牛ゲー（差分制約系）"
-tags: [shortest-path, potential]
 sidebar:
   order: 7
 ---

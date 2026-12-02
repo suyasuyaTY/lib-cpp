@@ -1,6 +1,5 @@
 ---
 title: "重心分解"
-tags: [tree]
 sidebar:
   order: 15
 ---

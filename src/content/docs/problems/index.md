@@ -32,8 +32,7 @@ sidebar:
 title: ABC300 E - Dice Product 3
 problem: https://atcoder.jp/contests/abc300/tasks/abc300_e
 submission: https://atcoder.jp/contests/abc300/submissions/XXXXXXXX
-uses: [math/pow]          # 使ったライブラリのページ（src/content/docs からのパス、拡張子なし）
-tags: [counting, modular] # 問題固有のタグ（src/data/tags.ts のキー）
+uses: [math/pow]  # 使ったライブラリのページ（src/content/docs からのパス、拡張子なし）
 ---
 [問題](https://atcoder.jp/contests/abc300/tasks/abc300_e) / [提出コード](https://atcoder.jp/contests/abc300/submissions/XXXXXXXX)
 
@@ -59,6 +58,7 @@ tags: [counting, modular] # 問題固有のタグ（src/data/tags.ts のキー�
 
 ## 自動で行われること
 
-- `uses` に書いたページに付いているタグは、この問題にも自動で付きます.
+- 問題ページはサイドバーとトップページの一覧の一番下（「問題」）に出ます.
 - `uses` に書いたページの末尾に「このページを使った問題」としてこの問題が表示されます.
-- `uses` に存在しないページを書いたり、`tags` に一覧にないタグを書いたりするとビルドエラーになります.
+- この問題の末尾に「使ったライブラリ」として `uses` に書いたページが表示されます.
+- `uses` に存在しないページを書くとビルドエラーになります.

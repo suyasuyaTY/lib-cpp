@@ -1,6 +1,5 @@
 ---
 title: "Convex Hull Trick"
-tags: [dp-optimization, convexity]
 sidebar:
   order: 8
 ---

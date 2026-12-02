@@ -1,6 +1,5 @@
 ---
 title: "永続セグメント木"
-tags: [range-query, persistent]
 sidebar:
   order: 4
 ---
