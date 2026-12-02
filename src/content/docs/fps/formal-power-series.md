@@ -1,481 +1,205 @@
 ---
-title: "形式的冪級数"
+title: "形式的冪級数（FPS）"
 sidebar:
-  order: 1
+  order: 3
 ---
-## 概要
-数え上げ問題を、形式的冪級数に対する計算と結びつけることで式変形で解を得ることができる
+## 1. 概要
 
-## よく使う代数
+数列 $a_0, a_1, a_2, \dots$ を
 
-### 二項定理
 $$
-(1+x)^n = \sum_{k=0}^{n} \binom{n}{k} x^k
+A(x) = a_0 + a_1 x + a_2 x^2 + \cdots
 $$
 
-$$
-(1-x)^{-n} = \sum_{k=0}^{\infty} \binom{k+n-1}{n-1} x^k
-$$
-
-### 等比級数
-$$
-\sum_{k=0}^{n-1} r^k = \frac{1-r^{n}}{1-r}
-$$
+という「無限次の多項式」として扱ったものを **形式的冪級数**（formal power series, FPS）という. 以下では、FPS の逆元・$\log$・$\exp$・累乗と多項式の割り算を $O(N \log N)$ で計算する方法を説明する. FPS を数え上げや DP に使う方法は [FPS の DP への応用](../../fps/fps-dp/) にまとめた.
 
-### 形式的冪級数の計算
-$ F = \sum_{n=0}^{\infty} f_n x^k, G = \sum_{n=0}^{\infty} g_n x^k$ とする。
+実装は 10 章の `FPS` 型（`vector<mint>` に演算を足したもの）を使う. 主な操作と計算量は次のとおり. $N$ は扱う項数である.
 
-### 和・差
-$$[x^n](F \pm G) = f_n \pm g_n$$
+| 操作 | 内容 | 計算量 |
+| --- | --- | --- |
+| `f + g`, `f - g`, `f * c` | 和・差・定数倍 | $O(N)$ |
+| `f * g` | 積（3 章） | $O(N \log N)$ |
+| `f.inv(n)` | $1 / f \bmod x^n$（4 章） | $O(n \log n)$ |
+| `f.log(n)` | $\log f \bmod x^n$（5 章） | $O(n \log n)$ |
+| `f.exp(n)` | $\exp f \bmod x^n$（6 章） | $O(n \log n)$ |
+| `f.pow(k, n)` | $f^k \bmod x^n$（7 章） | $O(n \log n)$ |
+| `f / g`, `f % g` | 多項式としての商と余り（8 章） | $O(N \log N)$ |
 
-### 積
-$$[x^n](FG) = \sum_{i+j=n} f_i g_j$$
+## 2. 前提知識
 
-### 逆元
-$F$ が定数項を持たない形式的冪級数であるとき、
-$$
-\frac{1}{1-F} = \sum_{n=0}^{\infty} F^{n}
-$$
-が成り立つ。
-実際、部分和が$\frac{1 - F^N}{1-F}$となり、左辺との差は$\frac{F^N}{1-F}$ となるので、$F$に定数項がなければこの式に$N$次未満の項は存在しない。
-
-## 形式的冪級数の性質
-### 係数
-$A(x) = \sum_{n = 0}^{\infty} a_n x^n$について、
-$$
-\begin{align*}
-\sum_{n\ge 0, n: 偶数} a_n x^n &= \frac{A(x) + A(-x)}{2} \\
-\sum_{n\ge 0, n: 奇数} a_n x^n &= \frac{A(x) - A(-x)}{2} \\
-\end{align*}
-$$
+- [畳み込み](../../fps/convolution/)：FPS の積の計算.
+- mod $998244353$ での計算（`modint998244353`）. 係数はすべて $\bmod 998244353$ で考える.
 
-## 解法の導出
+## 3. 定義と記法
 
-### 無限和の式変形による簡略化
-等比級数の無限和などの形を利用して、$n$次の係数を導く
-$$
-\begin{align*}
-  F &= \frac{1-x}{1-2x} \\
-  &= (1-x) \cdot \frac{1}{1-2x} \\
-  &= (1-x) \cdot (1 + 2x + 4x^2 + 8x^3 + \cdots) \\
-\end{align*}
-$$
+$A(x) = \sum_{n \ge 0} a_n x^n$ の $x^n$ の係数を $[x^n] A(x)$ と書く. $x$ に値は代入せず、係数の列だけを扱う.
 
-### 因数分解の利用
-> $F = (x + x^{-1} + y + y^{-1})$とするとき、$[x^a y^b] F^T$ を求めよ
+FPS $A(x) = \sum a_n x^n$、$B(x) = \sum b_n x^n$ の和・差・積は多項式と同じように定める.
 
 $$
-\begin{align*}
-  F &= (xy)^{-1} (x^2 y + xy^2 + x + y) \\
-  &= (xy)^{-1} (xy + 1) (x + y) \\
-  F^T &= (xy)^{-T} (xy + 1)^T (x + y)^T \\
-  &= (xy)^{-T} \sum_{i,j} \binom{T}{i} \binom{T}{j} (xy)^i x^{j} y^{T-j} \\
-  &= \sum_{i,j} \binom{T}{i} \binom{T}{j} x^{i + j - T} y ^{i - j}
-\end{align*}
+[x^n] (A \pm B) = a_n \pm b_n, \qquad [x^n] (AB) = \sum_{i + j = n} a_i b_j
 $$
 
-$i + j - T = a, i - j = b$
+積は係数の列の畳み込みである.
 
-### 累積和によるdp遷移の導出
-> $F_i = 1 + x + x^2 + \cdots + x^{a_i}$とする。$[x^K] F_1 F_2 \cdots F_N$ を計算せよ。
-
-$F_i = \frac{1 - x^{a_i + 1}}{1 - x}$ だが、疎な多項式2つで表せている。
-
-$$
-F_i = \frac{1}{1 - x} \cdot (1 - x^{a_i + 1})
-$$
+$[x^n](AB)$ は $a_0, \dots, a_n$ と $b_0, \dots, b_n$ だけで決まる. そこで、$n$ 次以上の項を捨てた先頭 $n$ 項を「$A \bmod x^n$」と書き、必要な次数までの項だけを持って計算する. $A \equiv B \pmod{x^n}$ は、$A$ と $B$ の先頭 $n$ 項が一致することを表す.
 
-ある多項式$P$に$F_i$をかける操作は、次の2つに分解できる。
+## 4. 逆元（inv）
 
-1. $\frac{1}{1 - x}$ をかける
-2. $(1 - x^{a_i + 1})$ をかける
+### 4.1. 逆元の存在と漸化式
 
-**1の処理**
-$P = \sum_{n = 0}^{\infty} p_n x^n, \frac{P}{1 - x} = Q = \sum_{n = 0}^{\infty} q_n x^n$ を考える。$(1 - x) Q = P$とし、$[x^n]$の部分を考えると、$n \ge 1$に対して、$q_n - q_{n-1} = p_n$ が成り立つ。そのため、次のような形で計算できる。
-$$
-\begin{align*}
-  q_n = 
-  \begin{cases}
-    p_0 & \text{if $n = 0$} \\
-    p_n + q_{n-1} & \text{if $n \ge 1$} \\
-  \end{cases}
-\end{align*}
-$$
+$A(x) B(x) = 1$ を満たす $B(x)$ を $A(x)$ の **逆元** といい、$1 / A(x)$ と書く. 逆元は $a_0 \ne 0$ のときに限って存在する.
 
-**2の処理**
-$P = \sum_{n = 0}^{\infty} p_n x^n, Q = (1 - x^{a_i + 1}) P =\sum_{n = 0}^{\infty} q_n x^n$ を考える。
+$AB = 1$ の係数を比べると、$a_0 b_0 = 1$ と、$n \ge 1$ について $\sum_{i=0}^{n} a_i b_{n-i} = 0$ が成り立つ. よって
 
 $$
-\begin{align*}
-  q_n = 
-  \begin{cases}
-    p_n & \text{if $n \le a_i$} \\
-    p_n - p_{n - a_i - 1} & \text{if $n > a_i$} \\
-  \end{cases}
-\end{align*}
+b_0 = a_0^{-1}, \qquad b_n = -a_0^{-1} \sum_{i=1}^{n} a_i b_{n-i} \quad (n \ge 1)
 $$
-
-### 戻すdpの導出
-> $F_i = 1 + x + x^2 + \cdots + x^{a_i}$とする。$\Pi_{j \neq i} F_j$ の$M$次以下の係数を計算せよ。
-
-1. $F = \Pi_{j} F_j $ を計算する
-2. $\Pi_{j \neq i} F_j = \frac{F}{F_i} $ として計算する
-
-$F$から$\frac{F}{F_i}$を得る操作は次の通り
-- $(1-x)$をかける：階差数列を取る
-- $(1-x^{a_i+1})$で割る：$d = a_i+1$項ごとの累積和を取る
 
-### 分割統治FFT
+で $b_n$ が小さい順に決まる. $a_0 = 0$ なら $a_0 b_0 = 1$ を満たす $b_0$ がないので、逆元は存在しない.
 
-FFTの形には見えるが、dpテーブルを埋めるのにdpテーブルが必要になるdpで使用
+漸化式どおりに計算すると先頭 $N$ 項で $O(N^2)$ かかる. [分割統治 FFT](../../fps/divide-and-conquer-fft/) を使えば $O(N \log^2 N)$、Newton 法（4.2 節）を使えば $O(N \log N)$ になる.
 
-+ 分割統治なので、　$[l,m)$ を再帰的に呼び出すことで、 $[0, l)$ のテーブルを確定させることができる。
-+ 計算量を削減するために、畳み込みを行う際は必要なところだけを渡す必要がある。
-  + `dp`: $[l, m)$
-  + `g`: $l \rightarrow r$ の遷移を確保するため $[0, min(r - l, \text{size}(g)))$. 
+FPS の割り算 $A / B$ は $A$ と $1 / B$ の積として計算する（`f * g.inv(n)`）.
 
-[分割統治FFT](https://atcoder.jp/contests/abc213/editorial/2396)
+:::caution
+ライブラリの `f / g` は FPS の割り算ではなく、多項式としての商（8 章）である.
+:::
 
-## 逆元
+### 4.2. Newton 法
 
-### 逆元の存在
+$A$ の逆元 $B = 1 / A$ の先頭 $k$ 項を $B_k = B \bmod x^k$ とする. $B_k$ から $B_{2k}$ を
 
-$f(x)$の逆元は、定数項が可逆なら存在する。
-
-そして、次数の昇順に求められるので、必要な次数まで計算できていればいい。
-
-[[多項式・形式的べき級数] （補足）定義や式変形の正当性の確認 | maspyのHP](https://maspypy.com/%e5%a4%9a%e9%a0%85%e5%bc%8f%e3%83%bb%e5%bd%a2%e5%bc%8f%e7%9a%84%e3%81%b9%e3%81%8d%e7%b4%9a%e6%95%b0-%ef%bc%88%e8%a3%9c%e8%b6%b3%ef%bc%89%e5%ae%9a%e7%be%a9%e3%82%84%e5%bc%8f%e5%a4%89%e5%bd%a2)
-
-### 逆元の計算（愚直）
-
-$$
-t(x) = t_0 + t_1 x + t_2 x^2 + \cdots
 $$
-
-に対して、
-
-$$
-u(x) = u_0 + u_1 x + u_2 x^2 + \cdots
+B_{2k} \equiv B_k (2 - A B_k) \pmod{x^{2k}}
 $$
 
-が$t(x) u(x) = 1$を満たすとき、$u(x)$を$t(x)$の逆元という。
+で求められる. $B_1 = a_0^{-1}$ から始めて項数を 2 倍ずつ増やす. 項数 $n$ の段の計算量は $O(n \log n)$ なので、全体の計算量は $O(n \log n) + O(\frac{n}{2} \log n) + \cdots = O(n \log n)$ である.
 
-1. 定数項
-    
-    定数項は$t_0 u_0 = 1$となる必要があるので、$u_0 = t_0^{-1}$
-    
-2. それ以降
-    
-    $\sum_{i=0}^{n} t_i u_{n-i} = 0$となる必要があるため、
-    
-    $$
-    u_n = t_0^{-1} \sum_{i=1}^{n} t_i u_{n-i}
-    $$
-    
-    と計算することで順番に求めることができる。
-
-### 逆元の計算（分割統治FFT）
-
-$$
-\begin{aligned}
-f(x) &= a_0 + a_1 x + a_2 x^2 + \cdots \\
-g(x) &= b_0 + b_1 x + b_2 x^2 + \cdots \\
-\end{aligned}
-$$
+<details><summary>証明</summary>
 
-とすると、係数の比較情報から次のようになる。
+$B_{2k}$ と $B_k$ は先頭 $k$ 項が一致するので、ある FPS $R$ を使って $B_{2k} - B_k = x^k R$ と書ける. 両辺を 2 乗すると $(B_{2k} - B_k)^2 = x^{2k} R^2$ なので
 
 $$
-b_n = 
-\begin{cases}
-a_0^{-1} & (n = 0) \\
--a_0^{-1} \sum_{i=1}^{n} a_i b_{n-i} & (n \ge 1)
-\end{cases}
+B_{2k}^2 - 2 B_{2k} B_k + B_k^2 \equiv 0 \pmod{x^{2k}}
 $$
-
-$c_n$を次のように定義すると
 
-$$
-c_n = 
-\begin{cases}
-0 & (n = 0) \\
--a_0^{-1} a_i & (n \ge 1)
-\end{cases}
-$$
+である. 両辺に $A$ を掛けて $A B_{2k} \equiv 1 \pmod{x^{2k}}$ を使うと
 
 $$
-\begin{aligned}
-b_n &= \sum_{i=1}^{n} c_i b_{n-1} \\
-&= \sum_{i=0}^{n-1} b_i c_{n-i}
-\end{aligned}
+B_{2k} - 2 B_k + A B_k^2 \equiv 0 \pmod{x^{2k}}
 $$
-
-```cpp
-vector<mint> fps_inv(const vector<mint>& a, int N) {
-  assert(!a.empty() && a[0] != 0);
-
-  vector<mint> b(N, 0), c(N, 0);
-  mint a0_inv = a[0].inv();
-
-  b[0] = a0_inv;
-  for (int i = 1; i < N; i++) {
-    c[i] = -a[i] * a0_inv;
-  }
-
-  auto solve = [&](auto&& self, int l, int r) -> void {
-    if (r - l == 1) return;
-    int m = (l + r) / 2;
-
-    self(self, l, m);
-
-    vector<mint> A(b.begin() + l, b.begin() + m);
-    vector<mint> B(c.begin(), c.begin() + (r - l));
-    vector<mint> C = convolution(A, B);
-
-    for (int t = m; t < r; t++) {
-      if (t - l < (int)C.size()) b[t] += C[t - l];
-    }
 
-    self(self, m, r);
-  };
+となり、$B_{2k} \equiv 2 B_k - A B_k^2 = B_k (2 - A B_k)$ が得られる.
 
-  solve(solve, 0, N);
-  return b;
-}
-```
+</details>
 
-### 逆元の計算（Newton法）
+## 5. log
 
-多項式$g_k \coloneqq g(x) \pmod{x^k}$とする（$k$次以下の係数は全て求まっているという意味）。
+微分と積分を係数ごとに定める.
 
 $$
-\begin{aligned}
-u_k - u_{2k} \equiv 0 \pmod{x^k}
-\end{aligned}
+\left( \sum_{n \ge 0} a_n x^n \right)' = \sum_{n \ge 1} n a_n x^{n-1}, \qquad \int \sum_{n \ge 0} a_n x^n \, dx = \sum_{n \ge 0} \frac{a_n}{n + 1} x^{n+1}
 $$
 
-なので、
+定数項が $1$ の $A$ に対して、$\log A$ を
 
 $$
-\begin{aligned}
-(u_k - u_{2k})^2 \equiv u_k^{2} - 2u_k u_{2k} + u_{2k}^{2} \equiv 0 \pmod{x^{2k}}
-\end{aligned}
+\log A = \int \frac{A'}{A} \, dx
 $$
 
-となる。
+と定める（積分定数は $0$）. 逆元と積で計算できるので $O(n \log n)$ である. 積分で $n + 1$ で割るので、求める項数は mod より小さくなければならない.
 
-ここで両辺に$t$を掛けると、$tu_{2k} \equiv 1 \pmod{x^{2k}}$となるので、
+$\log$ は実数の場合と同じ性質 $\log (AB) = \log A + \log B$ を持つ. $(AB)' / (AB) = A' / A + B' / B$ による.
 
-$$
-\begin{aligned}
-tu_k^{2} - 2u_k + u_{2k} &\equiv 0 \pmod{x^{2k}} \\
-u_{2k} &\equiv 2 u_k - t u_k^2 \pmod{x^{2k}} \\
-\end{aligned}
-$$
-
-となる。
-
-```cpp
-vector<mint> fps_inv(const vector<mint>& f, int deg) {
-  assert(!f.empty());
-  assert(f[0] != 0);
-
-  // u_1 = 1 / f[0]
-  vector<mint> g(1, f[0].inv());
-
-  int m = 1;
-  while (m < deg) {
-    int need = min(2 * m, deg);
-
-    // f の先頭 need 項だけ使えば十分
-    vector<mint> f_cut(min((int)f.size(), need));
-    for (int i = 0; i < (int)f_cut.size(); i++) {
-      f_cut[i] = f[i];
-    }
-
-    // fg = f * g mod x^need
-    vector<mint> fg = convolution(f_cut, g);
-    fg.resize(need);
-
-    // h = 2 - f*g
-    vector<mint> h(need);
-    h[0] = 2;
-    for (int i = 0; i < need; i++) {
-      h[i] -= fg[i];
-    }
-
-    // g_new = g * (2 - f*g) mod x^need
-    g = convolution(g, h);
-    g.resize(need);
-
-    m = need;
-  }
-
-  return g;
-}
-```
-
-<aside>
-
-**両辺を二乗してもいい理由**
-
-$u_k - u_{2k} \equiv 0 \pmod{x^k}$というのは、ある多項式$q(x)$があって$u_k - u_{2k} = x^{k}q(x)$と書けるという意味。
-
-この式の両辺を二乗すると、$(u_k - u_{2k})^{2} = x^{2k}q(x)^2$となるので、$(u_k - u_{2k})^2 \equiv 0 \pmod{x^{2k}}$ となる。
-
-</aside>
-
-[Editorial - AtCoder Beginner Contest 260](https://atcoder.jp/contests/abc260/editorial/4434)
-
-## log
-
-### 概要
-
-$$
-\log F(x) = \int \frac{F^{\prime}(x)}{F(x)} dx
-$$
-
-で求められる。$F^{-1}(x)$が存在するために$F(0)=1$である必要がある。
+## 6. exp
 
-### logの導出
+定数項が $0$ の $A$ に対して、
 
-### 微分操作
-
 $$
-F(x) = \sum_{n \ge 0} a_n x^n \Rightarrow F^\prime(x) = \sum_{n \ge 1} n a_n x^{n-1} 
+\exp A = \sum_{k \ge 0} \frac{A^k}{k!}
 $$
 
-なので、係数をかけてからずらせばいい
+と定める. $A^k$ は $k$ 次未満の項を持たないので、各係数は有限個の和である. $\exp$ と $\log$ は互いに逆の操作で、$\log (\exp A) = A$ が成り立つ.
 
-### 積分操作
+$G = \exp A$ の先頭 $m$ 項を $G_m$ とすると、
 
 $$
-G(x) = \sum_{n \ge 0} b_n x^n \Rightarrow \int G(x) = \sum_{n \ge 0} \frac{b_n}{n+1} x^{n+1} 
+G_{2m} \equiv G_m (1 + A - \log G_m) \pmod{x^{2m}}
 $$
 
-$\log F(0) = \log 1 = 0$となることより、$G(0) = 0$
+で項数を 2 倍ずつ増やせる. 各段は $\log$ と積で $O(n \log n)$ なので、全体で $O(n \log n)$ である.
 
-## exp
+<details><summary>証明</summary>
 
-### 概要
+$E = A - \log G_m$ とおく. $\log G_m \equiv \log G = A \pmod{x^m}$ なので $E \equiv 0 \pmod{x^m}$ である. $\log G - \log G_m = E$ より $\log (G / G_m) = E$、つまり $G = G_m \exp E$. $E^2$ は $2m$ 次未満の項を持たないので
 
 $$
-\exp{F(x)} = \sum_{k=0}^{\infty} \frac{F(x)^k}{k!}
+\exp E = 1 + E + \frac{E^2}{2!} + \cdots \equiv 1 + E \pmod{x^{2m}}
 $$
-
-$F(0) = 0$とする。
-
-$F(x)^k$の次数が少なくとも$k$になるので、固定した次数$x^n$の係数を見ると$k \le n$の有限個しか寄与しなくしたいからである。
 
-$F(0) \neq 0$だとしたら次のように書き換えればいい。$F(x) = a_0 + \tilde{F}(x)$とすることで$\tilde{F}(0) = 0$ となる。
+となり、$G \equiv G_m (1 + E) \pmod{x^{2m}}$ が得られる.
 
-$$
-\exp{F(x)} = \exp{(a_0 + \tilde{F}(x))} = \exp{a_0} \cdot \exp{\tilde{F}(x)}
-$$
-
-### expの求め方
+</details>
 
-$$
-G(x) = \exp{F(x)}
-$$
+定数項 $a_0$ が $0$ でないときは $\exp A = e^{a_0} \exp (A - a_0)$ だが、$e^{a_0}$ は mod の世界で定まらないので、問題に定数項が $0$ になるように式を立てる.
 
-を求めたい。
+## 7. pow
 
-ここで、すでにある段階で
+$A^k \bmod x^n$ を求める. $A$ の係数で最初に $0$ でないものを $a_l$ とし、$A = a_l x^l H$（$H$ の定数項は $1$）とおくと、
 
 $$
-G_m(x) \equiv \exp{F(x)} \pmod{x^m}
+A^k = a_l^k \, x^{lk} \exp (k \log H)
 $$
-
-がわかっているとする。
 
-$F(x)$と$\log G_m(x)$はまだずれているので、
+で計算できる. $lk \ge n$ なら $A^k \equiv 0 \pmod{x^n}$ である. 計算量は $O(n \log n)$.
 
-$$
-E(x) \coloneqq F(x) - \log G_m(x)
-$$
+## 8. 割り算
 
-と定義する。
+$n$ 次多項式 $F$ と $m$ 次多項式 $G$（$n \ge m$）に対して、$F = QG + R$（$\deg R < m$）を満たす商 $Q$ と余り $R$ を求める.
 
-今$G_m$は$\mod{x^m}$では正しいので、
+多項式 $P$ の係数を反転した多項式を $P^{\mathrm{rev}}(x) = x^{\deg P} P(1/x)$ とする. $F = QG + R$ の $x$ を $1/x$ に置き換えて $x^n$ を掛けると
 
 $$
-\log G_m(x) \equiv F(x) \pmod{x^m}
+F^{\mathrm{rev}} = Q^{\mathrm{rev}} G^{\mathrm{rev}} + x^{n - m + 1} \cdot x^{m - 1} R(1/x)
 $$
 
-となる。したがって、
+となる. $\deg R \le m - 1$ より $x^{m-1} R(1/x)$ は多項式なので、$F^{\mathrm{rev}} \equiv Q^{\mathrm{rev}} G^{\mathrm{rev}} \pmod{x^{n - m + 1}}$ である. $G^{\mathrm{rev}}$ の定数項は $G$ の最高次の係数で $0$ でないから、
 
 $$
-E(x) \equiv 0 \pmod{x^m}
+Q^{\mathrm{rev}} \equiv F^{\mathrm{rev}} / G^{\mathrm{rev}} \pmod{x^{n - m + 1}}
 $$
 
-となる。ここで、
-
-$$
-\begin{aligned}
-\log G(x) - \log G_m(x) &= F - \log G_m(x) = E \\
-\log \frac{G(x)}{G_m(x)} &= E \\
-\frac{G(x)}{G_m(x)} &= \exp{E(x)} \\
-G(x) &= G_m(x) \exp{E(x)}
-\end{aligned}
-$$
+で $Q$ の $n - m + 1$ 個の係数が求まる. $R = F - QG$ で余りも求まる.
 
-ここで、$E(x)^2 \equiv 0 \pmod{x^{2m}}, E(x)^3 \equiv 0 \pmod{x^{3m}}$なので、
+## 9. 参考資料
 
-$$
-\exp{E(x)} = 1 + E(x) + \frac{E(x)^2}{2!} + \cdots \equiv 1 + E \pmod{x^{2m}}
-$$
+- [[多項式・形式的べき級数] （補足）定義や式変形の正当性の確認 | maspyのHP](https://maspypy.com/%e5%a4%9a%e9%a0%85%e5%bc%8f%e3%83%bb%e5%bd%a2%e5%bc%8f%e7%9a%84%e3%81%b9%e3%81%8d%e7%b4%9a%e6%95%b0-%ef%bc%88%e8%a3%9c%e8%b6%b3%ef%bc%89%e5%ae%9a%e7%be%a9%e3%82%84%e5%bc%8f%e5%a4%89%e5%bd%a2)（逆元の存在と式変形の正当性）
+- [AtCoder Beginner Contest 260 Ex 解説](https://atcoder.jp/contests/abc260/editorial/4434)（逆元の漸化式と Newton 法）
+- [Formal Power Series（形式的冪級数） | Luzhiled's Library](https://ei1333.github.io/library/math/fps/formal-power-series.hpp)（`FPS` 型の設計と inv・log・exp・pow の実装）
+- [AC Library ドキュメント: Convolution](https://atcoder.github.io/ac-library/production/document_ja/convolution.html)（積に使う `convolution`）
 
-$$
-G(x) = G_m(x) \exp{E(x)} \equiv G_m(x) (1 + E(x)) \pmod{x^{2m}}
-$$
+## 10. コード
 
-つまり、
+### 10.1. FPS 型（3〜8 章）
 
-$$
-G_{2m}(x) \coloneqq G_m(x) (1 + F - \log G_m(x)) \pmod{x^{2m}}
-$$
+`FPS f = {1, 2, 3};` は $1 + 2x + 3x^2$ を表す. `f[i]` が $[x^i] f$ である.
 
-## 実装
+- `f + g`, `f - g`, `f * c`, `f / c`：和・差・定数倍.
+- `f * g`：積. 長さは `f.size() + g.size() - 1`. $O(N \log N)$.
+- `f.pre(n)`：先頭 $n$ 項. 足りない分は $0$ で埋める. `f.cut(n)` は $0$ で埋めない.
+- `f << k`, `f >> k`：$x^k$ を掛ける・$x^k$ で割る（先頭 $k$ 項を捨てる）.
+- `f.diff()`, `f.integral()`：微分・積分（積分定数 $0$）.
+- `f.inv(n)`：$1 / f \bmod x^n$. $f_0 \ne 0$. $O(n \log n)$.
+- `f.log(n)`：$\log f \bmod x^n$. $f_0 = 1$. $O(n \log n)$.
+- `f.exp(n)`：$\exp f \bmod x^n$. $f_0 = 0$. $O(n \log n)$.
+- `f.pow(k, n)`：$f^k \bmod x^n$. $O(n \log n)$.
+- `f.divmod(g)`, `f / g`, `f % g`：多項式としての商と余り. $O(N \log N)$.
+- `n` を省略すると `f.size()` を使う.
 
 ```cpp title="FPS.cpp"
-using namespace atcoder;
-
-// 形式的べき級数ライブラリ
-//
-// 想定:
-// - mint は static_modint 系
-// - 積は ACL の convolution を使うので、基本的には modint998244353 向け
-//
-// 基本的な使い方:
-// FPS f = {1, 2, 3};          // 1 + 2x + 3x^2
-// FPS g = {4, 5};             // 4 + 5x
-// auto a = f + g;             // 和
-// auto b = f - g;             // 差
-// auto c = f * g;             // 積
-// auto d = f.pre(5);          // 先頭 5 項を取得。足りない分は 0
-// auto e = f.diff();          // 微分
-// auto h = f.integral();      // 積分。積分定数は 0
-//
-// 高度な関数の前提:
-// - inv(deg): f[0] != 0
-// - log(deg): f[0] == 1
-// - exp(deg): f[0] == 0
-// - pow(k, deg): 一般の FPS に使える
-//
-// 使用例:
-// FPS a = {1, 3, 2};
-// auto ia = a.inv(6);         // 1 / a mod x^6
-// auto la = a.log(6);         // log(a) mod x^6
-//
-// FPS b = {0, 1, 2};
-// auto eb = b.exp(6);         // exp(b) mod x^6
-// auto pb = b.pow(3, 6);      // b^3 mod x^6
-//
-// シフト:
-// - (f >> k): 先頭 k 項を捨てる。x^k で割るイメージ
-// - (f << k): 先頭に 0 を k 個足す。x^k を掛けるイメージ
-//
+// 形式的冪級数。vector<mint> に演算を足したもの
+// 積は ACL の convolution を使うので、mint は NTT が使える mod の static_modint（modint998244353 など）
 template <class mint>
 struct FormalPowerSeries : vector<mint> {
   using vector<mint>::vector;
@@ -686,4 +410,17 @@ struct FormalPowerSeries : vector<mint> {
 
 using mint = modint998244353;
 using FPS = FormalPowerSeries<mint>;
+```
+
+使用例：
+
+```cpp
+FPS a = {1, 3, 2};
+FPS ia = a.inv(6);       // 1 / (1 + 3x + 2x^2) の先頭 6 項
+FPS la = a.log(6);       // log(1 + 3x + 2x^2) の先頭 6 項
+FPS b = {0, 1, 2};
+FPS eb = b.exp(6);       // exp(x + 2x^2) の先頭 6 項
+FPS pb = b.pow(3, 6);    // (x + 2x^2)^3 の先頭 6 項
+FPS ab = a * b;          // 積
+FPS q = a / FPS{1, 1};   // 多項式の商: (2x^2 + 3x + 1) / (x + 1) = 2x + 1
 ```
