@@ -69,8 +69,8 @@ npm run build   # ビルド（スキーマ・uses の検証もここで行われ
 
 - Cloudflare Workers（Workers Builds）で配信する. 設定は `wrangler.jsonc`.
 - `main` が本番（https://algo.suyasuyaty.com ）. 未確認のページも含めてすべて公開し、確認状態は絵文字で示す.
-- 変更は作業ブランチ（`add/<テーマ>`・`edit/<テーマ>`・`feat/<テーマ>` など）を `main` から切って行い、終わったら `main` にマージする. 各ブランチには `<ブランチ名>.algo.suyasuyaty.com` にプレビューが出る（PR は不要）.
-- 公開されたページを読んで直したい箇所があれば、`edit/<テーマ>` を切って直す.
+- 作業ブランチは切らず、`main` で直接作業してコミットする. worktree も作らない.
+- 公開されたページを読んで直したい箇所があれば、`main` で直す.
 
 ## 確認状態
 
