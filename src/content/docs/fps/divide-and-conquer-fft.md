@@ -1,7 +1,7 @@
 ---
 title: "分割統治 FFT"
 sidebar:
-  order: 5
+  order: 4
 ---
 ## 1. 概要
 

@@ -1,5 +1,6 @@
 ---
 title: "形式的冪級数（FPS）"
+status: verified
 sidebar:
   order: 3
 ---
@@ -11,9 +12,9 @@ $$
 A(x) = a_0 + a_1 x + a_2 x^2 + \cdots
 $$
 
-という「無限次の多項式」として扱ったものを **形式的冪級数**（formal power series, FPS）という. 以下では、FPS の逆元・$\log$・$\exp$・累乗と多項式の割り算を $O(N \log N)$ で計算する方法を説明する. FPS を数え上げや DP に使う方法は [FPS の DP への応用](../../fps/fps-dp/) にまとめた.
+という「無限次の多項式」として扱ったものを **形式的冪級数**（formal power series, FPS）という. 以下では、FPS の逆元・$\log$・$\exp$・累乗と多項式の割り算を $O(N \log N)$ で計算する方法を説明する. 
 
-実装は 10 章の `FPS` 型（`vector<mint>` に演算を足したもの）を使う. 主な操作と計算量は次のとおり. $N$ は扱う項数である.
+実装は 11 章の `FPS` 型（`vector<mint>` に演算を足したもの）を使う. 主な操作と計算量は次のとおり. $N$ は扱う項数である.
 
 | 操作 | 内容 | 計算量 |
 | --- | --- | --- |
@@ -24,17 +25,17 @@ $$
 | `f.exp(n)` | $\exp f \bmod x^n$（6 章） | $O(n \log n)$ |
 | `f.pow(k, n)` | $f^k \bmod x^n$（7 章） | $O(n \log n)$ |
 | `f / g`, `f % g` | 多項式としての商と余り（8 章） | $O(N \log N)$ |
+| `prod_all(prod_all, l, r)` | 多くの多項式の積（9 章） | $O(D \log D \log K)$ |
 
 ## 2. 前提知識
 
 - [畳み込み](../../fps/convolution/)：FPS の積の計算.
-- mod $998244353$ での計算（`modint998244353`）. 係数はすべて $\bmod 998244353$ で考える.
 
 ## 3. 定義と記法
 
 $A(x) = \sum_{n \ge 0} a_n x^n$ の $x^n$ の係数を $[x^n] A(x)$ と書く. $x$ に値は代入せず、係数の列だけを扱う.
 
-FPS $A(x) = \sum a_n x^n$、$B(x) = \sum b_n x^n$ の和・差・積は多項式と同じように定める.
+$A(x) = \sum a_n x^n$、$B(x) = \sum b_n x^n$ の和・差・積は多項式と同じように定める.
 
 $$
 [x^n] (A \pm B) = a_n \pm b_n, \qquad [x^n] (AB) = \sum_{i + j = n} a_i b_j
@@ -57,8 +58,6 @@ b_0 = a_0^{-1}, \qquad b_n = -a_0^{-1} \sum_{i=1}^{n} a_i b_{n-i} \quad (n \ge 1
 $$
 
 で $b_n$ が小さい順に決まる. $a_0 = 0$ なら $a_0 b_0 = 1$ を満たす $b_0$ がないので、逆元は存在しない.
-
-漸化式どおりに計算すると先頭 $N$ 項で $O(N^2)$ かかる. [分割統治 FFT](../../fps/divide-and-conquer-fft/) を使えば $O(N \log^2 N)$、Newton 法（4.2 節）を使えば $O(N \log N)$ になる.
 
 FPS の割り算 $A / B$ は $A$ と $1 / B$ の積として計算する（`f * g.inv(n)`）.
 
@@ -94,7 +93,11 @@ $$
 
 </details>
 
-先頭 $n$ 項を求める計算量を評価する. 長さ $p$ と $q$ の列の畳み込みは、ある定数 $C$ を使って $C (p + q) \log (p + q)$ 以下の時間で計算できる. 10 章の実装は $B_{2k}$ を $2 B_k - A B_k^2$ として計算するので、$B_k$ から $B_{2k}$ を求める段でかかる時間は次のとおり.
+先頭 $n$ 項は $O(n \log n)$ で求まる.
+
+<details><summary>計算量</summary>
+
+長さ $p$ と $q$ の列の畳み込みは、ある定数 $C$ を使って $C (p + q) \log (p + q)$ 以下の時間で計算できる. 10 章の実装は $B_{2k}$ を $2 B_k - A B_k^2$ として計算するので、$B_k$ から $B_{2k}$ を求める段でかかる時間は次のとおり.
 
 - $B_k^2$：長さ $k$ と $k$ の畳み込みで、$C \cdot 2k \log 2k$ 以下.
 - $A B_k^2 \bmod x^{2k}$：$A$ の先頭 $2k$ 項と $B_k^2$（長さ $2k - 1$）の畳み込みで、$C \cdot 4k \log 4k$ 以下.
@@ -106,23 +109,38 @@ $$
 \sum_{k = 1, 2, \dots, n'/2} (6 C \log 4k + C') k \le (6 C \log 2n' + C') \left( 1 + 2 + \cdots + \frac{n'}{2} \right) < (6 C \log 2n' + C') \, n'
 $$
 
-以下である. $n' < 2n$ より右辺は $(6 C \log 4n + C') \cdot 2n$ 以下なので、計算量は $O(n \log n)$ である.
+以下である.以上より、計算量は $O(n \log n)$ である.
+
+</details>
 
 ## 5. log
 
 微分と積分を係数ごとに定める.
 
 $$
-\left( \sum_{n \ge 0} a_n x^n \right)' = \sum_{n \ge 1} n a_n x^{n-1}, \qquad \int \sum_{n \ge 0} a_n x^n \, dx = \sum_{n \ge 0} \frac{a_n}{n + 1} x^{n+1}
+\begin{aligned}
+\left( \sum_{n \ge 0} a_n x^n \right)' &= \sum_{n \ge 1} n a_n x^{n-1} \\
+\int_0^x \sum_{n \ge 0} a_n t^n \, dt &= \sum_{n \ge 0} \frac{a_n}{n + 1} x^{n+1}
+\end{aligned}
 $$
 
 定数項が $1$ の $A$ に対して、$\log A$ を
 
 $$
-\log A = \int \frac{A'}{A} \, dx
+\log A(x) = \int_0^x \frac{A'(t)}{A(t)} \, dt
 $$
 
-と定める（積分定数は $0$）. 逆元と積で計算できるので $O(n \log n)$ である. 積分で $n + 1$ で割るので、求める項数は mod より小さくなければならない.
+で計算する. 逆元と積で計算できるので $O(n \log n)$ である. 積分で $n + 1$ で割るので、求める項数は mod より小さくなければならない.
+
+:::caution
+実数のときと同じように考えると、定積分の結果は
+
+$$
+\int_0^x \frac{A'(t)}{A(t)} \, dt = \log A(x) - \log A(0) = \log A(x) - \log a_0
+$$
+
+である. $\log A$ の定数項 $\log a_0$ が mod の世界で表せるのは $a_0 = 1$（$\log 1 = 0$）のときだけなので、定数項が $1$ の $A$ に限る.
+:::
 
 $\log$ は実数の場合と同じ性質 $\log (AB) = \log A + \log B$ を持つ. $(AB)' / (AB) = A' / A + B' / B$ による.
 
@@ -135,6 +153,12 @@ $$
 $$
 
 と定める. $A^k$ は $k$ 次未満の項を持たないので、各係数は有限個の和である. $\exp$ と $\log$ は互いに逆の操作で、$\log (\exp A) = A$ が成り立つ.
+
+:::caution
+定数項 $a_0$ が $0$ でないと、$A^k$ がすべて定数項を持つので、$\exp A$ の各係数が無限個の和になる. 
+
+$\exp A = e^{a_0} \exp (A - a_0)$ と分けても、$e^{a_0}$ は mod の世界で定まらない.
+:::
 
 $G = \exp A$ の先頭 $m$ 項を $G_m$ とすると、
 
@@ -156,16 +180,7 @@ $$
 
 </details>
 
-計算量は 4.2 節と同じように評価する. $G_m$ から $G_{2m}$ を求める段では、$\log G_m$ の先頭 $2m$ 項（$2m$ 項の逆元と、長さ $3m$ 以下の畳み込み）と、長さ $m$ と $2m$ の積を計算する. 4.2 節の評価から、$2m$ 項の逆元はある定数 $D$ を使って $D \cdot 2m \log 8m$ 以下の時間で求まる. ほかの計算は畳み込み 2 回と、微分・積分・足し算のような項数に比例する時間の操作なので、ある定数 $D'$ を使って、1 段は $D' m \log 8m$ 以下である. $n$ 以上の最小の 2 冪を $n'$ とすると、$m$ は $1, 2, \dots, n'/2$ をとり $\log 8m \le \log 4n'$ なので、全体の時間は
-
-$$
-D' \log 4n' \left( 1 + 2 + \cdots + \frac{n'}{2} \right) < D' \, n' \log 4n'
-$$
-
-以下である. $n' < 2n$ より、計算量は $O(n \log n)$ である.
-
-定数項 $a_0$ が $0$ でないときは $\exp A = e^{a_0} \exp (A - a_0)$ だが、$e^{a_0}$ は mod の世界で定まらないので、問題に定数項が $0$ になるように式を立てる.
-
+$G_m$ から $G_{2m}$ を求める段は、$\log G_m$ の先頭 $2m$ 項（$2m$ 項の逆元と畳み込み）と、長さ $m$ と $2m$ の積の計算である. 4.2 節と同じように評価でき、計算量は $O(n \log n)$ である.
 ## 7. pow
 
 $A^k \bmod x^n$ を求める. $A$ の係数で最初に $0$ でないものを $a_l$ とし、$A = a_l x^l H$（$H$ の定数項は $1$）とおくと、
@@ -180,13 +195,24 @@ $$
 
 $n$ 次多項式 $F$ と $m$ 次多項式 $G$（$n \ge m$）に対して、$F = QG + R$（$\deg R < m$）を満たす商 $Q$ と余り $R$ を求める.
 
-多項式 $P$ の係数を反転した多項式を $P^{\mathrm{rev}}(x) = x^{\deg P} P(1/x)$ とする. $F = QG + R$ の $x$ を $1/x$ に置き換えて $x^n$ を掛けると
+多項式 $P$ の係数を反転した多項式を $P^{\mathrm{rev}}(x) = x^{\deg P} P(1/x)$ とする. 
+
+$F = QG + R$ の $x$ を $1/x$ に置き換えて、両辺に $x^n$ を掛けると
 
 $$
-F^{\mathrm{rev}} = Q^{\mathrm{rev}} G^{\mathrm{rev}} + x^{n - m + 1} \cdot x^{m - 1} R(1/x)
+\begin{aligned}
+x^n F(1/x) &= x^{n-m} Q(1/x) \cdot x^m G(1/x) + x^n R(1/x) \\
+F^{\mathrm{rev}} &= Q^{\mathrm{rev}} G^{\mathrm{rev}} + x^n R(1/x)
+\end{aligned}
 $$
 
-となる. $\deg R \le m - 1$ より $x^{m-1} R(1/x)$ は多項式なので、$F^{\mathrm{rev}} \equiv Q^{\mathrm{rev}} G^{\mathrm{rev}} \pmod{x^{n - m + 1}}$ である. $G^{\mathrm{rev}}$ の定数項は $G$ の最高次の係数で $0$ でないから、
+となる. $R(x) = \sum_{i=0}^{m-1} r_i x^i$ とすると
+
+$$
+x^n R(1/x) = \sum_{i=0}^{m-1} r_i x^{n-i}
+$$
+
+で、$x$ の次数は $n - m + 1$ 以上である. よって $F^{\mathrm{rev}} \equiv Q^{\mathrm{rev}} G^{\mathrm{rev}} \pmod{x^{n - m + 1}}$ である. $G^{\mathrm{rev}}$ の定数項は $G$ の最高次の係数で $0$ でないから、
 
 $$
 Q^{\mathrm{rev}} \equiv F^{\mathrm{rev}} / G^{\mathrm{rev}} \pmod{x^{n - m + 1}}
@@ -194,16 +220,34 @@ $$
 
 で $Q$ の $n - m + 1$ 個の係数が求まる. $R = F - QG$ で余りも求まる.
 
-## 9. 参考資料
+## 9. 多くの多項式の積
+
+$K$ 個の多項式 $F_0, \dots, F_{K-1}$ の積を求める. 各 $F_i$ の次数は $1$ 以上とし、次数の和を $D$ とする. 左から順に掛けると途中の積の次数が大きくなり、例えば次数 $1$ の多項式 $K$ 個では長さ $K$ 程度の畳み込みを $K$ 回することになる. 分割統治で
+
+$$
+F_0 \cdots F_{K-1} = (F_0 \cdots F_{m-1}) (F_m \cdots F_{K-1}) \quad \left(m = \lfloor K / 2 \rfloor\right)
+$$
+
+と半分ずつ掛けると、$O(D \log D \log K)$ で求まる（`prod_all`）.
+
+<details><summary>計算量</summary>
+
+長さ $p$ と $q$ の列の畳み込みは、ある定数 $C$ を使って $C (p + q) \log (p + q)$ 以下の時間で計算できる. 再帰の同じ深さで掛ける 2 つの多項式の組は、もとの多項式の互いに交わらない範囲の積どうしなので、同じ深さの畳み込みの長さの和は $\sum_i (\deg F_i + 1) \le 2D$ 以下である. よって 1 つの深さの時間の合計は $C \cdot 2D \log 2D$ 以下である. 深さは $\lceil \log_2 K \rceil$ 段以下なので、全体の時間は $2 C D \log 2D \cdot \lceil \log_2 K \rceil$ 以下、つまり $O(D \log D \log K)$ である.
+
+</details>
+
+例えば $\prod_{i=1}^{N} (1 + c_i x)$ の $x^k$ の係数は「$c$ から $k$ 個選んだ積の和」なので、全ての $k$ について $O(N \log^2 N)$ で求まる.
+
+## 10. 参考資料
 
 - [[多項式・形式的べき級数] （補足）定義や式変形の正当性の確認 | maspyのHP](https://maspypy.com/%e5%a4%9a%e9%a0%85%e5%bc%8f%e3%83%bb%e5%bd%a2%e5%bc%8f%e7%9a%84%e3%81%b9%e3%81%8d%e7%b4%9a%e6%95%b0-%ef%bc%88%e8%a3%9c%e8%b6%b3%ef%bc%89%e5%ae%9a%e7%be%a9%e3%82%84%e5%bc%8f%e5%a4%89%e5%bd%a2)（逆元の存在と式変形の正当性）
 - [AtCoder Beginner Contest 260 Ex 解説](https://atcoder.jp/contests/abc260/editorial/4434)（逆元の漸化式と Newton 法）
 - [Formal Power Series（形式的冪級数） | Luzhiled's Library](https://ei1333.github.io/library/math/fps/formal-power-series.hpp)（`FPS` 型の設計と inv・log・exp・pow の実装）
 - [AC Library ドキュメント: Convolution](https://atcoder.github.io/ac-library/production/document_ja/convolution.html)（積に使う `convolution`）
 
-## 10. コード
+## 11. コード
 
-### 10.1. FPS 型（3〜8 章）
+### 11.1. FPS 型（3〜8 章）
 
 `FPS f = {1, 2, 3};` は $1 + 2x + 3x^2$ を表す. `f[i]` が $[x^i] f$ である.
 
@@ -434,15 +478,20 @@ using mint = modint998244353;
 using FPS = FormalPowerSeries<mint>;
 ```
 
-使用例：
+### 11.2. 多くの多項式の積（9 章）
 
-```cpp
-FPS a = {1, 3, 2};
-FPS ia = a.inv(6);       // 1 / (1 + 3x + 2x^2) の先頭 6 項
-FPS la = a.log(6);       // log(1 + 3x + 2x^2) の先頭 6 項
-FPS b = {0, 1, 2};
-FPS eb = b.exp(6);       // exp(x + 2x^2) の先頭 6 項
-FPS pb = b.pow(3, 6);    // (x + 2x^2)^3 の先頭 6 項
-FPS ab = a * b;          // 積
-FPS q = a / FPS{1, 1};   // 多項式の商: (2x^2 + 3x + 1) / (x + 1) = 2x + 1
+11.1 節の `FPS` を使う.
+
+- `prod_all(prod_all, l, r)`：$F_l F_{l+1} \cdots F_{r-1}$ を返す再帰ラムダ式. $l < r$. $F_l$ を作る処理は `l + 1 == r` の分岐に書く. 次数の和を $D$、個数を $K$ として $O(D \log D \log K)$.
+
+```cpp title="FPS_prod_all.cpp"
+// F_l F_{l+1} ... F_{r-1} を分割統治で求める
+auto prod_all = [&](auto&& self, int l, int r) -> FPS {
+  if (l + 1 == r) {
+    return FPS{1, c[l]};  // F_l を作る（例: 1 + c_l x）
+  }
+  int m = (l + r) / 2;
+  return self(self, l, m) * self(self, m, r);
+};
+FPS P = prod_all(prod_all, 0, N);  // N >= 1
 ```

@@ -1,7 +1,7 @@
 ---
 title: "線形漸化的数列"
 sidebar:
-  order: 6
+  order: 5
 ---
 ## 1. 概要
 
@@ -33,7 +33,7 @@ $$
 ## 2. 前提知識
 
 - [形式的冪級数](../../fps/formal-power-series/)：母関数と逆元.
-- [FPS の DP への応用](../../fps/fps-dp/)：3 章の式.
+- [母関数を使った式変形](../../math/combinatorial-identities/)：3 章の展開の式.
 - [畳み込み](../../fps/convolution/)
 - 行列累乗（4 章）
 
