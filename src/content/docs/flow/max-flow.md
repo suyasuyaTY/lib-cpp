@@ -156,7 +156,7 @@ $T$ から $S$ へ向かう辺 $e = (u, v)$ は、残余グラフの辺 $v \to u
 - 流せるとき、$s$ から $t$ への流量の最大値
 - 流せるとき、$s$ から $t$ への流量の最小値
 
-下限と上限を守り、$s, t$ 以外の頂点で流量保存を満たすフローを**実行可能なフロー**と呼ぶ. 4 章では流量が $0$ 以上のフローだけを考える.
+下限と上限を守り、$s, t$ 以外の頂点で流量保存を満たすフローを**実行可能なフロー**と呼ぶ. 
 
 考え方は次の 3 段階に分かれる.
 
@@ -166,23 +166,22 @@ $T$ から $S$ へ向かう辺 $e = (u, v)$ は、残余グラフの辺 $v \to u
 
 ### 4.1. 下限制約の除去
 
-図 4 の辺 $u \to v$ には、$3$ 以上 $8$ 以下を流さなければならない.
+図 4 の辺 $e = (u, v)$ には、下限 $a_e$ 以上、上限 $b_e$ 以下の量を流さなければならない.
 
-<svg viewBox="0 0 300 90" role="img" aria-label="辺 u→v. 流量 f は 3 以上 8 以下" class="geo-figure" style="max-width:300px">
+<svg viewBox="0 0 300 90" role="img" aria-label="辺 u→v. 流量 f は a 以上 b 以下" class="geo-figure" style="max-width:300px">
   <defs>
     <marker id="lb-bound-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" /></marker>
     <marker id="lb-bound-arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sl-color-accent)" /></marker>
   </defs>
   <path d="M67.0,45.0 Q150.0,45.0 231.0,45.0" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#lb-bound-arr)" />
-  <text x="150.0" y="63.0" text-anchor="middle" font-size="13" fill="currentColor">3 ≤ f ≤ 8</text>
+  <text x="150.0" y="63.0" text-anchor="middle" font-size="13" fill="currentColor">a ≤ f ≤ b</text>
   <circle cx="50" cy="45" r="17" fill="none" stroke="currentColor" stroke-width="1.4" />
   <text x="50" y="50" text-anchor="middle" font-size="15" font-style="italic" fill="currentColor">u</text>
   <circle cx="250" cy="45" r="17" fill="none" stroke="currentColor" stroke-width="1.4" />
   <text x="250" y="50" text-anchor="middle" font-size="15" font-style="italic" fill="currentColor">v</text>
 </svg>
 
-少なくとも $3$ は流れるので、はじめから $3$ 流れていると考え、$3$ を超えて流す量を $g$ とする. $f = 3 + g$ と書くと、条件 $3 \le f \le 8$ は $0 \le g \le 5$ になる.
-一般に、辺 $e$ の流量を $f(e) = a_e + g(e)$ と書くと、条件 $a_e \le f(e) \le b_e$ は
+少なくとも $a_e$ は流れるので、はじめから $a_e$ 流れていると考え、$a_e$ を超えて流す量を $g(e)$ とする. $f(e) = a_e + g(e)$ と書くと、条件 $a_e \le f(e) \le b_e$ は
 
 $$
 0 \le g(e) \le b_e - a_e
@@ -190,26 +189,26 @@ $$
 
 になる. $g$ には下限がないので、$g$ は容量 $b_e - a_e$ の普通のフローとして扱える.
 
-ところが、図 5 のように辺 $u \to v$ に先に $3$ 流すと、$u$ は出る量が $3$ 多くなり、$v$ は入る量が $3$ 多くなる. $g$ だけを見ると、$u$ と $v$ で流量保存が成り立たない.
+ところが、図 5 のように辺 $u \to v$ に先に $a_e$ 流すと、$u$ は出る量が $a_e$ 多くなり、$v$ は入る量が $a_e$ 多くなる. $g$ だけを見ると、$u$ と $v$ で流量保存が成り立たない.
 
-<svg viewBox="0 0 300 140" role="img" aria-label="辺 u→v に先に 3 流すと, u は出る量が 3 多くなり, v は入る量が 3 多くなる" class="geo-figure" style="max-width:300px">
+<svg viewBox="0 0 300 140" role="img" aria-label="辺 u→v に先に a 流すと, u は出る量が a 多くなり, v は入る量が a 多くなる" class="geo-figure" style="max-width:300px">
   <defs>
     <marker id="lb-imb-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" /></marker>
     <marker id="lb-imb-arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sl-color-accent)" /></marker>
   </defs>
   <path d="M67.0,45.0 Q150.0,45.0 231.0,45.0" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.2" marker-end="url(#lb-imb-arr-acc)" />
-  <text x="150.0" y="63.0" text-anchor="middle" font-size="13" fill="currentColor">先に 3 流す</text>
+  <text x="150.0" y="63.0" text-anchor="middle" font-size="13" fill="currentColor">先に a 流す</text>
   <circle cx="50" cy="45" r="17" fill="none" stroke="currentColor" stroke-width="1.4" />
   <text x="50" y="50" text-anchor="middle" font-size="15" font-style="italic" fill="currentColor">u</text>
   <circle cx="250" cy="45" r="17" fill="none" stroke="currentColor" stroke-width="1.4" />
   <text x="250" y="50" text-anchor="middle" font-size="15" font-style="italic" fill="currentColor">v</text>
   <text x="50" y="92" text-anchor="middle" font-size="13" fill="currentColor">出る量が</text>
-  <text x="50" y="110" text-anchor="middle" font-size="13" fill="currentColor">3 多い</text>
+  <text x="50" y="110" text-anchor="middle" font-size="13" fill="currentColor">a 多い</text>
   <text x="250" y="92" text-anchor="middle" font-size="13" fill="currentColor">入る量が</text>
-  <text x="250" y="110" text-anchor="middle" font-size="13" fill="currentColor">3 多い</text>
+  <text x="250" y="110" text-anchor="middle" font-size="13" fill="currentColor">a 多い</text>
 </svg>
 
-流量保存を成り立たせるには、$u$ にどこかから $3$ 流し込み、$v$ からどこかへ $3$ 流し出す必要がある.
+流量保存を成り立たせるには、$u$ にどこかから $a_e$ 流し込み、$v$ からどこかへ $a_e$ 流し出す必要がある.
 すべての頂点でこの崩れを補えれば、下限と上限を守るフローができる.
 
 新しい頂点 $S, T$ を追加して、グラフ $H$ を作る. 元のグラフの辺 $e = (u, v)$ ごとに、図 6 のように次の 3 本を張る.
