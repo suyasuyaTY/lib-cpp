@@ -38,6 +38,151 @@ $A_i \oplus x$ のビット $h$ が $0$ になるのは、$A_i$ のビット $h$
 よって、$\lbrace i \in [l, r) \mid A_i < a \rbrace$ は、各段の列の区間 $H$ 個以下に分かれる.
 個数の代わりに、段の列の区間についての集約値を求められるデータ構造を各段に載せておけば、$[l, r)$ で値が $a$ 未満の要素についての集約値が求まる.
 
+図 1 は基礎と同じ $A = (5, 2, 7, 1, 5, 6, 0, 3)$ で、$[1, 6)$ のうち $6$ 未満の個数を求める探索である. 太枠が各段での今の区間、塗った区間が個数を足す区間である.
+$6 = 110_{(2)}$ なので、高さ $3$ と高さ $2$ の段では左の子の区間を足して右の子に進み、高さ $1$ の段では左の子に進む.
+塗った区間の要素 $2, 1$ と $5$ が、$[1, 6)$ で値が $6$ 未満の要素のすべてである（総和なら $2 + 1 + 5 = 8$）.
+
+<svg viewBox="0 0 540 378" role="img" aria-label="A = (5, 2, 7, 1, 5, 6, 0, 3) で区間 [1, 6) の 6 未満の個数を求める探索. 太枠は今の区間, 塗った区間は個数を足す区間" class="geo-figure">
+  <rect x="0.5" y="0.5" width="539" height="377" fill="none" stroke="currentColor" stroke-opacity="0.3" />
+  <g fill="currentColor">
+    <text x="133" y="26" text-anchor="middle" font-size="11">0</text>
+    <text x="179" y="26" text-anchor="middle" font-size="11">1</text>
+    <text x="225" y="26" text-anchor="middle" font-size="11">2</text>
+    <text x="271" y="26" text-anchor="middle" font-size="11">3</text>
+    <text x="317" y="26" text-anchor="middle" font-size="11">4</text>
+    <text x="363" y="26" text-anchor="middle" font-size="11">5</text>
+    <text x="409" y="26" text-anchor="middle" font-size="11">6</text>
+    <text x="455" y="26" text-anchor="middle" font-size="11">7</text>
+    <text x="100" y="52" text-anchor="end" font-size="12">A（高さ 3）</text>
+    <text x="100" y="78" text-anchor="end" font-size="12">b⁽2⁾</text>
+    <rect x="110" y="34" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="133" y="52" text-anchor="middle" font-size="13">5</text>
+    <rect x="110" y="60" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="133" y="78" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="156" y="34" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="179" y="52" text-anchor="middle" font-size="13">2</text>
+    <rect x="156" y="60" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="179" y="78" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="202" y="34" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="225" y="52" text-anchor="middle" font-size="13">7</text>
+    <rect x="202" y="60" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="225" y="78" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="248" y="34" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="271" y="52" text-anchor="middle" font-size="13">1</text>
+    <rect x="248" y="60" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="271" y="78" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="294" y="34" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="317" y="52" text-anchor="middle" font-size="13">5</text>
+    <rect x="294" y="60" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="317" y="78" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="340" y="34" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="363" y="52" text-anchor="middle" font-size="13">6</text>
+    <rect x="340" y="60" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="363" y="78" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="386" y="34" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="409" y="52" text-anchor="middle" font-size="13">0</text>
+    <rect x="386" y="60" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="409" y="78" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="432" y="34" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="455" y="52" text-anchor="middle" font-size="13">3</text>
+    <rect x="432" y="60" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="455" y="78" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="156" y="32" width="230" height="30" fill="none" class="geo-accent" stroke-width="2.5" />
+    <text x="110" y="104" text-anchor="start" font-size="12">upper のビット 2 は 1: 左の子 [0, 2) の 2 個を足して右の子へ</text>
+    <text x="100" y="148" text-anchor="end" font-size="12">高さ 2</text>
+    <text x="100" y="174" text-anchor="end" font-size="12">b⁽1⁾</text>
+    <rect x="110" y="130" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="133" y="148" text-anchor="middle" font-size="13">2</text>
+    <rect x="110" y="156" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="133" y="174" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="156" y="130" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="179" y="148" text-anchor="middle" font-size="13">1</text>
+    <rect x="156" y="156" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="179" y="174" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="202" y="130" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="225" y="148" text-anchor="middle" font-size="13">0</text>
+    <rect x="202" y="156" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="225" y="174" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="248" y="130" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="271" y="148" text-anchor="middle" font-size="13">3</text>
+    <rect x="248" y="156" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="271" y="174" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="294" y="130" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="317" y="148" text-anchor="middle" font-size="13">5</text>
+    <rect x="294" y="156" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="317" y="174" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="340" y="130" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="363" y="148" text-anchor="middle" font-size="13">7</text>
+    <rect x="340" y="156" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="363" y="174" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="386" y="130" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="409" y="148" text-anchor="middle" font-size="13">5</text>
+    <rect x="386" y="156" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="409" y="174" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="432" y="130" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="455" y="148" text-anchor="middle" font-size="13">6</text>
+    <rect x="432" y="156" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="455" y="174" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="340" y="128" width="138" height="30" fill="none" class="geo-accent" stroke-width="2.5" />
+    <text x="110" y="200" text-anchor="start" font-size="12">upper のビット 1 は 1: 左の子 [3, 4) の 1 個を足して右の子へ</text>
+    <text x="100" y="244" text-anchor="end" font-size="12">高さ 1</text>
+    <text x="100" y="270" text-anchor="end" font-size="12">b⁽0⁾</text>
+    <rect x="110" y="226" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="133" y="244" text-anchor="middle" font-size="13">1</text>
+    <rect x="110" y="252" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="133" y="270" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="156" y="226" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="179" y="244" text-anchor="middle" font-size="13">0</text>
+    <rect x="156" y="252" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="179" y="270" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="202" y="226" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="225" y="244" text-anchor="middle" font-size="13">5</text>
+    <rect x="202" y="252" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="225" y="270" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="248" y="226" width="46" height="26" class="geo-accent-fill" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="271" y="244" text-anchor="middle" font-size="13">5</text>
+    <rect x="248" y="252" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="271" y="270" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="294" y="226" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="317" y="244" text-anchor="middle" font-size="13">2</text>
+    <rect x="294" y="252" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="317" y="270" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="340" y="226" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="363" y="244" text-anchor="middle" font-size="13">3</text>
+    <rect x="340" y="252" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="363" y="270" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="386" y="226" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="409" y="244" text-anchor="middle" font-size="13">7</text>
+    <rect x="386" y="252" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="409" y="270" text-anchor="middle" font-size="13" font-family="monospace">1</text>
+    <rect x="432" y="226" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="455" y="244" text-anchor="middle" font-size="13">6</text>
+    <rect x="432" y="252" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="455" y="270" text-anchor="middle" font-size="13" font-family="monospace">0</text>
+    <rect x="386" y="224" width="92" height="30" fill="none" class="geo-accent" stroke-width="2.5" />
+    <text x="110" y="296" text-anchor="start" font-size="12">upper のビット 0 は 0: 左の子へ</text>
+    <text x="100" y="340" text-anchor="end" font-size="12">高さ 0</text>
+    <rect x="110" y="322" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="133" y="340" text-anchor="middle" font-size="13">0</text>
+    <rect x="156" y="322" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="179" y="340" text-anchor="middle" font-size="13">2</text>
+    <rect x="202" y="322" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="225" y="340" text-anchor="middle" font-size="13">6</text>
+    <rect x="248" y="322" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="271" y="340" text-anchor="middle" font-size="13">1</text>
+    <rect x="294" y="322" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="317" y="340" text-anchor="middle" font-size="13">5</text>
+    <rect x="340" y="322" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="363" y="340" text-anchor="middle" font-size="13">5</text>
+    <rect x="386" y="322" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="409" y="340" text-anchor="middle" font-size="13">3</text>
+    <rect x="432" y="322" width="46" height="26" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1" />
+    <text x="455" y="340" text-anchor="middle" font-size="13">7</text>
+    <rect x="202" y="320" width="46" height="30" fill="none" class="geo-accent" stroke-width="2.5" />
+    <text x="110" y="366" text-anchor="start" font-size="12">答えは 3</text>
+  </g>
+</svg>
+
 ### 4.2. 総和
 
 各高さ $h$ $(0 \le h \le H)$ の段の列について、値の累積和を前計算しておく（高さ $H$ の段は $A$ そのもの）.
@@ -89,12 +234,24 @@ $s \le 0$ なら $m = 0$ なので、$s > 0$ とする. $[l, r)$ の総和が $s
 
 スロットは値の昇順に並んでいるので、値が $x$ 未満のスロットは番号が $[0, p_x)$ のものであり、$p_x$ は二分探索で求まる.
 
+例えば $A = (3, 1, 2)$ で、更新が $A_0 \leftarrow 2$、$A_2 \leftarrow 1$ のとき、スロットは次のようになる.
+
+| 番号 $w$ | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| $e_w$ | $(1, 1)$ | $(1, 2)$ | $(2, 0)$ | $(2, 2)$ | $(3, 0)$ |
+| 最初に有効か | ✓ | | | ✓ | ✓ |
+
+更新 $A_0 \leftarrow 2$ ではスロット $4$ を無効にしてスロット $2$ を有効にし、更新 $A_2 \leftarrow 1$ ではスロット $3$ を無効にしてスロット $1$ を有効にする.
+
 ### 7.2. 構造
 
 スロットを添字の昇順（添字が等しければ番号の昇順）に並べた長さ $M$ の列を $B$ とし、$B$ の各スロットの**番号** $w$ を値とみて Wavelet Matrix を作る. 番号は $0$ 以上 $M$ 未満で互いに異なるので、段数は $H = \lceil \log_2 M \rceil$ である.
 さらに各高さ $h$ $(0 \le h \le H)$ の段の列の上に Fenwick Tree を 2 つ載せ、各位置のスロットについて「有効なら $1$、無効なら $0$」と「有効ならスロットの値、無効なら $0$」を管理する.
 
 $B$ は添字の昇順なので、添字が $[l, r)$ に入るスロットは $B$ の連続する位置 $[L, R)$ を占め、$L, R$ は二分探索で求まる.
+
+7.1 節の例では、$B$ はスロット $2, 4, 0, 1, 3$ の順（添字は $0, 0, 1, 2, 2$）で、Wavelet Matrix は列 $(2, 4, 0, 1, 3)$ に対して作る. 最初の有効・無効は $B$ の順に $(0, 1, 1, 0, 1)$ である.
+添字の区間 $[0, 2)$ は $B$ の位置 $[0, 3)$ になり、そのうち有効なスロット $4, 0$ の値 $3, 1$ が $A_0, A_1$ である.
 探索は根（高さ $H$、区間 $[L, R)$）から始め、基礎と同じく主張 5.1 で子の区間を求めながら降りる. ただし、子の区間の要素数の代わりに、Fenwick Tree で求めた子の区間の**有効なスロットの個数**を使う. 各段で Fenwick Tree を $O(1)$ 回使うので、探索は $O(H \log M) = O(\log^2 M)$ 時間である.
 
 スロット $w$ の有効・無効を切りかえるときは、4.3 節と同じく高さ $H$ の段での位置から各段での位置をたどり、各段の Fenwick Tree を更新する. よって一点更新も $O(\log^2 M)$ 時間である.
