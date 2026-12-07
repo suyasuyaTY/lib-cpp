@@ -2,6 +2,7 @@
 title: ABC434 F - Concat (2nd)
 problem: https://atcoder.jp/contests/abc434/tasks/abc434_f
 uses: [string/lexicographical-order]
+status: verified
 ---
 [問題](https://atcoder.jp/contests/abc434/tasks/abc434_f)
 
