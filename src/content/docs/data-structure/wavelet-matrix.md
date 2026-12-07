@@ -1,7 +1,7 @@
 ---
-title: "Wavelet Matrix"
+title: "Wavelet Matrix（基礎）"
 sidebar:
-  order: 7
+  order: 6
 ---
 ## 1. 概要
 
@@ -17,7 +17,7 @@ sidebar:
 
 空間は 0/1 列 $H$ 本ぶんで、$NH$ ビットとその $1/64$ 程度の補助配列である.
 値が大きいときは座標圧縮して $H = \lceil \log_2 N \rceil$ にすればよい.
-各段に累積和やセグメント木を載せると、区間内の値の総和や二次元の矩形クエリにも応用できる（6 章）.
+各段に累積和や Fenwick Tree を載せると、区間内の値の総和、二次元の矩形クエリ、クエリ先読みによる値の更新にも応用できる（[Wavelet Matrix（発展）](../../data-structure/wavelet-matrix-advanced/)）.
 
 ## 2. 前提知識
 
@@ -317,22 +317,11 @@ int rank(int i) const {
 
 各段の構築は $O(N)$、探索は各段で rank を $O(1)$ 回呼ぶので、構築 $O(NH)$、クエリ $O(H)$ である.
 
-## 6. 発展: 各段に情報を載せる
-
-Wavelet Matrix の探索では、区間 $[l, r)$ と値の範囲 $[a, b)$ に入る要素の集合が、$O(H)$ 個のノード（各段の列の区間）の和に分かれる.
-そこで、各段の列に沿って別のデータ構造を載せると、個数以外の集約もできる.
-
-- **区間内の値の総和**: 各段で、並べ替えた後の列の値の累積和を持つ. $a$ 未満の個数を数えるときに左の子の要素数を足す代わりに、左の子の区間の値の和を足せば、$[l, r)$ で値が $a$ 未満の要素の和が $O(H)$ で求まる. 足すものを $A_i$ と別の重み $X_i$（可換群の元）にしてもよい.
-- **最大値**: 差を取れない演算は、各段の列にセグメント木（静的ならスパーステーブルなど）を載せ、$O(H)$ 個のノードの区間で取ればよい. セグメント木なら重み $X_i$ の一点更新にも対応できる.
-- **二次元の矩形クエリ**: 点 $(x_i, y_i)$ を $x$ 座標でソートして $y$ 座標を座標圧縮した列にすると、「$x$ が $[x_l, x_r)$、$y$ が $[y_l, y_r)$ の点の個数・重みの和」は、ソート順の区間 $[l, r)$ での `range_freq` になる.
-- **全体に XOR した列**: 全要素に $x$ を XOR した列の $k$ 番目は、$x$ のビット $h$ が $1$ の段で左右の子を入れ替えて探索すればよい.
-
-## 7. 参考資料
+## 6. 参考資料
 
 - [Wavelet Matrix（基礎） - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_basic)（Binary Trie → Wavelet Tree → Wavelet Matrix の流れ、子の区間の求め方、`get_subtree_range` の実装、BitVector による rank）
-- [Wavelet Matrix（発展） - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_advanced)（XOR した列、総和・最大値などの集約、二次元の矩形クエリへの応用）
 
-## 8. コード
+## 7. コード
 
 - `wavelet_matrix<T>`: $0$ 以上 $2^h$ 未満の整数（型 `T`）の列を管理する.
 - `wavelet_matrix(a, h)`: 列 `a` で構築する. $O(nh)$.
