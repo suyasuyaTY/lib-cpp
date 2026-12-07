@@ -1,5 +1,5 @@
 ---
-title: "マージソートツリー"
+title: "Mergesort Tree"
 sidebar:
   order: 6
 ---

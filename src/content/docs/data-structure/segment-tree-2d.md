@@ -18,7 +18,7 @@ $H \times W$ の 2 次元配列 $a$ に対して、**一点更新**と**長方�
 | `all_prod` | $O(1)$ | 全体の積 |
 | — | $O(HW)$（要素数の約 4 倍） | メモリ |
 
-座標が大きく点の数が少ないときは、点の座標でオフラインに圧縮する方法（領域木（[マージソートツリー](../../data-structure/merge-sort-tree/)）、[Wavelet Matrix](../../data-structure/wavelet-matrix/) など）を使う.
+座標が大きく点の数が少ないときは、点の座標でオフラインに圧縮する方法（領域木（[Mergesort Tree](../../data-structure/merge-sort-tree/)）、[Wavelet Matrix](../../data-structure/wavelet-matrix/) など）を使う.
 
 ## 2. 前提知識
 
