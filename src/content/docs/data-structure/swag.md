@@ -2,7 +2,7 @@
 title: "SWAG（Sliding Window Aggregation）"
 status: verified
 sidebar:
-  order: 12
+  order: 13
 ---
 ## 1. 概要
 

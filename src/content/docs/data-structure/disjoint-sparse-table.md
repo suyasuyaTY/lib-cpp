@@ -2,7 +2,7 @@
 title: "Disjoint Sparse Table"
 status: verified
 sidebar:
-  order: 8
+  order: 10
 ---
 ## 1. 概要
 

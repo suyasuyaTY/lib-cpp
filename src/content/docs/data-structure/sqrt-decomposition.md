@@ -2,7 +2,7 @@
 title: "平方分割"
 status: verified
 sidebar:
-  order: 10
+  order: 12
 ---
 ## 1. 概要
 

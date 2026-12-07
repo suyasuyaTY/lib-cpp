@@ -2,7 +2,7 @@
 title: "スパーステーブル"
 status: verified
 sidebar:
-  order: 7
+  order: 9
 ---
 ## 1. 概要
 

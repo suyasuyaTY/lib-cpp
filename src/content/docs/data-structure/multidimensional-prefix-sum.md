@@ -2,7 +2,7 @@
 title: "多次元累積和"
 status: verified
 sidebar:
-  order: 6
+  order: 8
 ---
 ## 1. 概要
 

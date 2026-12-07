@@ -1,7 +1,7 @@
 ---
 title: "ダブリング"
 sidebar:
-  order: 9
+  order: 11
 ---
 ## 1. 概要
 
