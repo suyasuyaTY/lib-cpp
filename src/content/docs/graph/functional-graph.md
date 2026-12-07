@@ -10,7 +10,7 @@ sidebar:
 $f(v) = -1$ は「$v$ から出る辺がない」ことを表す.
 
 Functional Graph の各連結成分は、**サイクル 1 つ**または**終端の頂点 1 つ**（$f(v) = -1$ の頂点）を根とし、根に向かって木がぶら下がった形をしている.
-このページの `Functional_Graph` は、根（サイクルまたは終端）と、辺の向きを逆にしたグラフを $O(N)$ で求める.
+このページの `functional_graph` は、根（サイクルまたは終端）と、辺の向きを逆にしたグラフを $O(N)$ で求める.
 
 辺を逆向きにすると、各連結成分は根から外向きに伸びる根付き木（根がサイクルのときは、サイクルの各頂点から伸びる木の集まり）になるので、木 DP などがそのまま使える.
 
@@ -60,7 +60,7 @@ $C$ は（向きを無視して）連結なので、辺数は $k - 1$ 以上で�
 
 ### 3.3. 動作例
 
-5 章の `Functional_Graph` で、次の Functional Graph の根を求める. $f(9) = -1$ で、他の頂点 $v$ は図の辺 $v \to f(v)$ を持つ.
+5 章の `functional_graph` で、次の Functional Graph の根を求める. $f(9) = -1$ で、他の頂点 $v$ は図の辺 $v \to f(v)$ を持つ.
 図は、すべての頂点を処理し終えた状態を表す. 青の頂点が根、灰色の頂点が根以外の頂点である.
 
 <svg viewBox="0 0 500 304" role="img" aria-label="すべての頂点を処理した状態. 根はサイクル 1→2→3→1, サイクル 6→7→8→6, 終端 9" class="geo-figure" style="max-width:500px">
@@ -122,7 +122,7 @@ $C$ は（向きを無視して）連結なので、辺数は $k - 1$ 以上で�
 ## 5. コード
 
 ```cpp title="functional_graph.cpp"
-struct Functional_Graph {
+struct functional_graph {
  private:
   int N;          // 頂点数
   vector<int> f;  // 入力, -1の場合行き先なし
@@ -179,23 +179,41 @@ struct Functional_Graph {
 
  public:
   // functional_graphの向きを逆にした時に、根となるグループ
-  struct Root {
+  struct root {
     vector<int> V;
     bool cycle;  // 根がサイクルになっていない場合はfalse
   };
 
-  vector<Root> roots;     // 根
+  vector<root> roots;     // 根
   vector<vector<int>> G;  // functional_graphの向きを逆にした辺
 
-  Functional_Graph(const vector<int> &f) : N(ssize(f)), f(f) { build(); }
+  functional_graph(const vector<int> &f) : N(ssize(f)), f(f) { build(); }
 };
 ```
 
-- `Functional_Graph(f)`: $f(v)$（行き先がなければ $-1$）から構築する. $O(N)$.
+- `functional_graph(f)`: $f(v)$（行き先がなければ $-1$）から構築する. $O(N)$.
 - `roots`: 連結成分ごとの根. `V` は根の頂点列で、`cycle = true` のときサイクルの頂点（$f$ でたどる順）、`cycle = false` のとき終端の頂点 1 つ.
 - `G`: 辺の向きを逆にしたグラフ. `G[u]` は $f(v) = u$ となる頂点 $v$ の一覧.
 
 :::caution
 `G` にはサイクル上の辺（の逆向き）も含まれる.
 根がサイクルのとき、`G` で木をたどるには、サイクルの頂点へ戻る辺をスキップする.
+
+根 `r` がサイクルのとき、`r.V` $= (c_0, c_1, \dots, c_{k-1})$ は $f(c_i) = c_{i+1}$（添字は $\bmod k$）の順に並んでいる.
+そのため、`G[`$c_i$`]` に含まれるサイクルの頂点は $c_{i-1}$ だけで、木の頂点 $v$ の `G[v]` にサイクルの頂点は含まれない.
+したがって、各 $c_i$ から `G[`$c_i$`]` のうち $c_{i-1}$ 以外をたどれば、$c_i$ を根とする木だけをたどれる（$k = 1$ のときは $c_{i-1} = c_0$ で、自己ループを除く）.
+
+```cpp
+for (auto &r : fg.roots) {
+  int k = ssize(r.V);
+  for (int i = 0; i < k; i++) {
+    int c = r.V[i];
+    int prev = r.cycle ? r.V[(i + k - 1) % k] : -1;  // f(prev) = c となるサイクルの頂点
+    for (int w : fg.G[c]) {
+      if (w == prev) continue;
+      dfs(w);  // w 以下は木の頂点だけなので, G をそのままたどってよい
+    }
+  }
+}
+```
 :::
