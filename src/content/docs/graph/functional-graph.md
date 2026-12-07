@@ -60,152 +60,8 @@ $C$ は（向きを無視して）連結なので、辺数は $k - 1$ 以上で�
 
 ### 3.3. 動作例
 
-5 章の `Functional_Graph` が根を求める様子を示す. $f(9) = -1$ で、他の頂点 $v$ は図の辺 $v \to f(v)$ を持つ.
-頂点の色は、白が未訪問、オレンジが今回の `path` 上、灰色が処理済み、青が根（サイクル・終端）を表す.
-
-<svg viewBox="0 0 500 304" role="img" aria-label="頂点 0 から 0, 1, 2, 3 とたどり, サイクル 1→2→3→1 を見つけた状態" class="geo-figure" style="max-width:500px">
-  <path d="M56,50 L106,50" style="fill:none;stroke:var(--sl-color-orange);stroke-width:2.6;stroke-opacity:1" />
-  <path d="M114,50 L105,54.5 L105,45.5 Z" style="fill:var(--sl-color-orange);fill-opacity:1" />
-  <path d="M142.8,59.6 L190.8,95.6" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M197.2,100.4 L187.3,98.6 L192.7,91.4 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M197.2,119.6 L149.2,155.6" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M142.8,160.4 L147.3,151.4 L152.7,158.6 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M130,154 L130,74" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M130,66 L134.5,75 L125.5,75 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M277.2,160.4 L229.2,124.4" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M222.8,119.6 L232.7,121.4 L227.3,128.6 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <path d="M346,50 L386,50" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M394,50 L385,54.5 L385,45.5 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <path d="M419.6,62.8 L455.6,110.8" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M460.4,117.2 L451.4,112.7 L458.6,107.3 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <path d="M457.2,139.6 L409.2,175.6" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M402.8,180.4 L407.3,171.4 L412.7,178.6 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <path d="M392.3,174.2 L406.6,73.8" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M407.7,65.8 L410.9,75.4 L402,74.1 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <path d="M146,240 L206,240" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M214,240 L205,244.5 L205,235.5 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <circle cx="40" cy="50" r="16" style="fill:var(--sl-color-orange);fill-opacity:0.3;stroke:var(--sl-color-orange);stroke-width:1.4" />
-  <text x="40" y="55" text-anchor="middle" font-size="15" fill="currentColor">0</text>
-  <circle cx="130" cy="50" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="130" y="55" text-anchor="middle" font-size="15" fill="currentColor">1</text>
-  <circle cx="210" cy="110" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="210" y="115" text-anchor="middle" font-size="15" fill="currentColor">2</text>
-  <circle cx="130" cy="170" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="130" y="175" text-anchor="middle" font-size="15" fill="currentColor">3</text>
-  <circle cx="290" cy="170" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="290" y="175" text-anchor="middle" font-size="15" fill="currentColor">4</text>
-  <circle cx="330" cy="50" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="330" y="55" text-anchor="middle" font-size="15" fill="currentColor">5</text>
-  <circle cx="410" cy="50" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="410" y="55" text-anchor="middle" font-size="15" fill="currentColor">6</text>
-  <circle cx="470" cy="130" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="470" y="135" text-anchor="middle" font-size="15" fill="currentColor">7</text>
-  <circle cx="390" cy="190" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="390" y="195" text-anchor="middle" font-size="15" fill="currentColor">8</text>
-  <circle cx="230" cy="240" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="230" y="245" text-anchor="middle" font-size="15" fill="currentColor">9</text>
-  <circle cx="130" cy="240" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="130" y="245" text-anchor="middle" font-size="15" fill="currentColor">10</text>
-  <text x="250" y="292" text-anchor="middle" font-size="14" fill="currentColor">path = [0, 1, 2, 3]</text>
-</svg>
-
-**Step 1.** 頂点 $0$ から $0, 1, 2, 3$ とたどって `path` に積む. $f(3) = 1$ が `path` 上にあるので、`path` の頂点 $1$ 以降のサイクル $1 	o 2 	o 3 	o 1$ が根になる.
-
-<svg viewBox="0 0 500 304" role="img" aria-label="頂点 4 からたどり, 処理済みの頂点 2 に合流した状態" class="geo-figure" style="max-width:500px">
-  <path d="M56,50 L106,50" style="fill:none;stroke:currentColor;stroke-width:1.6;stroke-opacity:1" />
-  <path d="M114,50 L105,54.5 L105,45.5 Z" style="fill:currentColor;fill-opacity:1" />
-  <path d="M142.8,59.6 L190.8,95.6" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M197.2,100.4 L187.3,98.6 L192.7,91.4 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M197.2,119.6 L149.2,155.6" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M142.8,160.4 L147.3,151.4 L152.7,158.6 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M130,154 L130,74" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M130,66 L134.5,75 L125.5,75 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M277.2,160.4 L229.2,124.4" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M222.8,119.6 L232.7,121.4 L227.3,128.6 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M346,50 L386,50" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M394,50 L385,54.5 L385,45.5 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <path d="M419.6,62.8 L455.6,110.8" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M460.4,117.2 L451.4,112.7 L458.6,107.3 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <path d="M457.2,139.6 L409.2,175.6" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M402.8,180.4 L407.3,171.4 L412.7,178.6 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <path d="M392.3,174.2 L406.6,73.8" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M407.7,65.8 L410.9,75.4 L402,74.1 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <path d="M146,240 L206,240" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M214,240 L205,244.5 L205,235.5 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <circle cx="40" cy="50" r="16" style="fill:currentColor;fill-opacity:0.18;stroke:currentColor;stroke-width:1.4" />
-  <text x="40" y="55" text-anchor="middle" font-size="15" fill="currentColor">0</text>
-  <circle cx="130" cy="50" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="130" y="55" text-anchor="middle" font-size="15" fill="currentColor">1</text>
-  <circle cx="210" cy="110" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="210" y="115" text-anchor="middle" font-size="15" fill="currentColor">2</text>
-  <circle cx="130" cy="170" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="130" y="175" text-anchor="middle" font-size="15" fill="currentColor">3</text>
-  <circle cx="290" cy="170" r="16" style="fill:var(--sl-color-orange);fill-opacity:0.3;stroke:var(--sl-color-orange);stroke-width:1.4" />
-  <text x="290" y="175" text-anchor="middle" font-size="15" fill="currentColor">4</text>
-  <circle cx="330" cy="50" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="330" y="55" text-anchor="middle" font-size="15" fill="currentColor">5</text>
-  <circle cx="410" cy="50" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="410" y="55" text-anchor="middle" font-size="15" fill="currentColor">6</text>
-  <circle cx="470" cy="130" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="470" y="135" text-anchor="middle" font-size="15" fill="currentColor">7</text>
-  <circle cx="390" cy="190" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="390" y="195" text-anchor="middle" font-size="15" fill="currentColor">8</text>
-  <circle cx="230" cy="240" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="230" y="245" text-anchor="middle" font-size="15" fill="currentColor">9</text>
-  <circle cx="130" cy="240" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="130" y="245" text-anchor="middle" font-size="15" fill="currentColor">10</text>
-  <text x="250" y="292" text-anchor="middle" font-size="14" fill="currentColor">path = [4]</text>
-</svg>
-
-**Step 2.** 頂点 $0, 1, 2, 3$ を処理済みにした後、頂点 $4$ からたどる. $f(4) = 2$ が処理済みなので、新しい根はない.
-
-<svg viewBox="0 0 500 304" role="img" aria-label="頂点 5 から 5, 6, 7, 8 とたどり, サイクル 6→7→8→6 を見つけた状態" class="geo-figure" style="max-width:500px">
-  <path d="M56,50 L106,50" style="fill:none;stroke:currentColor;stroke-width:1.6;stroke-opacity:1" />
-  <path d="M114,50 L105,54.5 L105,45.5 Z" style="fill:currentColor;fill-opacity:1" />
-  <path d="M142.8,59.6 L190.8,95.6" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M197.2,100.4 L187.3,98.6 L192.7,91.4 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M197.2,119.6 L149.2,155.6" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M142.8,160.4 L147.3,151.4 L152.7,158.6 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M130,154 L130,74" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M130,66 L134.5,75 L125.5,75 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M277.2,160.4 L229.2,124.4" style="fill:none;stroke:currentColor;stroke-width:1.6;stroke-opacity:1" />
-  <path d="M222.8,119.6 L232.7,121.4 L227.3,128.6 Z" style="fill:currentColor;fill-opacity:1" />
-  <path d="M346,50 L386,50" style="fill:none;stroke:var(--sl-color-orange);stroke-width:2.6;stroke-opacity:1" />
-  <path d="M394,50 L385,54.5 L385,45.5 Z" style="fill:var(--sl-color-orange);fill-opacity:1" />
-  <path d="M419.6,62.8 L455.6,110.8" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M460.4,117.2 L451.4,112.7 L458.6,107.3 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M457.2,139.6 L409.2,175.6" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M402.8,180.4 L407.3,171.4 L412.7,178.6 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M392.3,174.2 L406.6,73.8" style="fill:none;stroke:var(--sl-color-accent);stroke-width:3;stroke-opacity:1" />
-  <path d="M407.7,65.8 L410.9,75.4 L402,74.1 Z" style="fill:var(--sl-color-accent);fill-opacity:1" />
-  <path d="M146,240 L206,240" style="fill:none;stroke:currentColor;stroke-width:1.4;stroke-opacity:0.45" />
-  <path d="M214,240 L205,244.5 L205,235.5 Z" style="fill:currentColor;fill-opacity:0.45" />
-  <circle cx="40" cy="50" r="16" style="fill:currentColor;fill-opacity:0.18;stroke:currentColor;stroke-width:1.4" />
-  <text x="40" y="55" text-anchor="middle" font-size="15" fill="currentColor">0</text>
-  <circle cx="130" cy="50" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="130" y="55" text-anchor="middle" font-size="15" fill="currentColor">1</text>
-  <circle cx="210" cy="110" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="210" y="115" text-anchor="middle" font-size="15" fill="currentColor">2</text>
-  <circle cx="130" cy="170" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="130" y="175" text-anchor="middle" font-size="15" fill="currentColor">3</text>
-  <circle cx="290" cy="170" r="16" style="fill:currentColor;fill-opacity:0.18;stroke:currentColor;stroke-width:1.4" />
-  <text x="290" y="175" text-anchor="middle" font-size="15" fill="currentColor">4</text>
-  <circle cx="330" cy="50" r="16" style="fill:var(--sl-color-orange);fill-opacity:0.3;stroke:var(--sl-color-orange);stroke-width:1.4" />
-  <text x="330" y="55" text-anchor="middle" font-size="15" fill="currentColor">5</text>
-  <circle cx="410" cy="50" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="410" y="55" text-anchor="middle" font-size="15" fill="currentColor">6</text>
-  <circle cx="470" cy="130" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="470" y="135" text-anchor="middle" font-size="15" fill="currentColor">7</text>
-  <circle cx="390" cy="190" r="16" style="fill:var(--sl-color-accent);fill-opacity:0.3;stroke:var(--sl-color-accent);stroke-width:1.4" />
-  <text x="390" y="195" text-anchor="middle" font-size="15" fill="currentColor">8</text>
-  <circle cx="230" cy="240" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="230" y="245" text-anchor="middle" font-size="15" fill="currentColor">9</text>
-  <circle cx="130" cy="240" r="16" style="fill:none;stroke:currentColor;stroke-width:1.4" />
-  <text x="130" y="245" text-anchor="middle" font-size="15" fill="currentColor">10</text>
-  <text x="250" y="292" text-anchor="middle" font-size="14" fill="currentColor">path = [5, 6, 7, 8]</text>
-</svg>
-
-**Step 3.** 頂点 $5$ から $5, 6, 7, 8$ とたどる. $f(8) = 6$ が `path` 上にあるので、サイクル $6 	o 7 	o 8 	o 6$ が根になる.
+5 章の `Functional_Graph` で、次の Functional Graph の根を求める. $f(9) = -1$ で、他の頂点 $v$ は図の辺 $v \to f(v)$ を持つ.
+図は、すべての頂点を処理し終えた状態を表す. 青の頂点が根、灰色の頂点が根以外の頂点である.
 
 <svg viewBox="0 0 500 304" role="img" aria-label="すべての頂点を処理した状態. 根はサイクル 1→2→3→1, サイクル 6→7→8→6, 終端 9" class="geo-figure" style="max-width:500px">
   <path d="M56,50 L106,50" style="fill:none;stroke:currentColor;stroke-width:1.6;stroke-opacity:1" />
@@ -253,7 +109,10 @@ $C$ は（向きを無視して）連結なので、辺数は $k - 1$ 以上で�
   <text x="250" y="292" text-anchor="middle" font-size="14" fill="currentColor">path = [（空）]</text>
 </svg>
 
-**Step 4.** 頂点 $9$ は $f(9) = -1$ なので、頂点 $9$ だけからなる根（終端）になる. 頂点 $10$ は $f(10) = 9$ が処理済みなので、新しい根はない. すべての頂点を処理して終わる.
+- 頂点 $0$ から $0, 1, 2, 3$ とたどると、$f(3) = 1$ が `path` 上にあるので、サイクル $1 \to 2 \to 3 \to 1$ が根になる.
+- 頂点 $4$ からたどると、$f(4) = 2$ が処理済みなので、新しい根はない.
+- 頂点 $5$ から $5, 6, 7, 8$ とたどると、$f(8) = 6$ が `path` 上にあるので、サイクル $6 \to 7 \to 8 \to 6$ が根になる.
+- 頂点 $9$ は $f(9) = -1$ なので、頂点 $9$ だけからなる根（終端）になる. 頂点 $10$ からたどると、$f(10) = 9$ が処理済みなので、新しい根はない.
 
 ## 4. 参考資料
 
