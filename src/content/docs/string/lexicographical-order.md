@@ -135,16 +135,16 @@ Z 配列を使った比較関数でマージソート（`stable_sort`）を使�
 
 AtCoder Library の `z_algorithm` を使う.
 
-- `ConcatOrder(S)`: 文字列の列 `S` から構築する. 各文字列の Z 配列を $O(L)$ で求める.
+- `concat_order(S)`: 文字列の列 `S` から構築する. 各文字列の Z 配列を $O(L)$ で求める.
 - `compare(i, j)`: `S[i] + S[j]` と `S[j] + S[i]` を比較し、小さければ負、等しければ $0$、大きければ正を返す. $O(\min(|S_i|,|S_j|))$.
 - `sorted()`: 連結が辞書順最小になる添字の並び（$v$ の昇順）. $O(L\log N)$. 空文字列を含んでもよい（空文字列は先頭に集まる）.
 
 ```cpp title="concat_order.cpp"
-struct ConcatOrder {
+struct concat_order {
   vector<string> S;
   vector<vector<int>> Z;
 
-  explicit ConcatOrder(const vector<string> &S) : S(S) {
+  explicit concat_order(const vector<string> &S) : S(S) {
     for (const auto &s : S) Z.push_back(z_algorithm(s));
   }
 

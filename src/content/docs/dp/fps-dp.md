@@ -12,13 +12,13 @@ sidebar:
 
 という利点がある. 遷移を積で書く方法（3 章）、項の少ない多項式との積・商で遷移を速くする方法（4 章）、1 つの因子を取り除く戻す DP（5 章）、$\log$ と $\exp$ で多くの因子の積を計算する方法（6 章）をまとめる.
 
-実装は [形式的冪級数](../../fps/formal-power-series/) の `FPS` 型と、8 章の関数を使う.
+実装は [形式的冪級数](../../fps/formal-power-series/) の `fps` 型と、8 章の関数を使う.
 
 - `mul_sparse(f, P, n)`, `div_sparse(f, Q, n)`：項の少ない多項式との積・商（4 章）. $O(n t)$（$t$ は項数）.
 
 ## 2. 前提知識
 
-- [形式的冪級数](../../fps/formal-power-series/)：FPS の記法、逆元、`FPS` 型の `inv`・`log`・`exp`・`pow` と多くの多項式の積.
+- [形式的冪級数](../../fps/formal-power-series/)：FPS の記法、逆元、`fps` 型の `inv`・`log`・`exp`・`pow` と多くの多項式の積.
 - [母関数を使った式変形](../../math/combinatorial-identities/)：$1 / (1 - x)$ が累積和になるなどの対応.
 
 ## 3. DP の遷移を積で書く
@@ -66,7 +66,7 @@ $$
 ライブラリの `mul_sparse`・`div_sparse` は、$S$ を（次数, 係数）の組の列で受け取る. 3 章の問題は次のように書ける.
 
 ```cpp
-FPS D{1};
+fps D{1};
 for (int a : A) {
   D = mul_sparse(D, {{0, 1}, {a + 1, -1}}, K + 1);  // 1 - x^{a+1} を掛ける
   D = div_sparse(D, {{0, 1}, {1, -1}}, K + 1);      // 1 - x で割る
@@ -103,12 +103,12 @@ $$
 
 ```cpp
 // c[w]: 大きさ w の品物の数（1 <= w <= M）
-FPS L(M + 1);
+fps L(M + 1);
 for (int w = 1; w <= M; w++) {
   if (c[w] == 0) continue;
   for (int k = 1; w * k <= M; k++) L[w * k] += mint(c[w]) / k;
 }
-FPS D = L.exp(M + 1);  // D[k]: 大きさの合計が k になる選び方の数
+fps D = L.exp(M + 1);  // D[k]: 大きさの合計が k になる選び方の数
 ```
 
 各品物を 1 個まで選べるときは $1 + x^w$ の積になり、$\log (1 + x^w) = \sum_{k \ge 1} (-1)^{k+1} x^{wk} / k$ を使えば同じように計算できる.
@@ -124,15 +124,15 @@ FPS D = L.exp(M + 1);  // D[k]: 大きさの合計が k になる選び方の数
 
 ### 8.1. 項の少ない多項式との積・商（4 章）
 
-[形式的冪級数](../../fps/formal-power-series/) の `FPS` 型を使う.
+[形式的冪級数](../../fps/formal-power-series/) の `fps` 型を使う.
 
 - `mul_sparse(f, P, n)`：$f \cdot P \bmod x^n$. $P$ は（次数, 係数）の組の列. $O(n |P|)$.
 - `div_sparse(f, Q, n)`：$f / Q \bmod x^n$. $Q$ は（次数, 係数）の組の列で、定数項が $0$ でないこと. $O(n |Q|)$.
 
 ```cpp title="FPS_sparse.cpp"
 // f * P mod x^n。P は (次数, 係数) の組で表した疎な多項式。O(n |P|)
-FPS mul_sparse(const FPS& f, const vector<pair<int, mint>>& P, int n) {
-  FPS g(n, mint(0));
+fps mul_sparse(const fps& f, const vector<pair<int, mint>>& P, int n) {
+  fps g(n, mint(0));
   for (int k = 0; k < min<int>(n, f.size()); k++) {
     if (f[k] == mint(0)) continue;
     for (auto [e, c] : P) {
@@ -143,14 +143,14 @@ FPS mul_sparse(const FPS& f, const vector<pair<int, mint>>& P, int n) {
 }
 
 // f / Q mod x^n。Q は (次数, 係数) の組で表した疎な多項式で、定数項が 0 でないこと。O(n |Q|)
-FPS div_sparse(const FPS& f, const vector<pair<int, mint>>& Q, int n) {
+fps div_sparse(const fps& f, const vector<pair<int, mint>>& Q, int n) {
   mint q0 = 0;
   for (auto [e, c] : Q) {
     if (e == 0) q0 += c;
   }
   assert(q0 != mint(0));
   mint q0_inv = q0.inv();
-  FPS g = f.pre(n);
+  fps g = f.pre(n);
   for (int k = 0; k < n; k++) {
     for (auto [e, c] : Q) {
       if (e > 0 && k >= e) g[k] -= c * g[k - e];

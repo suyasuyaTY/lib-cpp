@@ -28,13 +28,13 @@ inline ll mod(ll a, ll m) {
   return (a % m + m) % m;
 }
 
-ll extGcd(ll a, ll b, ll &p, ll &q) {
+ll ext_gcd(ll a, ll b, ll &p, ll &q) {
   if (b == 0) {
     p = 1;
     q = 0;
     return a;
   }
-  ll d = extGcd(b, a % b, q, p);
+  ll d = ext_gcd(b, a % b, q, p);
   q -= a / b * p;
   return d;
 }
@@ -42,11 +42,11 @@ ll extGcd(ll a, ll b, ll &p, ll &q) {
 // 中国剰余定理
 // リターン値を (r, m) とすると解は x ≡ r (mod. m)
 // 解なしの場合は (0, -1) をリターン
-pair<ll, ll> ChineseRem(const vector<ll> &b, const vector<ll> &m) {
+pair<ll, ll> chinese_rem(const vector<ll> &b, const vector<ll> &m) {
   ll r = 0, M = 1;
   for (int i = 0; i < (int)b.size(); ++i) {
     ll p, q;
-    ll d = extGcd(M, m[i], p, q);  // p is inv of M/d (mod. m[i]/d)
+    ll d = ext_gcd(M, m[i], p, q);  // p is inv of M/d (mod. m[i]/d)
     if ((b[i] - r) % d != 0) return make_pair(0, -1);
     ll tmp = (b[i] - r) / d * p % (m[i] / d);
     r += M * tmp;
@@ -80,13 +80,13 @@ inline ll mod(ll a, ll m) {
 }
 
 // 拡張 Euclid の互除法
-ll extGCD(ll a, ll b, ll &p, ll &q) {
+ll ext_gcd(ll a, ll b, ll &p, ll &q) {
   if (b == 0) {
     p = 1;
     q = 0;
     return a;
   }
-  ll d = extGCD(b, a % b, q, p);
+  ll d = ext_gcd(b, a % b, q, p);
   q -= a / b * p;
   return d;
 }
@@ -94,7 +94,7 @@ ll extGCD(ll a, ll b, ll &p, ll &q) {
 // 逆元計算 (ここでは a と m が互いに素であることが必要)
 ll modinv(ll a, ll m) {
   ll x, y;
-  extGCD(a, m, x, y);
+  ext_gcd(a, m, x, y);
   return mod(x, m);  // 気持ち的には x % m だが、x が負かもしれないので
 }
 
@@ -102,7 +102,7 @@ ll modinv(ll a, ll m) {
 // for each step, we solve "coeffs[k] * t[k] + constants[k] = b[k] (mod. m[k])"
 //      coeffs[k] = m[0]m[1]...m[k-1]
 //      constants[k] = t[0] + t[1]m[0] + ... + t[k-1]m[0]m[1]...m[k-2]
-ll Garner(vector<ll> b, vector<ll> m, ll MOD) {
+ll garner(vector<ll> b, vector<ll> m, ll MOD) {
   m.push_back(MOD);  // banpei
   vector<ll> coeffs((int)m.size(), 1);
   vector<ll> constants((int)m.size(), 0);

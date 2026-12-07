@@ -22,21 +22,21 @@ sidebar:
 struct convex_hull_trick {
   using i128 = __int128_t;
 
-  struct Linear {
+  struct linear {
     ll a, b;
-    Linear(ll a = 0, ll b = 0) : a(a), b(b) {}
+    linear(ll a = 0, ll b = 0) : a(a), b(b) {}
     i128 operator()(ll x) const {
       return (i128)a * x + b;
     }
   };
 
-  deque<Linear> ls;
+  deque<linear> ls;
 
   // l2 が最大値を取る区間を持たないなら true。
   bool unnecessary(
-      const Linear& l1,
-      const Linear& l2,
-      const Linear& l3) {
+      const linear& l1,
+      const linear& l2,
+      const linear& l3) {
     // x12 = (b1 - b2) / (a2 - a1), x23 = (b2 - b3) / (a3 - a2)
     // x12 >= x23, なら l2 は不要。
 
@@ -56,7 +56,7 @@ struct convex_hull_trick {
       ls.pop_back();
     }
 
-    Linear line(a, b);
+    linear line(a, b);
 
     // 新しい直線を追加することで, 末尾の直線が一度も最大値を取らなくなるなら削除する。
     while (ls.size() >= 2 && unnecessary(*(ls.rbegin() + 1), *ls.rbegin(), line)) {

@@ -15,7 +15,7 @@ $A$ を座標圧縮して、$0 \leq A[i] < N$ を仮定する
   - $j \neq A[i]$: $dp[i][j] = dp[i-1][j]$
 
 ```cpp
-RangeMaxSegTree dp(N + 1);
+range_max_segtree dp(N + 1);
 dp.set(0, 0);
 for (int i = 0; i < N; i++) {
     dp.set(A[i], dp.prod(0, A[i]) + 1);
@@ -30,7 +30,7 @@ for (int i = 0; i < N; i++) {
 vector<int> pre(N, -1);
 vector<int> len(N);
 
-RangeMaxSegTree dp(N + 1);
+range_max_segtree dp(N + 1);
 
 for (int i = 0; i < N; i++) {
     auto [l, idx] = dp.prod(0, A[i]);
@@ -64,7 +64,7 @@ reverse(lis.begin(), lis.end());
 ```cpp
 vector<int> L(N), R(N);
 
-RangeMaxSegTree dp1(N + 1), dp2(N + 1);
+range_max_segtree dp1(N + 1), dp2(N + 1);
 
 for (int i = 0; i < N; i++) {
     L[i] = dp1.prod(0, A[i]) + 1;
@@ -100,10 +100,10 @@ $$
 
 ## 実装
 
-```cpp title="LIS.cpp"
+```cpp title="lis.cpp"
 const int INF = 0x3fffffff;
 
-std::vector<int> LIS(const std::vector<int> &A) {
+std::vector<int> lis(const std::vector<int> &A) {
   std::vector<int> dp(A.size(), INF);
 
   for (const int x : A) {
@@ -116,7 +116,7 @@ std::vector<int> LIS(const std::vector<int> &A) {
 
 // A: 座標圧縮済み
 // dp[i][j]: A の i 番目までを考慮したときの最後の要素が j となる LIS
-std::vector<int> LIS(const std::vector<int> &A) {
+std::vector<int> lis(const std::vector<int> &A) {
   atcoder::segtree<int, [](int x, int y) { return std::max(x, y); }, []() { return 0; }> dp(std::vector<int>(A.size() + 1, -INF));
   dp.set(0, 0);
 

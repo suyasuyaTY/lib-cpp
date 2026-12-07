@@ -192,7 +192,7 @@ struct S {
 };
 
 // クエリ
-struct Query {
+struct query_t {
   int l, r;  // [l, r), l < r
 };
 
@@ -209,11 +209,11 @@ auto merge_right = [&](const S &left, int i) -> S {
 };
 
 // left = [l, m) の情報と right = [m, r) の情報を使ってクエリに答える
-auto query = [&](const S &left, const S &right, const Query &q) {
+auto query = [&](const S &left, const S &right, const query_t &q) {
 };
 
 // 区間長が 1 の場合
-auto query_single = [&](int i, const Query &q) {
+auto query_single = [&](int i, const query_t &q) {
 };
 
 // DST 構築
@@ -236,7 +236,7 @@ for (int k = 0; k < K; k++) {
 }
 
 // クエリ q に答える
-for (const Query &q : queries) {
+for (const query_t &q : queries) {
   if (q.r - q.l == 1) {
     query_single(q.l, q);
   } else {
@@ -248,7 +248,7 @@ for (const Query &q : queries) {
 
 ### 5.3. オフライン
 
-3.4 節の分割統治. `S`・`Query`・`make_single`・`merge_left`・`merge_right`・`query`・`query_single` は 5.2 節と同じものを定義し、クエリを `queries` に入れておく.
+3.4 節の分割統治. `S`・`query_t`・`make_single`・`merge_left`・`merge_right`・`query`・`query_single` は 5.2 節と同じものを定義し、クエリを `queries` に入れておく.
 時間計算量は $O((N + Q) \log N)$、区間の情報を保持する作業配列は $O(N)$ 個である.
 
 ```cpp title="disjoint_sparse_table_offline.cpp"
@@ -273,7 +273,7 @@ auto solve = [&](auto &solve, int l, int r, const vector<int> &query_id) -> void
 
   vector<int> left_query, right_query;
   for (int id : query_id) {
-    const Query &q = queries[id];
+    const query_t &q = queries[id];
     if (q.r <= m) {
       left_query.push_back(id);  // 完全に左
     } else if (q.l >= m) {

@@ -374,7 +374,7 @@ $R$ が頂点を通る場合や、辺が $R$ に重なる場合に二重に数�
 
 ## 8. コード
 
-[直線・線分・円](../../geometry/line-segment-circle/) の `Point<T>`（6.1 節）を使う. 外積と $\operatorname{ccw}$（3 章・4 章）は `a.cross(b)`, `cross(A, B, C)`, `ccw(A, B, C)` として実装されている.
+[直線・線分・円](../../geometry/line-segment-circle/) の `point<T>`（6.1 節）を使う. 外積と $\operatorname{ccw}$（3 章・4 章）は `a.cross(b)`, `cross(A, B, C)`, `ccw(A, B, C)` として実装されている.
 
 ### 8.1. 多角形の面積と向き（5 章）
 
@@ -384,7 +384,7 @@ $R$ が頂点を通る場合や、辺が $R$ に重なる場合に二重に数�
 ```cpp title="polygon_area.cpp"
 // 符号付き面積の 2 倍. 反時計回りなら正
 template <class T>
-T area2(const vector<Point<T>> &P) {
+T area2(const vector<point<T>> &P) {
   int n = P.size();
   T res = 0;
   for (int i = 1; i + 1 < n; i++) res += cross(P[0], P[i], P[i + 1]);
@@ -392,7 +392,7 @@ T area2(const vector<Point<T>> &P) {
 }
 
 template <class T>
-bool is_ccw(const vector<Point<T>> &P) { return area2(P) > 0; }
+bool is_ccw(const vector<point<T>> &P) { return area2(P) > 0; }
 ```
 
 ### 8.2. 点と多角形の包含判定（6 章）
@@ -404,11 +404,11 @@ enum { OUT = 0, ON = 1, IN = 2 };
 
 // 点 Q が単純多角形 P の外部・境界・内部のどこにあるか
 template <class T>
-int contains(const vector<Point<T>> &P, const Point<T> &Q) {
+int contains(const vector<point<T>> &P, const point<T> &Q) {
   int n = P.size();
   bool in = false;
   for (int i = 0; i < n; i++) {
-    Point<T> a = P[i] - Q, b = P[(i + 1) % n] - Q;
+    point<T> a = P[i] - Q, b = P[(i + 1) % n] - Q;
     if (a.cross(b) == 0 && a.dot(b) <= 0) return ON;
     if (a.y > b.y) swap(a, b);
     if (a.y <= 0 && 0 < b.y && a.cross(b) > 0) in = !in;

@@ -88,15 +88,15 @@ $k$ が分かれば、$s_{l_1+k}$ と $t_{l_2+k}$ を比べて 2 つの区間の
 
 ## 5. コード
 
-- `RollingHash(s)`: 列 `s`（`string` や `vector<int>` など）から構築する. 要素は $0$ 以上 $2^{61}-2$ 未満の整数とする（`char` は `unsigned char` として扱う）. $O(n)$.
+- `rolling_hash(s)`: 列 `s`（`string` や `vector<int>` など）から構築する. 要素は $0$ 以上 $2^{61}-2$ 未満の整数とする（`char` は `unsigned char` として扱う）. $O(n)$.
 - `get(l, r)`: 区間 $[l,r)$ のハッシュ値. $O(1)$.
 - `concat(h1, h2, len2)`: ハッシュ値 `h1` の列の後ろに、長さ `len2` でハッシュ値 `h2` の列を連結した列のハッシュ値. `len2` は構築に使った列の長さ以下. $O(1)$.
 - `lcp(a, l1, b, l2)`: `a` の列の位置 `l1` 以降と `b` の列の位置 `l2` 以降の最長共通接頭辞の長さ. $O(\log n)$.
 
-基数はプログラムの実行ごとに 1 回だけ乱択し、すべての `RollingHash` で共有する. 別々の列から作った `RollingHash` どうしでもハッシュ値を比較できる.
+基数はプログラムの実行ごとに 1 回だけ乱択し、すべての `rolling_hash` で共有する. 別々の列から作った `rolling_hash` どうしでもハッシュ値を比較できる.
 
 ```cpp title="rolling_hash.cpp"
-struct RollingHash {
+struct rolling_hash {
   using u64 = unsigned long long;
   static constexpr u64 MOD = (1ULL << 61) - 1;
 
@@ -120,7 +120,7 @@ struct RollingHash {
   vector<u64> pref, pw;  // pref[i] = 長さ i の接頭辞のハッシュ値, pw[i] = B^i
 
   template <class Seq>
-  explicit RollingHash(const Seq &s) : pref(s.size() + 1, 0), pw(s.size() + 1, 1) {
+  explicit rolling_hash(const Seq &s) : pref(s.size() + 1, 0), pw(s.size() + 1, 1) {
     using U = make_unsigned_t<typename Seq::value_type>;
     u64 B = base();
     for (int i = 0; i < (int)s.size(); i++) {
@@ -139,7 +139,7 @@ struct RollingHash {
 };
 
 // a の位置 l1 以降と b の位置 l2 以降の最長共通接頭辞の長さ
-int lcp(const RollingHash &a, int l1, const RollingHash &b, int l2) {
+int lcp(const rolling_hash &a, int l1, const rolling_hash &b, int l2) {
   int ok = 0, ng = min(a.size() - l1, b.size() - l2) + 1;
   while (ng - ok > 1) {
     int m = (ok + ng) / 2;

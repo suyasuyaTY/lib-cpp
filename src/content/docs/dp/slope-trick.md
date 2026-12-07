@@ -68,12 +68,12 @@ $$
 ```cpp
 void add_x_minus_a(T a) {
     if (!L.empty()) {
-        min_f += max<T>(0, top_L() - a);
+        min_f += max<T>(0, top_l() - a);
     }
 
-    push_L(a);
-    T x = pop_L();
-    push_R(x);
+    push_l(a);
+    T x = pop_l();
+    push_r(x);
 }
 ```
 
@@ -88,12 +88,12 @@ void add_x_minus_a(T a) {
 ```cpp
 void add_a_minus_x(T a) {
     if (!R.empty()) {
-        min_f += max<T>(0, a - top_R());
+        min_f += max<T>(0, a - top_r());
     }
 
-    push_R(a);
-    T x = pop_R();
-    push_L(x);
+    push_r(a);
+    T x = pop_r();
+    push_l(x);
 }
 ```
 
@@ -136,11 +136,11 @@ void shift(T c) {
     add_r += c;
 }
 
-void push_L(T x) {
+void push_l(T x) {
     L.push(x - add_l);
 }
 
-T top_L() const {
+T top_l() const {
     return L.top() + add_l;
 }
 ```

@@ -82,11 +82,11 @@ vector<int> v_tour, depth_tour, v_in(N);
 
 ### 5.2. LCA（3.2 節）
 
-- `LCA(v_tour, depth_tour, v_in)`: 5.1 節の配列から構築する. 配列は参照で持つので、`LCA` より長く生存させること.
+- `lca(v_tour, depth_tour, v_in)`: 5.1 節の配列から構築する. 配列は参照で持つので、`lca` より長く生存させること.
 - `query(u, v)`: $u$ と $v$ の LCA を返す.
 
-```cpp title="LCA.cpp"
-struct LCA {
+```cpp title="lca.cpp"
+struct lca {
   int n;
   vector<int> log_table;
   vector<vector<int>> st;  // v_tour の index を持つ
@@ -94,7 +94,7 @@ struct LCA {
   const vector<int>& depth_tour;
   const vector<int>& v_in;
 
-  LCA(const vector<int>& v_tour,
+  lca(const vector<int>& v_tour,
       const vector<int>& depth_tour,
       const vector<int>& v_in)
       : v_tour(v_tour), depth_tour(depth_tour), v_in(v_in) {

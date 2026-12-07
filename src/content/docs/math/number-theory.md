@@ -8,7 +8,7 @@ sidebar:
 ```cpp
 // 返り値: a と b の最大公約数
 // ax + by = gcd(a, b) を満たす (x, y) が格納される
-long long extGCD(long long a, long long b, long long &x, long long &y) {
+long long ext_gcd(long long a, long long b, long long &x, long long &y) {
     if (b == 0) {
         x = 1;
         y = 0;
@@ -18,7 +18,7 @@ long long extGCD(long long a, long long b, long long &x, long long &y) {
     // gcd(a,b) = gcd(b,r) が成り立つので, bX + rY = d を満たす (X,Y) が存在
     // bX + rY = d => bX + (a - qb) Y = d => aY + b(X - qY) = d
     // x = Y, y = X - qY となる。
-    long long d = extGCD(b, a%b, y, x);
+    long long d = ext_gcd(b, a%b, y, x);
     y -= a/b * x;
     return d;
 }
@@ -26,7 +26,7 @@ long long extGCD(long long a, long long b, long long &x, long long &y) {
 
 ## 一般解
 
-$ax + by = k \cdot d$の一般解は、`extGCD(a,b,x,y)` で求めた解を$(x_0, y_0)$とすると次のように書ける
+$ax + by = k \cdot d$の一般解は、`ext_gcd(a,b,x,y)` で求めた解を$(x_0, y_0)$とすると次のように書ける
 
 $$
 x = k x_0 + \frac{b}{d} t, y = k y_0 - \frac{a}{d} t

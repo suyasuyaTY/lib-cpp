@@ -89,13 +89,13 @@ $w$ の部分木から $v$ または $v$ より上の祖先へ戻る後退辺が
 ## 6. コード
 
 ```cpp title="lowlink.cpp"
-struct LowLink {
+struct lowlink {
   vector<int> ord, low;
   vector<int> articulation_points;    // 関節点
   vector<pair<int, int>> bridges;     // 橋 (親, 子)
 
   // 頂点数 N, 辺 edges[i] = (u_i, v_i) の無向グラフ
-  LowLink(int N, const vector<pair<int, int>> &edges) : ord(N, -1), low(N) {
+  lowlink(int N, const vector<pair<int, int>> &edges) : ord(N, -1), low(N) {
     vector<vector<pair<int, int>>> G(N);  // (行き先, 辺 ID)
     for (int id = 0; id < ssize(edges); id++) {
       auto [u, v] = edges[id];
@@ -148,7 +148,7 @@ struct LowLink {
 };
 ```
 
-- `LowLink(N, edges)`: 無向グラフ（多重辺・非連結でもよい）から構築する. $O(N + M)$.
+- `lowlink(N, edges)`: 無向グラフ（多重辺・非連結でもよい）から構築する. $O(N + M)$.
 - `bridges`: 橋の一覧. 各要素は DFS 木での (親, 子).
 - `articulation_points`: 関節点の一覧.
 - `ord[v]`, `low[v]`: 3 章の値.

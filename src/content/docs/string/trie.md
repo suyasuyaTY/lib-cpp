@@ -122,7 +122,7 @@ Trie は文字列の順序に関する性質をもつ.
 
 ## 5. コード
 
-- `Trie<char_size, base>`: 文字 `c` を `c - base`（$0$ 以上 `char_size` 未満）に写して扱う. 英小文字なら `Trie<26, 'a'>`.
+- `trie<char_size, base>`: 文字 `c` を `c - base`（$0$ 以上 `char_size` 未満）に写して扱う. 英小文字なら `trie<26, 'a'>`.
 - `insert(word, id)`: 文字列 `word` を番号 `id` で挿入する. `insert(word)` は挿入済みの個数を番号にする. 計算量 $O(|\mathit{word}|)$.
 - `search(word)`: `word` を挿入したことがあるか. $O(|\mathit{word}|)$.
 - `start_with(prefix)`: `prefix` を接頭辞にもつ文字列を挿入したことがあるか. $O(|\mathit{prefix}|)$.
@@ -132,16 +132,16 @@ Trie は文字列の順序に関する性質をもつ.
 
 ```cpp title="trie.cpp"
 template <int char_size, int base>
-struct Trie {
-  struct Node {
+struct trie {
+  struct node {
     array<int, char_size> next;  // 子の頂点番号. なければ -1
     vector<int> accept;          // この頂点で終わる文字列の番号
     int common = 0;              // この頂点を通る文字列の個数
-    Node() { next.fill(-1); }
+    node() { next.fill(-1); }
   };
-  vector<Node> nodes;
+  vector<node> nodes;
 
-  Trie() : nodes(1) {}
+  trie() : nodes(1) {}
 
   void insert(const string &word, int id) {
     int v = 0;

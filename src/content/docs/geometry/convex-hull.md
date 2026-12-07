@@ -194,17 +194,17 @@ $x$ 座標が同じ点が複数あると、凸包の左端・右端に $y$ 軸�
 - `convex_hull`: 凸包を最も左下の点から反時計回りで返す.
 - `erase_collinear = false` にすると辺上の点も残す.
 
-[直線・線分・円](../../geometry/line-segment-circle/) の `Point<T>`（6.1 節）を使う. 2.1 節の $\operatorname{cross}(A,B,C)$ は `cross(A, B, C)` である.
+[直線・線分・円](../../geometry/line-segment-circle/) の `point<T>`（6.1 節）を使う. 2.1 節の $\operatorname{cross}(A,B,C)$ は `cross(A, B, C)` である.
 
 ```cpp title="convex_hull.cpp"
 // 下側凸包 (x 昇順, 同じ x では y 昇順に並ぶ)
 // erase_collinear = true なら、同一直線上の中間点を消す
 template <class T>
-vector<Point<T>> lower_hull(vector<Point<T>> P, bool erase_collinear = true) {
+vector<point<T>> lower_hull(vector<point<T>> P, bool erase_collinear = true) {
   sort(P.begin(), P.end());
   P.erase(unique(P.begin(), P.end()), P.end());
 
-  vector<Point<T>> res;
+  vector<point<T>> res;
   for (const auto &p : P) {
     while ((int)res.size() >= 2) {
       T cr = cross(res[res.size() - 2], res.back(), p);
@@ -222,11 +222,11 @@ vector<Point<T>> lower_hull(vector<Point<T>> P, bool erase_collinear = true) {
 // 上側凸包 (x 昇順, 同じ x では y 昇順に並ぶ)
 // erase_collinear = true なら、同一直線上の中間点を消す
 template <class T>
-vector<Point<T>> upper_hull(vector<Point<T>> P, bool erase_collinear = true) {
+vector<point<T>> upper_hull(vector<point<T>> P, bool erase_collinear = true) {
   sort(P.begin(), P.end());
   P.erase(unique(P.begin(), P.end()), P.end());
 
-  vector<Point<T>> res;
+  vector<point<T>> res;
   for (const auto &p : P) {
     while ((int)res.size() >= 2) {
       T cr = cross(res[res.size() - 2], res.back(), p);
@@ -244,7 +244,7 @@ vector<Point<T>> upper_hull(vector<Point<T>> P, bool erase_collinear = true) {
 // 凸包. 最も左下の点から反時計回りに並べて返す
 // erase_collinear = true なら、辺上の点を消す
 template <class T>
-vector<Point<T>> convex_hull(const vector<Point<T>> &P, bool erase_collinear = true) {
+vector<point<T>> convex_hull(const vector<point<T>> &P, bool erase_collinear = true) {
   auto lower = lower_hull(P, erase_collinear);
   auto upper = upper_hull(P, erase_collinear);
 
@@ -252,7 +252,7 @@ vector<Point<T>> convex_hull(const vector<Point<T>> &P, bool erase_collinear = t
   if (lower == upper) return lower;
 
   // lower の終点と upper の始点は重複するので除く
-  vector<Point<T>> res = lower;
+  vector<point<T>> res = lower;
   for (int i = (int)upper.size() - 2; i >= 1; i--) res.push_back(upper[i]);
   return res;
 }

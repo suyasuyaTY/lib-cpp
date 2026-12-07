@@ -395,12 +395,12 @@ $F_- < F_0$ のときは $t$ から $s$ へ流しきっているので、$f$ よ
 
 ```cpp title="lower_bound_flow.cpp"
 template <class Cap>
-struct LowerBoundFlow {
+struct lower_bound_flow {
   int n;
   mf_graph<Cap> g;
   vector<Cap> demand;  // demand[v] = (v に入る下限の和) - (v から出る下限の和)
 
-  explicit LowerBoundFlow(int n) : n(n), g(n + 2), demand(n) {}
+  explicit lower_bound_flow(int n) : n(n), g(n + 2), demand(n) {}
 
   // 下限 lo, 上限 hi の辺 from -> to を追加する
   void add_edge(int from, int to, Cap lo, Cap hi) {
@@ -442,7 +442,7 @@ struct LowerBoundFlow {
 };
 ```
 
-- `LowerBoundFlow<Cap> lf(n)`: 頂点数 $n$ のグラフを作る.
+- `lower_bound_flow<Cap> lf(n)`: 頂点数 $n$ のグラフを作る.
 - `lf.add_edge(from, to, lo, hi)`: 下限 `lo`、上限 `hi` の辺を追加する.
 - `lf.max_flow(s, t)`: 4.2 節の方法で判定し、実行可能なら 4.3 節の方法で求めた $s$-$t$ 流量の最大値を返す.
 - `lf.min_flow(s, t)`: 4.2 節の方法で判定し、実行可能なら 4.4 節の方法で求めた $s$-$t$ 流量の最小値を返す.

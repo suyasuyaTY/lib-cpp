@@ -63,18 +63,18 @@ $$
 
 ## 5. コード
 
-- `Doubling(next_nodes, max_steps)`: `next_nodes[i]` $= f(i)$（行き先がなければ $-1$）、`max_steps` $= K_{\max}$ として構築する.
+- `doubling(next_nodes, max_steps)`: `next_nodes[i]` $= f(i)$（行き先がなければ $-1$）、`max_steps` $= K_{\max}$ として構築する.
 - `query(start, steps)`: $f^{\mathrm{steps}}(\mathrm{start})$ を返す. 途中で進めなくなったら $-1$. $0 \le \mathrm{steps} \le K_{\max}$ であること.
 
 ```cpp title="doubling.cpp"
-class Doubling {
+class doubling {
  private:
   int n;
   int log_k;
   vector<vector<int>> dp;  // dp[k][i] = f^(2^k)(i)
 
  public:
-  Doubling(const vector<int> &next_nodes, long long max_steps) {
+  doubling(const vector<int> &next_nodes, long long max_steps) {
     n = ssize(next_nodes);
 
     log_k = 1;

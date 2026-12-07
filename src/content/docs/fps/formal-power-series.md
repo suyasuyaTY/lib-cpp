@@ -14,7 +14,7 @@ $$
 
 という「無限次の多項式」として扱ったものを **形式的冪級数**（formal power series, FPS）という. 以下では、FPS の逆元・$\log$・$\exp$・累乗と多項式の割り算を $O(N \log N)$ で計算する方法を説明する. 
 
-実装は 11 章の `FPS` 型（`vector<mint>` に演算を足したもの）を使う. 主な操作と計算量は次のとおり. $N$ は扱う項数である.
+実装は 11 章の `fps` 型（`vector<mint>` に演算を足したもの）を使う. 主な操作と計算量は次のとおり. $N$ は扱う項数である.
 
 | 操作 | 内容 | 計算量 |
 | --- | --- | --- |
@@ -242,14 +242,14 @@ $$
 
 - [[多項式・形式的べき級数] （補足）定義や式変形の正当性の確認 | maspyのHP](https://maspypy.com/%e5%a4%9a%e9%a0%85%e5%bc%8f%e3%83%bb%e5%bd%a2%e5%bc%8f%e7%9a%84%e3%81%b9%e3%81%8d%e7%b4%9a%e6%95%b0-%ef%bc%88%e8%a3%9c%e8%b6%b3%ef%bc%89%e5%ae%9a%e7%be%a9%e3%82%84%e5%bc%8f%e5%a4%89%e5%bd%a2)（逆元の存在と式変形の正当性）
 - [AtCoder Beginner Contest 260 Ex 解説](https://atcoder.jp/contests/abc260/editorial/4434)（逆元の漸化式と Newton 法）
-- [Formal Power Series（形式的冪級数） | Luzhiled's Library](https://ei1333.github.io/library/math/fps/formal-power-series.hpp)（`FPS` 型の設計と inv・log・exp・pow の実装）
+- [Formal Power Series（形式的冪級数） | Luzhiled's Library](https://ei1333.github.io/library/math/fps/formal-power-series.hpp)（`fps` 型の設計と inv・log・exp・pow の実装）
 - [AC Library ドキュメント: Convolution](https://atcoder.github.io/ac-library/production/document_ja/convolution.html)（積に使う `convolution`）
 
 ## 11. コード
 
 ### 11.1. FPS 型（3〜8 章）
 
-`FPS f = {1, 2, 3};` は $1 + 2x + 3x^2$ を表す. `f[i]` が $[x^i] f$ である.
+`fps f = {1, 2, 3};` は $1 + 2x + 3x^2$ を表す. `f[i]` が $[x^i] f$ である.
 
 - `f + g`, `f - g`, `f * c`, `f / c`：和・差・定数倍.
 - `f * g`：積. 長さは `f.size() + g.size() - 1`. $O(N \log N)$.
@@ -263,105 +263,105 @@ $$
 - `f.divmod(g)`, `f / g`, `f % g`：多項式としての商と余り. $O(N \log N)$.
 - `n` を省略すると `f.size()` を使う.
 
-```cpp title="FPS.cpp"
+```cpp title="fps.cpp"
 // 形式的冪級数。vector<mint> に演算を足したもの
 // 積は ACL の convolution を使うので、mint は NTT が使える mod の static_modint（modint998244353 など）
 template <class mint>
-struct FormalPowerSeries : vector<mint> {
+struct formal_power_series : vector<mint> {
   using vector<mint>::vector;
-  using FPS = FormalPowerSeries;
+  using fps = formal_power_series;
 
   // f += g
-  FPS &operator+=(const FPS &r) {
+  fps &operator+=(const fps &r) {
     if (this->size() < r.size()) this->resize(r.size());
     for (int i = 0; i < (int)r.size(); i++) (*this)[i] += r[i];
     return *this;
   }
 
   // f -= g
-  FPS &operator-=(const FPS &r) {
+  fps &operator-=(const fps &r) {
     if (this->size() < r.size()) this->resize(r.size());
     for (int i = 0; i < (int)r.size(); i++) (*this)[i] -= r[i];
     return *this;
   }
 
   // f *= c
-  FPS &operator*=(const mint &v) {
+  fps &operator*=(const mint &v) {
     for (auto &x : *this) x *= v;
     return *this;
   }
 
   // f /= c
-  FPS &operator/=(const mint &v) {
+  fps &operator/=(const mint &v) {
     return *this *= v.inv();
   }
 
   // f *= g
   // 形式的べき級数の積。多項式の畳み込みと同じ
-  FPS &operator*=(const FPS &r) {
+  fps &operator*=(const fps &r) {
     vector<mint> res = convolution(vector<mint>(*this), vector<mint>(r));
     this->assign(res.begin(), res.end());
     return *this;
   }
 
-  FPS operator+(const FPS &r) const { return FPS(*this) += r; }
-  FPS operator-(const FPS &r) const { return FPS(*this) -= r; }
-  FPS operator*(const FPS &r) const { return FPS(*this) *= r; }
-  FPS operator/(const FPS &g) const { return divmod(g).first; }
-  FPS operator%(const FPS &g) const { return divmod(g).second; }
-  FPS operator*(const mint &v) const { return FPS(*this) *= v; }
-  FPS operator/(const mint &v) const { return FPS(*this) /= v; }
+  fps operator+(const fps &r) const { return fps(*this) += r; }
+  fps operator-(const fps &r) const { return fps(*this) -= r; }
+  fps operator*(const fps &r) const { return fps(*this) *= r; }
+  fps operator/(const fps &g) const { return divmod(g).first; }
+  fps operator%(const fps &g) const { return divmod(g).second; }
+  fps operator*(const mint &v) const { return fps(*this) *= v; }
+  fps operator/(const mint &v) const { return fps(*this) /= v; }
 
   void shrink() {
     while (!this->empty() && this->back() == mint(0)) this->pop_back();
   }
 
   // 先頭 deg 項だけ取り出す。足りない場合は 0 埋め
-  FPS pre(int deg) const {
-    FPS res(this->begin(), this->begin() + min<int>(this->size(), deg));
+  fps pre(int deg) const {
+    fps res(this->begin(), this->begin() + min<int>(this->size(), deg));
     if ((int)res.size() < deg) res.resize(deg, mint(0));
     return res;
   }
 
   // 先頭 deg 項だけ取り出す。足りなくても 0 埋めしない
-  FPS cut(int deg) const {
-    return FPS(this->begin(), this->begin() + min<int>((int)this->size(), deg));
+  fps cut(int deg) const {
+    return fps(this->begin(), this->begin() + min<int>((int)this->size(), deg));
   }
 
   // 係数を反転する
   // a0 + a1 x + ... + a_{n-1} x^{n-1}
   // -> a_{n-1} + ... + a1 x^{n-2} + a0 x^{n-1}
-  FPS rev(int deg = -1) const {
-    FPS res(*this);
+  fps rev(int deg = -1) const {
+    fps res(*this);
     if (deg != -1) res.resize(deg, mint(0));
     reverse(res.begin(), res.end());
     return res;
   }
 
   // x^k で割るイメージで先頭 k 項を落とす
-  FPS operator>>(int k) const {
+  fps operator>>(int k) const {
     if ((int)this->size() <= k) return {};
-    return FPS(this->begin() + k, this->end());
+    return fps(this->begin() + k, this->end());
   }
 
   // x^k を掛けるイメージで先頭に 0 を k 個足す
-  FPS operator<<(int k) const {
-    FPS res(k, mint(0));
+  fps operator<<(int k) const {
+    fps res(k, mint(0));
     res.insert(res.end(), this->begin(), this->end());
     return res;
   }
 
   // 微分: a0 + a1 x + a2 x^2 + ... -> a1 + 2 a2 x + 3 a3 x^2 + ...
-  FPS diff() const {
+  fps diff() const {
     if (this->empty()) return {};
-    FPS res(max<int>(0, this->size() - 1));
+    fps res(max<int>(0, this->size() - 1));
     for (int i = 1; i < (int)this->size(); i++) res[i - 1] = (*this)[i] * i;
     return res;
   }
 
   // 積分: 積分定数は 0
-  FPS integral() const {
-    FPS res(this->size() + 1);
+  fps integral() const {
+    fps res(this->size() + 1);
     res[0] = mint(0);
     for (int i = 0; i < (int)this->size(); i++) res[i + 1] = (*this)[i] / mint(i + 1);
     return res;
@@ -370,15 +370,15 @@ struct FormalPowerSeries : vector<mint> {
   // 逆数
   // 戻り値は 1 / f mod x^deg
   // 条件: f[0] != 0
-  FPS inv(int deg = -1) const {
+  fps inv(int deg = -1) const {
     assert(!this->empty() && (*this)[0] != mint(0));
     if (deg == -1) deg = (int)this->size();
-    FPS res{(*this)[0].inv()};
+    fps res{(*this)[0].inv()};
     int m = 1;
     while (m < deg) {
       m <<= 1;
-      FPS f = this->cut(m);
-      FPS nr = res * res * f;
+      fps f = this->cut(m);
+      fps nr = res * res * f;
       res = (res + res - nr).cut(m);
     }
     return res.pre(deg);
@@ -387,7 +387,7 @@ struct FormalPowerSeries : vector<mint> {
   // 対数
   // 戻り値は log(f) mod x^deg
   // 条件: f[0] == 1
-  FPS log(int deg = -1) const {
+  fps log(int deg = -1) const {
     assert(!this->empty() && (*this)[0] == mint(1));
     if (deg == -1) deg = (int)this->size();
     return (this->diff() * this->inv(deg)).pre(deg - 1).integral();
@@ -396,15 +396,15 @@ struct FormalPowerSeries : vector<mint> {
   // 指数
   // 戻り値は exp(f) mod x^deg
   // 条件: f[0] == 0
-  FPS exp(int deg = -1) const {
+  fps exp(int deg = -1) const {
     assert(this->empty() || (*this)[0] == mint(0));
     if (deg == -1) deg = (int)this->size();
-    FPS res{mint(1)};
+    fps res{mint(1)};
     int m = 1;
     while (m < deg) {
       m <<= 1;
-      FPS lhs = this->cut(m);
-      FPS rhs = res.log(m);
+      fps lhs = this->cut(m);
+      fps rhs = res.log(m);
       lhs -= rhs;
       lhs[0] += mint(1);
       res = (res * lhs).cut(m);
@@ -415,37 +415,37 @@ struct FormalPowerSeries : vector<mint> {
   // べき乗
   // 戻り値は f^k mod x^deg
   // 先頭に 0 がある場合も自動で処理する
-  FPS pow(long long k, int deg = -1) const {
+  fps pow(long long k, int deg = -1) const {
     if (deg == -1) deg = (int)this->size();
     if (deg == 0) return {};
     if (k == 0) {
-      FPS res(deg, mint(0));
+      fps res(deg, mint(0));
       res[0] = mint(1);
       return res;
     }
     int lead = 0;
     while (lead < (int)this->size() && (*this)[lead] == mint(0)) lead++;
-    if (lead == (int)this->size()) return FPS(deg, mint(0));
-    if ((__int128)lead * k >= deg) return FPS(deg, mint(0));
+    if (lead == (int)this->size()) return fps(deg, mint(0));
+    if ((__int128)lead * k >= deg) return fps(deg, mint(0));
 
     mint c = (*this)[lead];
-    FPS g = ((*this) >> lead) / c;
-    FPS res = (g.log(deg - lead * k) * mint(k)).exp(deg - lead * k) * c.pow(k);
+    fps g = ((*this) >> lead) / c;
+    fps res = (g.log(deg - lead * k) * mint(k)).exp(deg - lead * k) * c.pow(k);
     return (res << (lead * k)).pre(deg);
   }
 
   // 多項式除算
   // this = q * g + r, deg(r) < deg(g)
   // 戻り値: {q, r}
-  pair<FPS, FPS> divmod(FPS g) const {
-    FPS f(*this);
+  pair<fps, fps> divmod(fps g) const {
+    fps f(*this);
     f.shrink();
     g.shrink();
 
     assert(!g.empty());  // 0 で割ってはいけない
 
     if (f.size() < g.size()) {
-      return {FPS{}, f};
+      return {fps{}, f};
     }
 
     int n = (int)f.size();
@@ -457,13 +457,13 @@ struct FormalPowerSeries : vector<mint> {
     // (高次を消すために反転する)
     // rev(f) = rev(q) rev(g) mod x^{q_size}
     // rev(q) = rev(f) / rev(g) mod x^{q_size}
-    FPS rf = f.rev();
-    FPS rg = g.rev();
+    fps rf = f.rev();
+    fps rg = g.rev();
 
-    FPS q = (rf.pre(q_size) * rg.inv(q_size)).pre(q_size).rev();
+    fps q = (rf.pre(q_size) * rg.inv(q_size)).pre(q_size).rev();
 
     // 余り r = f - qg
-    FPS r = f - q * g;
+    fps r = f - q * g;
 
     // deg(r) < deg(g) なので、下 m-1 項だけ残す
     if ((int)r.size() > m - 1) r.resize(m - 1);
@@ -475,23 +475,23 @@ struct FormalPowerSeries : vector<mint> {
 };
 
 using mint = modint998244353;
-using FPS = FormalPowerSeries<mint>;
+using fps = formal_power_series<mint>;
 ```
 
 ### 11.2. 多くの多項式の積（9 章）
 
-11.1 節の `FPS` を使う.
+11.1 節の `fps` を使う.
 
 - `prod_all(prod_all, l, r)`：$F_l F_{l+1} \cdots F_{r-1}$ を返す再帰ラムダ式. $l < r$. $F_l$ を作る処理は `l + 1 == r` の分岐に書く. 次数の和を $D$、個数を $K$ として $O(D \log D \log K)$.
 
 ```cpp title="FPS_prod_all.cpp"
 // F_l F_{l+1} ... F_{r-1} を分割統治で求める
-auto prod_all = [&](auto&& self, int l, int r) -> FPS {
+auto prod_all = [&](auto&& self, int l, int r) -> fps {
   if (l + 1 == r) {
-    return FPS{1, c[l]};  // F_l を作る（例: 1 + c_l x）
+    return fps{1, c[l]};  // F_l を作る（例: 1 + c_l x）
   }
   int m = (l + r) / 2;
   return self(self, l, m) * self(self, m, r);
 };
-FPS P = prod_all(prod_all, 0, N);  // N >= 1
+fps P = prod_all(prod_all, 0, N);  // N >= 1
 ```

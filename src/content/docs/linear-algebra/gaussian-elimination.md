@@ -27,7 +27,7 @@ rank、連立一次方程式の解、行列式、逆行列、行空間の基底�
 
 ## 3. 尺取り法で K 次元を満たす最大の L を求めたい場合
 
-実装: [実装](#実装) の `latest_linear_basis.cpp`（`LinearBasis`）
+実装: [実装](#実装) の `latest_linear_basis.cpp`（`linear_basis`）
 
 ### 3.1. 問題設定
 
@@ -99,7 +99,7 @@ $$
 `oldest(k)` はこれを返し（rank が $k$ 未満なら $-1$）、$k = D$ とすれば 3.1 の $l_r$ が求まる.
 
 ```cpp
-LinearBasis lb(D);
+linear_basis lb(D);
 long long ans = 0;  // rank が D になる区間の個数
 for (int r = 0; r < N; r++) {
   lb.add(v[r], r);
@@ -110,12 +110,12 @@ for (int r = 0; r < N; r++) {
 
 ## 4. F_2 での基底を高速に求める
 
-実装: [実装](#実装) の `noshi_basis.cpp`（`Row<K>`, `noshi_basis(input)`）
+実装: [実装](#実装) の `noshi_basis.cpp`（`row<K>`, `noshi_basis(input)`）
 
 ### 4.1. 問題設定
 
 $\mathbb{F}_2$ 上では加減算が XOR になる.
-$64K$ bit のベクトルを `unsigned long long` $K$ 個の配列 `Row<K>` で表し、`a[0]` を最上位のワードとする.
+$64K$ bit のベクトルを `unsigned long long` $K$ 個の配列 `row<K>` で表し、`a[0]` を最上位のワードとする.
 XOR と大小比較はどちらも $O(K)$ でできる.
 
 与えられたベクトルの集合が張る空間の基底を、**簡約階段形**で求める.
@@ -152,14 +152,14 @@ $x \neq 0$ なら、その最上位 bit は既存のどのピボットとも異�
 ## 実装
 
 ```cpp title="latest_linear_basis.cpp"
-struct LinearBasis {
+struct linear_basis {
   int D;
   int rank = 0;
 
   vector<vector<mint>> basis;
   vector<int> pos;
 
-  LinearBasis(int D)
+  linear_basis(int D)
       : D(D), basis(D, vector<mint>(D)), pos(D, -1) {}
 
   // v を基底に追加する(O(D^2))
@@ -223,14 +223,14 @@ struct LinearBasis {
 using ull = unsigned long long;
 
 template <size_t K>
-struct Row {
+struct row {
   std::array<ull, K> a{};
 
-  Row() = default;
+  row() = default;
 
   template <class... Ts>
     requires(sizeof...(Ts) == K)
-  constexpr Row(Ts... xs) : a{static_cast<ull>(xs)...} {}
+  constexpr row(Ts... xs) : a{static_cast<ull>(xs)...} {}
 
   constexpr ull& operator[](size_t i) {
     return a[i];
@@ -247,19 +247,19 @@ struct Row {
     return false;
   }
 
-  constexpr Row& operator^=(const Row& other) {
+  constexpr row& operator^=(const row& other) {
     for (size_t i = 0; i < K; ++i) {
       a[i] ^= other.a[i];
     }
     return *this;
   }
 
-  friend constexpr Row operator^(Row lhs, const Row& rhs) {
+  friend constexpr row operator^(row lhs, const row& rhs) {
     lhs ^= rhs;
     return lhs;
   }
 
-  friend constexpr bool operator<(const Row& lhs, const Row& rhs) {
+  friend constexpr bool operator<(const row& lhs, const row& rhs) {
     for (size_t i = 0; i < K; ++i) {
       if (lhs.a[i] != rhs.a[i]) {
         return lhs.a[i] < rhs.a[i];
@@ -268,14 +268,14 @@ struct Row {
     return false;
   }
 
-  friend constexpr bool operator==(const Row& lhs, const Row& rhs) {
+  friend constexpr bool operator==(const row& lhs, const row& rhs) {
     return lhs.a == rhs.a;
   }
 };
 
 template <size_t K>
-std::vector<Row<K>> noshi_basis(const std::vector<Row<K>>& input) {
-  std::vector<Row<K>> basis;
+std::vector<row<K>> noshi_basis(const std::vector<row<K>>& input) {
+  std::vector<row<K>> basis;
 
   for (auto x : input) {
     for (const auto& b : basis) {

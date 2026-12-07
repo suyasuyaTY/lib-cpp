@@ -164,11 +164,11 @@ $$
 $l$ を降順に処理すれば、参照する左端はすべて $l$ より大きいので計算済みになる.
 
 ```cpp
-vector<int> Edge(2 * N + 1, 0);  // 左端 l に対する右端. 弦がなければ 0.
+vector<int> edge(2 * N + 1, 0);  // 左端 l に対する右端. 弦がなければ 0.
 
 vector<vector<int>> dp(2 * N + 2, vector<int>(2 * N + 2, 0));
 for (int l = 2 * N; l >= 1; --l) {
-    int k = Edge[l];
+    int k = edge[l];
     for (int r = l; r <= 2 * N; ++r) {
         dp[l][r] = dp[l + 1][r];  // l を左端に持つ弦を選ばない
         if (l < k && k <= r) {

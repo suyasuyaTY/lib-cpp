@@ -97,7 +97,7 @@ $1 \times 2$ のタイルは、隣り合う 2 マスの組である. $1 \times 2
 
 </details>
 
-判定は[最大流](../../flow/max-flow/)の 4.2 節の方法で行う. ページのコードの `LowerBoundFlow` で辺を張り、`max_flow(s, t)` が値を返せば `Yes`、`nullopt` なら `No` である.
+判定は[最大流](../../flow/max-flow/)の 4.2 節の方法で行う. ページのコードの `lower_bound_flow` で辺を張り、`max_flow(s, t)` が値を返せば `Yes`、`nullopt` なら `No` である.
 
 ## 3. 計算量
 

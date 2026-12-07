@@ -112,10 +112,10 @@ vector<int> in(N), out(N), tour;
 - `e_child[id]`: 辺 `id` の子側の頂点. 辺の重みを `in[e_child[id]]` と `out[e_child[id]]` の位置に置く.
 
 ```cpp title="euler_tour_edge.cpp"
-struct Edge {
+struct edge {
   int to, id;
 };
-vector<vector<Edge>> G(N);
+vector<vector<edge>> G(N);
 
 vector<int> in(N), out(N), tour;
 vector<int> e_child(N);  // e_child[0] = 0（根）

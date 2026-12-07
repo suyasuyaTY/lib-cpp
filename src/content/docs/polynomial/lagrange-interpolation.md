@@ -21,7 +21,7 @@ $f(x)$ が $n$ 次以下の多項式であるとき、$x$ 座標が相異なる 
 実装例：[実装](#実装)
 
 - `lagrange_interpolation(y, t)`：連続整数の点から 1 点の値を求める（4 章）。等間隔の点での呼び出し例付き。
-- `Interpolation(x).interpolate(y)`, `interpolation_iota(y)`：係数を復元する（5 章）。多項式の積・剰余・微分は [形式的冪級数の実装](../../fps/formal-power-series/#11-コード) を使うので、先に貼っておく。
+- `interpolation(x).interpolate(y)`, `interpolation_iota(y)`：係数を復元する（5 章）。多項式の積・剰余・微分は [形式的冪級数の実装](../../fps/formal-power-series/#11-コード) を使うので、先に貼っておく。
 
 ## 2. 前提知識
 
@@ -217,7 +217,7 @@ Step 1 と Step 3 は残るので計算量は $O(n \log^2 n)$ のままだが、
 // - interpolation_iota(y): y[i] = f(i) から f の係数を求める。O(n log^2 n)
 //
 // 係数を求める部分の多項式演算（積・剰余・微分）は FPS を使う。
-// 形式的べき級数/FPS.cpp を先に貼り、FPS = FormalPowerSeries<mint> が定義されていること。
+// 形式的冪級数の fps.cpp を先に貼り、fps = formal_power_series<mint> が定義されていること。
 
 // ---------------------------------------------------------------------------
 // 1 点の値
@@ -259,17 +259,17 @@ mint lagrange_interpolation(const std::vector<mint>& y, mint t) {
 
 // 戻り値 c は f(x) = c[0] + c[1] x + ... + c[n] x^n（長さ n + 1）。
 // 時間: O(n log^2 n)、追加メモリ: O(n log n)。
-struct Interpolation {
+struct interpolation {
     int m;                  // 点の個数 n + 1
-    std::vector<FPS> tree;  // tree[k] = 担当区間の prod (x - x_i)
+    std::vector<fps> tree;  // tree[k] = 担当区間の prod (x - x_i)
 
-    explicit Interpolation(const std::vector<mint>& x) : m((int)x.size()), tree(4 * x.size()) {
+    explicit interpolation(const std::vector<mint>& x) : m((int)x.size()), tree(4 * x.size()) {
         assert(m >= 1);
         build(1, 0, m, x);
     }
 
     // 一般の点: w[i] = y[i] / Q'(x[i]) を多点評価で求める。
-    FPS interpolate(const std::vector<mint>& y) const {
+    fps interpolate(const std::vector<mint>& y) const {
         assert((int)y.size() == m);
         std::vector<mint> w(m);
         evaluate(1, 0, m, tree[1].diff(), w);
@@ -278,7 +278,7 @@ struct Interpolation {
     }
 
     // w[i] = y[i] / Q'(x[i]) が分かっているとき、sum w[i] Q(x) / (x - x[i]) を求める。
-    FPS combine(const std::vector<mint>& w) const { return combine(1, 0, m, w); }
+    fps combine(const std::vector<mint>& w) const { return combine(1, 0, m, w); }
 
   private:
     void build(int k, int l, int r, const std::vector<mint>& x) {
@@ -293,7 +293,7 @@ struct Interpolation {
     }
 
     // 多点評価: val[i] = g(x[i])（i in [l, r)）
-    void evaluate(int k, int l, int r, FPS g, std::vector<mint>& val) const {
+    void evaluate(int k, int l, int r, fps g, std::vector<mint>& val) const {
         g = g % tree[k];
         if (r - l == 1) {
             val[l] = g.empty() ? mint(0) : g[0];
@@ -305,10 +305,10 @@ struct Interpolation {
     }
 
     // N_[l,r) = N_左 Q_右 + N_右 Q_左
-    FPS combine(int k, int l, int r, const std::vector<mint>& w) const {
+    fps combine(int k, int l, int r, const std::vector<mint>& w) const {
         if (r - l == 1) return {w[l]};
         int mid = (l + r) / 2;
-        FPS res = combine(2 * k, l, mid, w) * tree[2 * k + 1] + combine(2 * k + 1, mid, r, w) * tree[2 * k];
+        fps res = combine(2 * k, l, mid, w) * tree[2 * k + 1] + combine(2 * k + 1, mid, r, w) * tree[2 * k];
         res.resize(r - l);
         return res;
     }
@@ -317,7 +317,7 @@ struct Interpolation {
 // y[i] = f(i)（0 <= i <= n）から f の係数を求める。
 // 1 / Q'(i) = (-1)^{n-i} / (i! (n-i)!) なので多点評価を省略できる。
 // 前提: y は空でなく、n < p。
-FPS interpolation_iota(const std::vector<mint>& y) {
+fps interpolation_iota(const std::vector<mint>& y) {
     assert(!y.empty());
     int n = (int)y.size() - 1;
 
@@ -333,7 +333,7 @@ FPS interpolation_iota(const std::vector<mint>& y) {
         w[i] = y[i] * invfact[i] * invfact[n - i];
         if ((n - i) & 1) w[i] = -w[i];
     }
-    return Interpolation(x).combine(w);
+    return interpolation(x).combine(w);
 }
 
 // 使用例:

@@ -577,7 +577,7 @@ LR 辺は、下から上へはしご状に並ぶ. 図 6 は、図 1 と同じ母
 
 ### 8.1. ドロネー三角形分割（4, 5 章）
 
-- `Delaunay D(P)`: 整数座標の点列 `P` のドロネー三角形分割を $O(N \log N)$ で求める. 座標の差の絶対値が $10^9$ 以下であること.
+- `delaunay D(P)`: 整数座標の点列 `P` のドロネー三角形分割を $O(N \log N)$ で求める. 座標の差の絶対値が $10^9$ 以下であること.
 - `D.triangles`: 三角形の列. 各三角形は頂点の添字 3 つを反時計回りに並べたもの. 全点が一直線上なら空.
 - `D.edges`: ドロネー辺の列（各辺は 1 回だけ現れる）. `u, v` は端点の添字、`left, right` は有向辺 `u→v` の左側・右側の三角形の `triangles` での番号で、凸包の外側なら `-1`.
 - `D.rep[i]`: 点 `i` と同じ座標の点のうち、添字が最小の点. 同じ座標の点が複数あるとき、三角形と辺には `rep[i] == i` の点だけが現れる.
@@ -585,11 +585,11 @@ LR 辺は、下から上へはしご状に並ぶ. 図 6 は、図 1 と同じ母
 ```cpp title="delaunay.cpp"
 // ドロネー三角形分割 (Guibas–Stolfi の分割統治, quad-edge)
 // 座標は整数. 座標の差の絶対値が 1e9 以下なら __int128 で誤差なく判定できる
-struct Delaunay {
+struct delaunay {
   using ll = long long;
   using i128 = __int128;
 
-  struct Edge {
+  struct edge {
     int u, v;        // 端点 (入力の添字)
     int left, right; // u→v の左側・右側の三角形の番号 (外側なら -1)
   };
@@ -597,10 +597,10 @@ struct Delaunay {
   int n;
   vector<ll> X, Y;
   vector<array<int, 3>> triangles; // 反時計回りの三角形 (入力の添字)
-  vector<Edge> edges;              // ドロネー辺 (重複なし)
+  vector<edge> edges;              // ドロネー辺 (重複なし)
   vector<int> rep;                 // rep[i]: 点 i と同じ座標の点のうち最初の点
 
-  explicit Delaunay(const vector<pair<ll, ll>> &P) : n(P.size()), X(n), Y(n), rep(n) {
+  explicit delaunay(const vector<pair<ll, ll>> &P) : n(P.size()), X(n), Y(n), rep(n) {
     for (int i = 0; i < n; i++) X[i] = P[i].first, Y[i] = P[i].second;
     vector<int> ord(n);
     iota(ord.begin(), ord.end(), 0);
@@ -771,7 +771,7 @@ struct Delaunay {
 // ユークリッド最小全域木の辺の長さの和
 long double euclidean_mst(const vector<pair<long long, long long>> &P) {
   int n = P.size();
-  Delaunay D(P);
+  delaunay D(P);
   dsu uf(n);
   for (int i = 0; i < n; i++) uf.merge(i, D.rep[i]); // 同じ座標の点は長さ 0 で結ぶ
   vector<tuple<long long, int, int>> es;
@@ -797,9 +797,9 @@ long double euclidean_mst(const vector<pair<long long, long long>> &P) {
 - `u, v` はボロノイ辺の両側のボロノイ領域の母点.
 
 ```cpp title="voronoi.cpp"
-struct VoronoiEdge {
-  enum Kind { SEGMENT, RAY, LINE };
-  Kind kind;
+struct voronoi_edge {
+  enum kind_t { SEGMENT, RAY, LINE };
+  kind_t kind;
   int u, v;              // この辺で隔てられる 2 つの母点 (入力の添字)
   long double ax, ay;    // SEGMENT: 端点, RAY: 始点, LINE: 通る点
   long double bx, by;    // SEGMENT: もう一方の端点, RAY / LINE: 向き
@@ -807,7 +807,7 @@ struct VoronoiEdge {
 
 // ドロネー三角形分割からボロノイ図の辺を求める
 // 返り値の i 番目の辺は D.edges[i] に対応する
-vector<VoronoiEdge> voronoi(const Delaunay &D) {
+vector<voronoi_edge> voronoi(const delaunay &D) {
   using ld = long double;
   // 三角形の外接円の中心
   vector<pair<ld, ld>> center;
@@ -818,21 +818,21 @@ vector<VoronoiEdge> voronoi(const Delaunay &D) {
     ld b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
     center.push_back({D.X[a] + (cy * b2 - by * c2) / d, D.Y[a] + (bx * c2 - cx * b2) / d});
   }
-  vector<VoronoiEdge> res;
+  vector<voronoi_edge> res;
   for (auto [u, v, l, r] : D.edges) {
     ld dx = D.X[v] - D.X[u], dy = D.Y[v] - D.Y[u];
     if (l != -1 && r != -1) {
-      res.push_back({VoronoiEdge::SEGMENT, u, v, center[l].first, center[l].second,
+      res.push_back({voronoi_edge::SEGMENT, u, v, center[l].first, center[l].second,
                      center[r].first, center[r].second});
     } else if (l != -1) {
       // u→v の右側が外側
-      res.push_back({VoronoiEdge::RAY, u, v, center[l].first, center[l].second, dy, -dx});
+      res.push_back({voronoi_edge::RAY, u, v, center[l].first, center[l].second, dy, -dx});
     } else if (r != -1) {
       // u→v の左側が外側
-      res.push_back({VoronoiEdge::RAY, u, v, center[r].first, center[r].second, -dy, dx});
+      res.push_back({voronoi_edge::RAY, u, v, center[r].first, center[r].second, -dy, dx});
     } else {
       // 全点が一直線上: 垂直二等分線
-      res.push_back({VoronoiEdge::LINE, u, v, (D.X[u] + D.X[v]) / (ld)2,
+      res.push_back({voronoi_edge::LINE, u, v, (D.X[u] + D.X[v]) / (ld)2,
                      (D.Y[u] + D.Y[v]) / (ld)2, -dy, dx});
     }
   }

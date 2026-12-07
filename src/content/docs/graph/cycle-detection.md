@@ -1,5 +1,6 @@
 ---
 title: "サイクル検出"
+status: verified
 sidebar:
   order: 1
 ---

@@ -146,11 +146,11 @@ vector<int> vertex(N), id(N), head(N);
 
 ### 7.2. LCA と Level Ancestor（4 章）
 
-- `LCA(u, v)`: $u$ と $v$ の LCA.
+- `lca(u, v)`: $u$ と $v$ の LCA.
 - `level_ancestor(v, d)`: $v$ の祖先で深さ $d$ の頂点（$d \le \mathrm{depth}_v$）.
 
 ```cpp title="HLD_LCA.cpp"
-auto LCA = [&](int u, int v) -> int {
+auto lca = [&](int u, int v) -> int {
   while (head[u] != head[v]) {
     if (depth[head[u]] < depth[head[v]]) swap(u, v);
     u = parent[head[u]];

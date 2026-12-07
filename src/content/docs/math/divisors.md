@@ -116,13 +116,13 @@ $$
 ```cpp title="eratosthenes.cpp"
 using pii = std::pair<int, int>;
 
-struct Eratosthenes {
+struct eratosthenes {
   std::vector<bool> isprime;
   std::vector<int> primes;     // 素数リスト
   std::vector<int> minfactor;  // 整数 i を割り切る最小の素数
   std::vector<int> mu;         // メビウス関数
 
-  Eratosthenes(int N) : isprime(N + 1, true), minfactor(N + 1, -1), mu(N + 1, 1) {
+  eratosthenes(int N) : isprime(N + 1, true), minfactor(N + 1, -1), mu(N + 1, 1) {
     isprime[1] = false;
     minfactor[1] = 1;
 

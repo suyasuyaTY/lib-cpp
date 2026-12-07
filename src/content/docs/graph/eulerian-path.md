@@ -1,5 +1,6 @@
 ---
 title: "オイラー路"
+status: verified
 sidebar:
   order: 3
 ---
