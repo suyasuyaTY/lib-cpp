@@ -8,15 +8,15 @@ sidebar:
 更新のない列 $A = (A_0, \dots, A_{N-1})$ に対して、区間 $[l, r)$ と値 $x$ が与えられるたびに、**$A_l, \dots, A_{r-1}$ のうち $x$ 未満の要素の個数や総和**を求めるデータ構造.
 セグメント木の各ノードに、そのノードの区間の値を昇順に並べた列を持たせる. 構築の手順がマージソートそのものなので、この名前で呼ばれる.
 
-| 関数 | 3 章 | 4 章 | 5 章 |
-| --- | --- | --- | --- |
-| （コンストラクタ） | $O(N \log N)$ | $O(N \log N)$ | $O(M \log M)$ |
-| `set` | — | — | $O(\log^2 M)$ |
-| `count` | $O(\log^2 N)$ | $O(\log N)$ | $O(\log^2 M)$ |
-| `sum` | $O(\log^2 N)$ | $O(\log N)$ | $O(\log^2 M)$ |
-| `kth_smallest` | — | $O(\log^2 N)$ | $O(\log^2 M)$ |
-| `min_largest_count` | — | — | $O(\log^2 M)$ |
-| メモリ | $O(N \log N)$ | $O(N \log N)$ | $O(M \log M)$ |
+| 関数 | 3・4 章 | 5 章 |
+| --- | --- | --- |
+| （コンストラクタ） | $O(N \log N)$ | $O(M \log M)$ |
+| `set` | — | $O(\log^2 M)$ |
+| `count` | $O(\log N)$ | $O(\log^2 M)$ |
+| `sum` | $O(\log N)$ | $O(\log^2 M)$ |
+| `kth_smallest` | $O(\log^2 N)$ | $O(\log^2 M)$ |
+| `min_largest_count` | — | $O(\log^2 M)$ |
+| メモリ | $O(N \log N)$ | $O(M \log M)$ |
 
 5 章の構造は、更新クエリをすべて先読みできるとき（オフライン）に、値の一点更新 $A_c \leftarrow x$ に対応する. $M$ は初期値と更新で現れる（値, 添字）の組の個数で、更新の回数を $Q$ とすると $M \le N + Q$ である.
 
@@ -25,9 +25,8 @@ Merge Sort Tree は実装が素直で、各ノードの列に累積和や Fenwic
 
 ## 2. 前提知識
 
-- [セグメント木](../../data-structure/segment-tree/)（区間 $[l, r)$ を $O(\log N)$ 個のノードの区間に分解すること）
+- [セグメント木](../../data-structure/segment-tree/)
 - **マージ**: 昇順の列 2 つを、合わせて昇順になるように 1 本にまとめる操作. 長さの和に比例する時間でできる（C++ では `std::merge`）.
-- **Fenwick Tree**（5 章のみ）: 長さ $n$ の列の一点加算と、先頭 $p$ 個の和を、どちらも $O(\log n)$ 時間で行うデータ構造.
 
 ## 3. Merge Sort Tree
 
@@ -288,105 +287,24 @@ $s \le 0$ なら $m = 0$ なので、$s > 0$ とする. $\mathrm{sum}_1(l, r) < 
 
 ## 7. コード
 
-### 7.1. Merge Sort Tree（3 章）
+### 7.1. Merge Sort Tree（3・4 章）
+
+3 章の構造に 4 章の fractional cascading を入れたもの.
 
 - `merge_sort_tree<T, U = long long>`: 型 `T` の列を管理する. 総和は型 `U` で計算する.
 - `merge_sort_tree(a)`: 列 `a` で構築する. $O(n \log n)$.
-- `count(l, r, upper)`: $l \le i < r$ かつ $A_i < \mathrm{upper}$ となる $i$ の個数を返す. $O(\log^2 n)$.
-- `count(l, r, lower, upper)`: $l \le i < r$ かつ $\mathrm{lower} \le A_i < \mathrm{upper}$ となる $i$ の個数を返す. $O(\log^2 n)$.
-- `sum(l, r, upper)`: $l \le i < r$ かつ $A_i < \mathrm{upper}$ となる $A_i$ の総和を返す. $O(\log^2 n)$.
-- `sum(l, r, lower, upper)`: $l \le i < r$ かつ $\mathrm{lower} \le A_i < \mathrm{upper}$ となる $A_i$ の総和を返す. $O(\log^2 n)$.
+- `count(l, r, upper)`: $l \le i < r$ かつ $A_i < \mathrm{upper}$ となる $i$ の個数を返す. $O(\log n)$.
+- `count(l, r, lower, upper)`: $l \le i < r$ かつ $\mathrm{lower} \le A_i < \mathrm{upper}$ となる $i$ の個数を返す. $O(\log n)$.
+- `sum(l, r, upper)`: $l \le i < r$ かつ $A_i < \mathrm{upper}$ となる $A_i$ の総和を返す. $O(\log n)$.
+- `sum(l, r, lower, upper)`: $l \le i < r$ かつ $\mathrm{lower} \le A_i < \mathrm{upper}$ となる $A_i$ の総和を返す. $O(\log n)$.
+- `kth_smallest(l, r, k)`: $A_l, \dots, A_{r-1}$ のうち $k$ 番目（0-indexed）に小さい値を返す. $0 \le k < r - l$. $O(\log^2 n)$.
 
 ```cpp title="merge_sort_tree.cpp"
-// 列 a の区間 [l, r) について、値が upper 未満の要素の個数・総和を求める
+// 列 a の区間 [l, r) について、値が upper 未満の要素の個数・総和や k 番目に小さい値を求める
 template <class T, class U = long long>
 struct merge_sort_tree {
   // 列 a で構築する. O(n log n)
   merge_sort_tree(const vector<T>& a) : n(a.size()), sz(1) {
-    while (sz < n) sz <<= 1;
-    vals.resize(2 * sz);
-    acc.resize(2 * sz);
-    for (int i = 0; i < n; i++) vals[sz + i] = {a[i]};
-    // 子の列をマージして親の列を作る
-    for (int v = sz - 1; v >= 1; v--) {
-      merge(vals[2 * v].begin(), vals[2 * v].end(), vals[2 * v + 1].begin(),
-            vals[2 * v + 1].end(), back_inserter(vals[v]));
-    }
-    // acc[v][p]: vals[v] の先頭 p 個の総和
-    for (int v = 1; v < 2 * sz; v++) {
-      acc[v].assign(vals[v].size() + 1, U(0));
-      for (size_t p = 0; p < vals[v].size(); p++) acc[v][p + 1] = acc[v][p] + vals[v][p];
-    }
-  }
-
-  // l <= i < r かつ a[i] < upper を満たす i の個数. O(log^2 n)
-  int count(int l, int r, T upper) const {
-    assert(0 <= l && l <= r && r <= n);
-    int res = 0;
-    for (l += sz, r += sz; l < r; l >>= 1, r >>= 1) {
-      if (l & 1) res += lower(l++, upper);
-      if (r & 1) res += lower(--r, upper);
-    }
-    return res;
-  }
-
-  // l <= i < r かつ lower <= a[i] < upper を満たす i の個数. O(log^2 n)
-  int count(int l, int r, T lower, T upper) const {
-    if (lower >= upper) return 0;
-    return count(l, r, upper) - count(l, r, lower);
-  }
-
-  // l <= i < r かつ a[i] < upper を満たす a[i] の総和. O(log^2 n)
-  U sum(int l, int r, T upper) const {
-    assert(0 <= l && l <= r && r <= n);
-    U res = 0;
-    for (l += sz, r += sz; l < r; l >>= 1, r >>= 1) {
-      if (l & 1) res += acc[l][lower(l, upper)], l++;
-      if (r & 1) --r, res += acc[r][lower(r, upper)];
-    }
-    return res;
-  }
-
-  // l <= i < r かつ lower <= a[i] < upper を満たす a[i] の総和. O(log^2 n)
-  U sum(int l, int r, T lower, T upper) const {
-    if (lower >= upper) return 0;
-    return sum(l, r, upper) - sum(l, r, lower);
-  }
-
- private:
-  int n, sz;
-  vector<vector<T>> vals;  // vals[v]: ノード v の区間の値を昇順に並べた列
-  vector<vector<U>> acc;   // acc[v][p]: vals[v] の先頭 p 個の総和
-
-  // vals[v] のうち upper 未満の個数
-  int lower(int v, T upper) const {
-    return lower_bound(vals[v].begin(), vals[v].end(), upper) - vals[v].begin();
-  }
-};
-```
-
-使用例:
-
-```cpp
-merge_sort_tree<int> mst(a);
-int cnt = mst.count(l, r, lo, hi);      // a[l, r) のうち lo 以上 hi 未満の個数
-long long s = mst.sum(l, r, lo, hi);    // その総和
-```
-
-### 7.2. Fractional cascading 版（4 章）
-
-- `merge_sort_tree_fc<T, U = long long>`: 型 `T` の列を管理する. 総和は型 `U` で計算する.
-- `merge_sort_tree_fc(a)`: 列 `a` で構築する. $O(n \log n)$.
-- `count(l, r, upper)` / `count(l, r, lower, upper)`: 7.1 節と同じ. $O(\log n)$.
-- `sum(l, r, upper)` / `sum(l, r, lower, upper)`: 7.1 節と同じ. $O(\log n)$.
-- `kth_smallest(l, r, k)`: $A_l, \dots, A_{r-1}$ のうち $k$ 番目（0-indexed）に小さい値を返す. $0 \le k < r - l$. $O(\log^2 n)$.
-
-```cpp title="merge_sort_tree_fc.cpp"
-// merge_sort_tree に fractional cascading を入れて、二分探索を根の 1 回にしたもの
-template <class T, class U = long long>
-struct merge_sort_tree_fc {
-  // 列 a で構築する. O(n log n)
-  merge_sort_tree_fc(const vector<T>& a) : n(a.size()), sz(1) {
     while (sz < n) sz <<= 1;
     vector<vector<T>> vals(2 * sz);
     left.resize(sz);
@@ -481,12 +399,12 @@ struct merge_sort_tree_fc {
 使用例:
 
 ```cpp
-merge_sort_tree_fc<int> mst(a);
+merge_sort_tree<int> mst(a);
 int cnt = mst.count(l, r, lo, hi);                  // a[l, r) のうち lo 以上 hi 未満の個数
 int med = mst.kth_smallest(l, r, (r - l) / 2);      // a[l, r) の中央値
 ```
 
-### 7.3. 一点更新版（5 章）
+### 7.2. 一点更新版（5 章）
 
 - `updatable_merge_sort_tree<T, U = long long>`: 型 `T` の列を管理する. 総和は型 `U` で計算する. 以下 $m = n + |\mathrm{upd}|$.
 - `updatable_merge_sort_tree(a, upd)`: 列 `a` で構築する. `upd` には、後で `set(i, x)` で使う組 `(i, x)` をすべて入れる. $O(m \log m)$.
