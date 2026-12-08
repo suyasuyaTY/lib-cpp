@@ -5,6 +5,13 @@ sidebar:
 ---
 ## 1. 概要
 
+:::note[問題]
+頂点数 $N$ の根付き木 $T$ と、各頂点の値（モノイドの元）が与えられる. 次のクエリに答えよ.
+
+- $v, x$ が与えられる. 頂点 $v$ の値を $x$ にする.
+- $u, v$ が与えられる. 頂点 $u$ から頂点 $v$ へ向かうパス上の頂点の値を、$u$ 側から順に掛けた積を求めよ.
+:::
+
 根付き木の辺を heavy edge と light edge に分け、木を heavy edge でつながったパス（heavy path）の集まりに分解する手法. 頂点を heavy path が連続するように並べると、任意の 2 頂点を結ぶパスが列の $O(\log N)$ 個の区間に分かれる. 列の区間クエリ（セグメント木など）を使って、パス上の値の和（モノイドの積）や更新を処理できる.
 
 | 操作 | 計算量 |
@@ -61,21 +68,37 @@ DFS で各頂点の子のうち $\mathrm{heavy}_v$ を最初に訪れ、行き�
 
 ### 4.1. LCA
 
+:::note[問題]
+根付き木 $T$ と 2 頂点 $u, v$ が与えられる. $u$ と $v$ の LCA を求めよ.
+:::
+
 $\mathrm{head}_u \ne \mathrm{head}_v$ の間、$\mathrm{head}$ の深い方（$u$ とする）を $\mathrm{parent}_{\mathrm{head}_u}$ に移す. $\mathrm{head}_u = \mathrm{head}_v$ になったら、$u$ と $v$ のうち浅い方が LCA である.
 
 $\mathrm{head}$ の深い方の heavy path は LCA を含まない（LCA を含むなら、LCA の heavy path の $\mathrm{head}$ はもう一方の $\mathrm{head}$ 以下の深さになる）ので、移動しても LCA を飛び越えない. 移動のたびに light edge を 1 本上るので、系 3.2 より $O(\log N)$ 回で終わる.
 
 ### 4.2. Level Ancestor
 
-頂点 $v$ の祖先で深さ $d$ のもの（$d \le \mathrm{depth}_v$）を求める. $\mathrm{depth}_{\mathrm{head}_v} > d$ の間 $v \gets \mathrm{parent}_{\mathrm{head}_v}$ とすると、求める頂点は $v$ と同じ heavy path 上にある. heavy path は連続して並んでいるので、答えは位置 $\mathrm{id}_v - (\mathrm{depth}_v - d)$ の頂点である.
+:::note[問題]
+根付き木 $T$、頂点 $v$、整数 $d$（$0 \le d \le \mathrm{depth}_v$）が与えられる. $v$ の祖先で深さ $d$ の頂点を求めよ.
+:::
+
+$\mathrm{depth}_{\mathrm{head}_v} > d$ の間 $v \gets \mathrm{parent}_{\mathrm{head}_v}$ とすると、求める頂点は $v$ と同じ heavy path 上にある. heavy path は連続して並んでいるので、答えは位置 $\mathrm{id}_v - (\mathrm{depth}_v - d)$ の頂点である.
 
 ## 5. パスクエリ
 
 ### 5.1. 頂点に値を置く場合
 
+:::note[問題]
+根付き木 $T$ と、各頂点の値（モノイドの元）が与えられる. 頂点 $u, v$ を結ぶパス上の頂点の値の積を求めよ. 演算は可換とする.
+:::
+
 頂点 $v$ の値を列の位置 $\mathrm{id}_v$ に置き、セグメント木を作る. $u$-$v$ パスの値の積は、4.1 節と同じように $\mathrm{head}$ の深い方を上りながら、通った heavy path の区間 $[\mathrm{id}_{\mathrm{head}_u}, \mathrm{id}_u]$ の積を掛けていけば求まる. 最後に同じ heavy path に入ったら、$u, v$ のうち浅い方を $u$ として区間 $[\mathrm{id}_u, \mathrm{id}_v]$ を掛ける. 系 3.2 より区間クエリは $O(\log N)$ 回である.
 
 ### 5.2. 辺に値を置く場合
+
+:::note[問題]
+根付き木 $T$ と、各辺の値（モノイドの元）が与えられる. 頂点 $u, v$ を結ぶパス上の辺の値の積を求めよ. 演算は可換とする.
+:::
 
 根以外の頂点 $v$ について、辺 $(\mathrm{parent}_v, v)$ の値を位置 $\mathrm{id}_v$ に置く.
 
@@ -83,6 +106,10 @@ $\mathrm{head}$ の深い方の heavy path は LCA を含まない（LCA を含�
 - 最後に同じ heavy path に入ったとき、浅い方の頂点 $u$ は LCA であり、位置 $\mathrm{id}_u$ の辺（LCA とその親を結ぶ辺）はパスに含まれない. よって区間 $[\mathrm{id}_u + 1, \mathrm{id}_v]$ を掛ける.
 
 ### 5.3. 非可換な演算
+
+:::note[問題]
+根付き木 $T$ と、各頂点の値（モノイドの元）が与えられる. 演算は可換とは限らない. 頂点 $u$ から頂点 $v$ へ向かうパス上の頂点の値を、$u$ 側から順に掛けた積を求めよ.
+:::
 
 文字列の連結、行列積、関数の合成のような非可換な演算では、パスを進む向きに沿って値を掛ける必要がある.
 

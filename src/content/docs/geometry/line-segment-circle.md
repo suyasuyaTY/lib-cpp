@@ -6,6 +6,14 @@ sidebar:
 ---
 ## 1. 概要
 
+:::note[問題]
+平面上の点・直線・線分・円が与えられる. 次の問題を解け.
+
+- 点から直線に下ろした垂線の足、点と直線・線分の距離、2 線分の距離を求めよ.
+- 2 線分が共有点をもつか判定せよ.
+- 直線と直線、直線と円、円と円、線分と線分の交点を求めよ.
+:::
+
 点・直線・線分を扱うライブラリ `point<T>`, `line<T>`, `segment<T>` の機能と、3 つの構造体を組み合わせて交点を求める方法をまとめる. 円は中心の `point<T>` と半径の組で扱う.
 
 ## 2. 前提知識
@@ -74,6 +82,10 @@ sidebar:
 
 ### 4.1. 垂線の足と点と直線の距離
 
+:::note[問題]
+直線 $l$ と点 $p$ が与えられる. $p$ から $l$ に下ろした垂線の足、$l$ に関して $p$ と線対称な点、$p$ と $l$ の距離を求めよ.
+:::
+
 点 $a$ を通り方向ベクトルが $\boldsymbol d$ の直線 $l$ と、点 $p$ を考える（図 1）. $p$ から $l$ に下ろした垂線の足を $H=a+t\boldsymbol d$ とおくと、$\overrightarrow{Hp}$ は $\boldsymbol d$ と垂直なので
 
 $$
@@ -131,6 +143,10 @@ long double dist = l.distance(point<long long>(1, 3));         // √5
 
 ### 4.2. 点と線分の距離
 
+:::note[問題]
+線分 $AB$ と点 $p$ が与えられる. $p$ と線分 $AB$ の距離を求めよ.
+:::
+
 線分 $AB$ 上の点は $A+t\overrightarrow{AB}$（$0\le t\le1$）と表せる. 点 $p$ との距離の 2 乗 $|p-A-t\overrightarrow{AB}|^2$ は $t$ の下に凸な 2 次関数で、4.1 節の垂線の足に対応する $t^\ast=\dfrac{\overrightarrow{Ap}\cdot\overrightarrow{AB}}{|\overrightarrow{AB}|^2}$ で最小になる. よって $[0,1]$ での最小値は、$t^\ast$ を区間 $[0,1]$ に収めた点でとる（図 2）.
 
 $t^\ast<0$ は $\overrightarrow{Ap}\cdot\overrightarrow{AB}<0$ と、$t^\ast>1$ は $\overrightarrow{Bp}\cdot\overrightarrow{AB}>0$ と同値なので、割り算をせずに場合分けできる.
@@ -183,6 +199,10 @@ long double d2 = s.distance(point<long long>(2, 3));   // 3 (垂線の足が最�
 
 ### 4.3. 線分の交差判定
 
+:::note[問題]
+線分 $AB$ と線分 $CD$ が与えられる. 線分 $AB$ と線分 $CD$ が共有点をもつか判定せよ.
+:::
+
 線分 $AB$ と線分 $CD$ が共有点をもつことは、次の条件と同値である. $\operatorname{ccw}$ の値の付け方は [外積・内積](../../geometry/dot-cross-product/) の 4.2 節のとおりである.
 
 $$
@@ -200,6 +220,10 @@ bool b = s.intersects(t);  // true
 ```
 
 ### 4.4. 2 線分の距離
+
+:::note[問題]
+線分 $AB$ と線分 $CD$ が与えられる. 線分 $AB$ と線分 $CD$ の距離を求めよ.
+:::
 
 2 線分 $AB$, $CD$ の距離は、共有点をもつ（4.3 節）なら $0$ で、もたなければ次の 4 つの値の最小値である. ここで $\operatorname{dist}(P,XY)$ は点 $P$ と線分 $XY$ の距離（4.2 節）である.
 
@@ -228,7 +252,11 @@ long double d = s.distance(t);  // √2
 
 ### 4.5. 直線と直線の交点
 
-直線 $l$（$a+t\boldsymbol d$）と直線 $m$（$c+u\boldsymbol e$）の交点 $X=a+t\boldsymbol d$ を求める（図 3）. $X$ が $m$ 上にあることは $\boldsymbol e\times(X-c)=0$ と同値なので、
+:::note[問題]
+直線 $l$ と直線 $m$ が与えられる. $l$ と $m$ の交点を求めよ.
+:::
+
+直線 $l$ を $a+t\boldsymbol d$、直線 $m$ を $c+u\boldsymbol e$ と表し、交点を $X=a+t\boldsymbol d$ とおく（図 3）. $X$ が $m$ 上にあることは $\boldsymbol e\times(X-c)=0$ と同値なので、
 
 $$
 \boldsymbol e\times(a-c)+t\,(\boldsymbol e\times\boldsymbol d)=0
@@ -287,7 +315,11 @@ if (!l.is_parallel(m)) {
 
 ### 4.6. 直線と円の交点
 
-中心 $c$・半径 $r$ の円と、直線 $l$（$a+t\boldsymbol d$）の交点を求める（図 4）. $c$ から $l$ に下ろした垂線の足を $H$、$c$ と $l$ の距離を $\delta$ とする.
+:::note[問題]
+中心 $c$・半径 $r$ の円と、直線 $l$ が与えられる. 円と $l$ の交点を求めよ.
+:::
+
+直線 $l$ を $a+t\boldsymbol d$ と表す（図 4）. $c$ から $l$ に下ろした垂線の足を $H$、$c$ と $l$ の距離を $\delta$ とする.
 
 交点の個数は $\delta$ と $r$ の大小で決まる.
 
@@ -346,7 +378,11 @@ auto ps = cross_points(l, point<long double>(0, 0), 2);  // (-√3, 1), (√3, 1
 
 ### 4.7. 円と円の交点
 
-中心 $c_1$・半径 $r_1$ の円と、中心 $c_2$・半径 $r_2$ の円の交点を求める（図 5）. $\boldsymbol v=c_2-c_1$, $d=|\boldsymbol v|$ とする.
+:::note[問題]
+中心 $c_1$・半径 $r_1$ の円と、中心 $c_2$・半径 $r_2$ の円が与えられる. 2 つの円の交点を求めよ.
+:::
+
+$\boldsymbol v=c_2-c_1$, $d=|\boldsymbol v|$ とする（図 5）.
 
 交点の個数は $d$ と $r_1,r_2$ の関係で決まる.
 
@@ -419,7 +455,11 @@ auto ps = cross_points(point<long long>(0, 0), 2, point<long long>(2, 0), 2);  /
 
 ### 4.8. 線分の交点
 
-線分 $s,t$ の共有部分を求める. 4.3 節の方法で共有点をもつことを確かめたあと、2 つの場合に分ける（図 6）.
+:::note[問題]
+線分 $s,t$ が与えられる. $s$ と $t$ の共有部分を求めよ.
+:::
+
+4.3 節の方法で $s,t$ が共有点をもつことを確かめたあと、2 つの場合に分ける（図 6）.
 
 - $s,t$ を含む 2 直線が平行でないとき、共有点は 2 直線の交点（4.5 節）の 1 個である.
 - 平行なとき、共有点をもつので 4 端点は同一直線上にあり、共有部分は線分（1 点のこともある）になる. 共有部分の端点は、4 端点のうち $s$ と $t$ の両方の上にある点である.
@@ -728,8 +768,8 @@ vector<point<long double>> cross_points(const segment<T> &s, const segment<T> &t
   vector<point<T>> ps;
   for (auto &p : {s.a, s.b}) if (t.contains(p)) ps.push_back(p);
   for (auto &p : {t.a, t.b}) if (s.contains(p)) ps.push_back(p);
-  sort(ps.begin(), ps.end());
-  ps.erase(unique(ps.begin(), ps.end()), ps.end());
+  ranges::sort(ps, less{});  // point は < しか持たないので less{} を渡す
+  ps.erase(ranges::unique(ps).begin(), ps.end());
   vector<point<long double>> res;
   for (auto &p : ps) res.push_back(point<long double>(p));
   return res;

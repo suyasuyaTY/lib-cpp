@@ -8,6 +8,10 @@ import Proof from '../../../components/Proof.astro';
 
 ## 1. 概要
 
+:::note[問題]
+平面上の相異なる $N$ 個の点 $P = \lbrace p_1, \dots, p_N \rbrace$ が与えられる. $P$ のドロネー三角形分割とボロノイ図を求めよ.
+:::
+
 平面上の $N$ 個の点（**母点**）$P = \lbrace p_1, \dots, p_N \rbrace$ に対して、平面を「どの母点に最も近いか」で分割した図を**ボロノイ図**という.
 ボロノイ図で隣り合う領域をもつ母点どうしを辺で結んだグラフを**ドロネー図**といい、ドロネー図の面を三角形に分割したものを**ドロネー三角形分割**という.
 ボロノイ図とドロネー図は互いに双対の関係にあり、どちらか一方が分かればもう一方も $O(N)$ で求まる.
@@ -388,6 +392,10 @@ $$
 
 ### 4.3. 外接円判定と放物面への持ち上げ
 
+:::note[問題]
+反時計回りに並んだ三角形の頂点 $a, b, c$ と点 $d$ が与えられる. $d$ が三角形 $abc$ の外接円の内部・周上・外部のどこにあるか判定せよ.
+:::
+
 点 $a = (a_x, a_y)$ を放物面 $z = x^2 + y^2$ 上の点 $\hat{a} = (a_x, a_y, a_x^2 + a_y^2)$ に移す写像を**持ち上げ**という.
 
 :::note[性質 4.2]
@@ -438,6 +446,10 @@ $N \ge 3$ 個の母点が一直線上になく、凸包の境界上に $h$ 個�
 
 ### 4.5. ドロネー図に含まれるグラフ
 
+:::note[問題]
+平面上の相異なる $N$ 個の母点が与えられる. 各母点から最も近い母点と、ユークリッド距離を重みとする完全グラフの最小全域木を求めよ.
+:::
+
 性質 4.1 の 1 つ目を使うと、次のグラフがドロネー図の部分グラフであることが分かる. どれも、元の定義では $O(N^2)$ 本の点対を調べる必要があるが、ドロネー図の $O(N)$ 本の辺だけを調べればよくなる.
 
 :::note[性質 4.4]
@@ -460,6 +472,10 @@ $N \ge 3$ 個の母点が一直線上になく、凸包の境界上に $h$ 個�
 4 点以上が同一円周上にあるとき、ドロネー三角形分割はドロネー図に対角線を追加したものである. したがって、性質 4.4 の辺はドロネー三角形分割にも含まれる.
 
 ## 5. Guibas–Stolfi の分割統治法
+
+:::note[問題]
+平面上の相異なる $N$ 個の母点が与えられる. ドロネー三角形分割を $O(N \log N)$ 時間で求めよ.
+:::
 
 ### 5.1. quad-edge 構造
 
@@ -557,6 +573,10 @@ LR 辺は、下から上へはしご状に並ぶ. 図 6 は、図 1 と同じ母
 
 ## 6. ボロノイ図を求める
 
+:::note[問題]
+母点集合 $P$ のドロネー三角形分割が与えられる. $P$ のボロノイ図（ボロノイ点とボロノイ辺）を求めよ.
+:::
+
 ドロネー三角形分割から、ボロノイ図を次のように求める.
 
 - 各三角形の外接円の中心がボロノイ点である（4 点以上が同一円周上にあるときは、同じ点が複数回現れ、長さ 0 のボロノイ辺もできる）.
@@ -603,8 +623,8 @@ struct delaunay {
   explicit delaunay(const vector<pair<ll, ll>> &P) : n(P.size()), X(n), Y(n), rep(n) {
     for (int i = 0; i < n; i++) X[i] = P[i].first, Y[i] = P[i].second;
     vector<int> ord(n);
-    iota(ord.begin(), ord.end(), 0);
-    sort(ord.begin(), ord.end(), [&](int a, int b) {
+    ranges::iota(ord, 0);
+    ranges::sort(ord, [&](int a, int b) {
       return make_tuple(X[a], Y[a], a) < make_tuple(X[b], Y[b], b);
     });
     vector<int> pts;
@@ -779,7 +799,7 @@ long double euclidean_mst(const vector<pair<long long, long long>> &P) {
     long long dx = P[u].first - P[v].first, dy = P[u].second - P[v].second;
     es.emplace_back(dx * dx + dy * dy, u, v);
   }
-  sort(es.begin(), es.end());
+  ranges::sort(es);
   long double res = 0;
   for (auto [w, u, v] : es) {
     if (!uf.same(u, v)) uf.merge(u, v), res += sqrtl(w);

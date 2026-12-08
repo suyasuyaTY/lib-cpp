@@ -7,8 +7,11 @@ sidebar:
 
 ## アルゴリズム
 
+:::note[問題]
+整数 $b_1, \dots, b_K$ と正整数 $m_1, \dots, m_K$ が与えられる。$x \equiv b_i \pmod {m_i} (i = 1, \dots, K)$ をすべて満たす $x$ の全体を $x \equiv r \pmod{lcm(m_1, m_2, \dots, m_K)}$ の形で求めよ（解がなければ解なしと答えよ）。
+:::
+
 ### 拡張ユークリッドの互除法を用いた方法
-$x \equiv b_i \pmod {m_i} (i = 1, \dots, K)$ を満たす $x \equiv r \pmod{lcm(m_1, m_2, \dots, m_K)}$ を具体的に求める。
 
 :::note[二元の場合の解]
 $$
@@ -57,7 +60,10 @@ pair<ll, ll> chinese_rem(const vector<ll> &b, const vector<ll> &m) {
 ```
 
 ### Garnerのアルゴリズム
-$m_1, m_2, \dots, m_K$ はどの2つも互いに素であるとする。
+
+:::note[問題]
+整数 $b_1, \dots, b_K$ と、どの 2 つも互いに素な正整数 $m_1, \dots, m_K$ と、正整数 $\mathrm{MOD}$ が与えられる。$x \equiv b_i \pmod {m_i} (i = 1, \dots, K)$ をすべて満たす最小の非負整数 $x$ を $\mathrm{MOD}$ で割った余りを求めよ。
+:::
 
 $$
 x = t_1 + t_2 m_1 + t_3 m_1 m_2 + \cdots + t_K m_1 m_2 \dots m_K

@@ -5,6 +5,10 @@ sidebar:
 ---
 ## 約数列挙
 
+:::note[問題]
+正整数 $N$ が与えられる。$N$ の約数をすべて昇順に列挙せよ。
+:::
+
 ```cpp
 vector<ll> enum_divisors(ll N) {
   vector<ll> res;
@@ -14,12 +18,16 @@ vector<ll> enum_divisors(ll N) {
       if (N / i != i) res.push_back(N / i);
     }
   }
-  sort(res.begin(), res.end());
+  ranges::sort(res);
   return res;
 }
 ```
 
 ## 連続する区間の整数の素因数分解
+
+:::note[問題]
+整数 $N, K$ $(1 \le K \le N)$ と $\sqrt{N}$ 以下の素数の一覧が与えられる。区間 $[1, K]$ と区間 $[N - K + 1, N]$ の各整数を素因数分解し、素因数ごとに指数の合計を求めよ。
+:::
 
 計算量: $O(K \log \log K )$
 
@@ -28,7 +36,7 @@ vector<int> primes;  // sqrt(N)以下の素数
 map<ll, ll> div;
 // [0 ~ K]まで
 vector<ll> A(K + 1);
-iota(A.begin(), A.end(), 0);
+ranges::iota(A, 0);
 for (const int p : primes) {
   for (int k = p; k <= K; k += p) {
     while (A[k] % p == 0) {
@@ -41,7 +49,7 @@ for (const int p : primes) {
 // [L ~ N]まで
 ll L = N - K + 1;
 vector<ll> B(K);
-iota(B.begin(), B.end(), L);
+ranges::iota(B, L);
 for (const int p : primes) {
   // [L ~ N]の中で最小のpの倍数: p * ((L + p - 1) / p)
   for (ll k = p * ((L + p - 1) / p); k <= N; k += p) {
@@ -58,6 +66,10 @@ for (const ll b : B) {
 ```
 
 ## オイラー関数
+
+:::note[問題]
+正整数 $N$ が与えられる。$1, 2, \dots, N$ のうち $N$ と互いに素であるものの個数 $\phi(N)$ を求めよ。
+:::
 
 $\phi(N)$: $1, 2, \dots N$ のうち、 $N$ と互いに素であるものの個数
 
@@ -93,7 +105,11 @@ $$
 
 ### 高速ゼータ変換
 
-$f(1), f(2), \dots, f(N)$ が与えられている状況を考える。 $n > N$ のとき、 $f(n) = 0$ とする。
+:::note[問題]
+$f(1), f(2), \dots, f(N)$ が与えられる。すべての $n \le N$ について $F(n) = \sum_{n|i} f(i)$ を求めよ。
+:::
+
+$n > N$ のとき、 $f(n) = 0$ とする。
 
 各素因数を軸にとった多次元累積和を高速ゼータ変換という。
 
@@ -103,7 +119,11 @@ $$
 
 ### 高速メビウス変換
 
-$F(1), F(2), \dots, F(N)$ が与えられている状況を考える。 $n > N$ のとき、 $F(n) = 0$ とする。
+:::note[問題]
+$F(1), F(2), \dots, F(N)$ が与えられる。すべての $n \le N$ について $F(n) = \sum_{n|i} f(i)$ を満たす $f(n)$ を求めよ。
+:::
+
+$n > N$ のとき、 $F(n) = 0$ とする。
 
 高速ゼータ変換の逆変換を高速メビウス変換という。メビウス関数をもちいて次のように求められる。
 

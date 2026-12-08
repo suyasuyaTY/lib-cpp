@@ -5,6 +5,10 @@ sidebar:
 ---
 ## 1. 概要
 
+:::note[問題]
+長さ $N$ の列 $A$ と $Q$ 個の区間 $[l_i, r_i)$ が与えられる. $A$ は変化せず、クエリはすべて先に与えられる（オフライン）. 各区間について、$A_{l_i}, \dots, A_{r_i - 1}$ に関する値（例: 値の種類数）を求めよ.
+:::
+
 **更新のない列**に対する区間クエリ $[l, r)$ を、処理する順番を並べ替えて高速に答える手法.
 次の 2 つを満たすときに使える.
 
@@ -82,8 +86,13 @@ $T = O(1)$ でも、追加・削除がランダムアクセスになる（値ご
 
 追加・削除は $O(N\sqrt{Q})$ 回起こるのに対し、答えの取得は $Q$ 回しか起こらない.
 そのため、取得を重くしてでも追加・削除を軽くするデータ構造が有利になる.
+例として、次の問題を考える.
 
-例として、値の種類数を $M$ とし、区間内の $k$ 番目に小さい値を求める. 値ごとの出現回数を管理すると、次の違いがある.
+:::note[問題]
+値が $0, \dots, M - 1$ の長さ $N$ の列 $A$ と、$Q$ 個の組 $(l_i, r_i, k_i)$ が与えられる（オフライン）. 各組について、$A_{l_i}, \dots, A_{r_i - 1}$ のうち $k_i$ 番目に小さい値を求めよ.
+:::
+
+値ごとの出現回数を管理すると、次の違いがある.
 
 | データ構造 | 追加・削除 $T$ | 答えの取得 $K$ | Mo 全体 |
 | --- | --- | --- | --- |
@@ -108,7 +117,7 @@ auto mo = [&](int n, const vector<pii>& query) {
   int B = max(1, (int)(n / sqrt(max(1, q))));  // ブロック幅 N / √Q
 
   vector<int> order(q);
-  iota(order.begin(), order.end(), 0);
+  ranges::iota(order, 0);
   ranges::sort(order, [&](int a, int b) {
     int ba = query[a].first / B, bb = query[b].first / B;
     if (ba != bb) return ba < bb;
@@ -134,6 +143,10 @@ auto mo = [&](int n, const vector<pii>& query) {
 
 
 ## 4. 木上のパスクエリ
+
+:::note[問題]
+頂点数 $V$ の木と、$Q$ 個の頂点の組 $(u_i, v_i)$ が与えられる（オフライン）. 各組について、パス $u_i$-$v_i$ 上の頂点に関する値を求めよ.
+:::
 
 ### 4.1. 考え方
 
@@ -204,7 +217,7 @@ auto mo_tree = [&](const vector<vector<int>>& G, const vector<pii>& path) {
   int B = max(1, (int)(n / sqrt(max(1, q))));  // ブロック幅 N / √Q
 
   vector<int> order(q);
-  iota(order.begin(), order.end(), 0);
+  ranges::iota(order, 0);
   ranges::sort(order, [&](int a, int b) {
     int ba = query[a].first / B, bb = query[b].first / B;
     if (ba != bb) return ba < bb;

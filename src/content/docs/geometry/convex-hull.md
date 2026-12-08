@@ -5,6 +5,10 @@ sidebar:
 ---
 ## 1. 概要
 
+:::note[問題]
+平面上の $N$ 点の集合 $P$ が与えられる. $P$ の凸包の頂点を反時計回りに求めよ.
+:::
+
 平面上の点集合 $P$ の**凸包**とは、$P$ をすべて含む最小の凸多角形である.
 Andrew の **Monotone Chain** 法は、点を $x$ 座標でソートしてから、下側の境界（下側凸包）と上側の境界（上側凸包）をスタックで別々に求め、つなぎ合わせて凸包を作る.
 
@@ -33,6 +37,10 @@ $$
 ## 3. Monotone Chain 法
 
 ### 3.1. スタックで下側凸包・上側凸包を求める
+
+:::note[問題]
+平面上の $N$ 点の集合 $P$ が与えられる. $P$ の下側凸包と上側凸包を、それぞれ左から右への順に求めよ.
+:::
 
 点を $(x,y)$ の辞書順にソートし、重複を取り除く. 先頭の点（最も左下）と末尾の点（最も右上）は必ず凸包の頂点で、凸包の境界はこの 2 点で下側と上側の 2 本の折れ線に分かれる.
 
@@ -144,6 +152,10 @@ $\operatorname{cross}(a,b,p)<0$ なら $s(a,b)>s(b,p)$ なので、$b$ は線分
 
 ### 3.3. 下側凸包と上側凸包をつなぐ
 
+:::note[問題]
+点集合 $P$ の下側凸包と上側凸包が与えられる. $P$ の凸包の頂点を反時計回りに求めよ.
+:::
+
 下側凸包 $L=(l_0,\dots,l_{s-1})$ と上側凸包 $U=(u_0,\dots,u_{t-1})$ は、どちらも始点が最も左下の点、終点が最も右上の点で一致する.
 そこで
 
@@ -201,8 +213,8 @@ $x$ 座標が同じ点が複数あると、凸包の左端・右端に $y$ 軸�
 // erase_collinear = true なら、同一直線上の中間点を消す
 template <class T>
 vector<point<T>> lower_hull(vector<point<T>> P, bool erase_collinear = true) {
-  sort(P.begin(), P.end());
-  P.erase(unique(P.begin(), P.end()), P.end());
+  ranges::sort(P, less{});  // point は < しか持たないので less{} を渡す
+  P.erase(ranges::unique(P).begin(), P.end());
 
   vector<point<T>> res;
   for (const auto &p : P) {
@@ -223,8 +235,8 @@ vector<point<T>> lower_hull(vector<point<T>> P, bool erase_collinear = true) {
 // erase_collinear = true なら、同一直線上の中間点を消す
 template <class T>
 vector<point<T>> upper_hull(vector<point<T>> P, bool erase_collinear = true) {
-  sort(P.begin(), P.end());
-  P.erase(unique(P.begin(), P.end()), P.end());
+  ranges::sort(P, less{});  // point は < しか持たないので less{} を渡す
+  P.erase(ranges::unique(P).begin(), P.end());
 
   vector<point<T>> res;
   for (const auto &p : P) {

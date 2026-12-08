@@ -5,14 +5,15 @@ sidebar:
 ---
 ## 1. 概要
 
-マトロイド $M = (E, \mathcal{I})$ の台集合 $E$ が、互いに素な 2 要素の組（**ペア**）$P_1, \dots, P_m$ に分けられているとき、**ペア単位で**要素を選んで独立集合を作る問題.
+:::note[問題]
+マトロイド $M = (E, \mathcal{I})$ と、台集合 $E$ を互いに素な 2 要素の組（**ペア**）$P_1, \dots, P_m$ に分けたものが与えられる. 次の最大値 $\nu$ を求めよ.
 
 $$
-\max \Bigl\lbrace |S| : S \subseteq \lbrace 1, \dots, m \rbrace, \ \bigcup_{i \in S} P_i \in \mathcal{I} \Bigr\rbrace
+\nu = \max \Bigl\lbrace |S| : S \subseteq \lbrace 1, \dots, m \rbrace, \ \bigcup_{i \in S} P_i \in \mathcal{I} \Bigr\rbrace
 $$
+:::
 
-を求める. ペアの片方だけを選ぶことはできない.
-この最大値を $\nu$ と書く.
+**ペア単位で**要素を選んで独立集合を作る問題で、ペアの片方だけを選ぶことはできない.
 
 一般のマトロイドでは難しいが、$M$ が線形マトロイドのとき（**線形マトロイドパリティ**）は、マトロイド交差と同様に行列の rank 1 回で $\nu$ が求まる.
 以下では線形マトロイドの場合だけを扱う.
@@ -43,6 +44,10 @@ $$
 - [Schwartz–Zippel の補題](https://info.atcoder.jp/entry/algorithm_lectures/polynomial_over_Fp)（乱択の正当性）
 
 ## 3. 最大サイズの求め方
+
+:::note[問題]
+体 $\mathbb{F}$ 上のベクトルのペア $(\mathbf{a}_i, \mathbf{b}_i)$（$\mathbf{a}_i, \mathbf{b}_i \in \mathbb{F}^r$、$1 \le i \le m$）が与えられる. $S \subseteq \lbrace 1, \dots, m \rbrace$ で、$i \in S$ の $\mathbf{a}_i, \mathbf{b}_i$ の $2|S|$ 本が線形独立になるもののうち、$|S|$ の最大値 $\nu$ を求めよ.
+:::
 
 ### 3.1. ペア $(\mathbf{a}_i, \mathbf{b}_i)$ の表し方
 
@@ -269,6 +274,10 @@ $$
 
 ### 4.1. 線形マトロイド交差
 
+:::note[問題]
+体 $\mathbb{F}$ 上の $m_1 \times n$ 行列 $A$ と $m_2 \times n$ 行列 $B$ が与えられる. 列番号の集合 $S$ で、$A$ の $S$ の列と $B$ の $S$ の列がどちらも線形独立になるもののうち、$|S|$ の最大値を線形マトロイドパリティとして求めよ.
+:::
+
 [マトロイド交差](../../graph/matroid-intersection/) 3 章と同じく、$M_1$ を $m_1 \times n$ 行列 $A$ の列、$M_2$ を $m_2 \times n$ 行列 $B$ の列で表す.
 要素 $j$ を、次の $(m_1 + m_2)$ 次元ベクトルのペアに対応させる.
 
@@ -313,6 +322,10 @@ $$
 
 ### 4.2. 一般グラフの最大マッチング
 
+:::note[問題]
+$n$ 頂点のグラフ $G = (V, E)$ が与えられる. $G$ の最大マッチングの辺の数を求めよ.
+:::
+
 1 章の構成（辺 $\lbrace u, v \rbrace$ ↔ $(\mathbf{e}_u, \mathbf{e}_v)$）で $T(x)$ を計算する.
 辺 $\lbrace u, v \rbrace$（$u < v$）の変数を $x_{uv}$ とすると、$\mathbf{e}_u \mathbf{e}_v^\top$ は $(u, v)$ 成分だけが $1$ の行列なので
 
@@ -342,7 +355,10 @@ $$
 
 ### 4.3. 重み付き完全マッチング
 
-頂点数 $n$ が偶数のグラフ $G = (V, E)$ の各辺 $e$ に非負整数の重み $w_e$ があるとき、**重み最小の完全マッチング**を求めたい.
+:::note[問題]
+頂点数 $n$ が偶数のグラフ $G = (V, E)$ と、各辺 $e$ の非負整数の重み $w_e$ が与えられる. 完全マッチングの辺の重みの和の最小値を求めよ.
+:::
+
 完全マッチング $\mu$ の重みを $w(\mu) = \sum_{e \in \mu} w_e$ と書く.
 
 4.2 節の Pfaffian が「完全マッチングごとに 1 つの単項式」を持つことを使い、重みをもう 1 つの変数 $y$ の指数に載せる.

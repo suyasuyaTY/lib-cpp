@@ -6,6 +6,13 @@ sidebar:
 ---
 ## 1. 概要
 
+:::note[問題]
+可換群の元の列 $a_0, \dots, a_{N-1}$ が与えられる. 次のクエリに答えよ.
+
+- $p, x$ が与えられる. $a_p \leftarrow x$ とせよ（または $a_p \leftarrow a_p \cdot x$ とせよ）.
+- $l, r$ が与えられる. $a_l \cdot a_{l+1} \cdots a_{r-1}$ を求めよ.
+:::
+
 長さ $N$ の列を、長さ $B \approx \sqrt{N}$ のブロックに分けて、ブロックごとの総積を持つデータ構造.
 **可換群**の場合、計算量は次のようになる.
 
@@ -40,6 +47,10 @@ $$
 
 ### 3.2. 区間積
 
+:::note[問題]
+$l, r$ が与えられる. $a_l \cdot a_{l+1} \cdots a_{r-1}$ を求めよ.
+:::
+
 $[l, r)$ の積は、次の 3 つに分けて左から掛ける.
 
 1. $l$ を含むブロックのうち $[l, r)$ に入る部分: 要素を 1 つずつ（$B$ 個以下）
@@ -51,6 +62,10 @@ $[l, r)$ の積は、次の 3 つに分けて左から掛ける.
 
 ### 3.3. 一点更新
 
+:::note[問題]
+$p, x$ が与えられる. $a_p \leftarrow a_p \cdot x$ とせよ. また、$p, x$ が与えられる. $a_p \leftarrow x$ とせよ.
+:::
+
 $a_p$ を含むブロックを $j = \lfloor p/B \rfloor$ とする.
 
 - **`add`**（$a_p \leftarrow a_p \cdot x$）: $\mathrm{block}_j \leftarrow \mathrm{block}_j \cdot x$.
@@ -58,7 +73,10 @@ $a_p$ を含むブロックを $j = \lfloor p/B \rfloor$ とする.
 
 ### 3.4. 二分探索
 
-$f(e) = \text{true}$ で、$f(a_l \cdots a_{r-1})$ が $r$ について単調（ある所から先はずっと false）な述語 $f$ について、$f(a_l \cdots a_{r-1}) = \text{true}$ となる最大の $r$ を求める.
+:::note[問題]
+$l$ と、$f(e) = \text{true}$ で $f(a_l \cdots a_{r-1})$ が $r$ について単調（ある所から先はずっと false）な述語 $f$ が与えられる. $f(a_l \cdots a_{r-1}) = \text{true}$ となる最大の $r$ を求めよ.
+:::
+
 
 区間積と同じ 3 つの部分を左から見ていく. ブロック単位で進めるところは、ブロックを丸ごと掛けても $f$ が true のままなら進み、false になったらそのブロックの中を 1 要素ずつ見る.
 これも $O(B + N/B) = O(\sqrt{N})$ である.

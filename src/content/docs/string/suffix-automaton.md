@@ -5,6 +5,14 @@ sidebar:
 ---
 ## 1. 概要
 
+:::note[問題]
+文字列 $S$ が与えられる. 次の値を求めよ.
+
+- 文字列 $T$ が与えられたときの、$T$ が $S$ の部分文字列かどうか.
+- $S$ の異なる部分文字列の個数.
+- $S$ の部分文字列 $T$ が与えられたときの、$S$ における $T$ の出現回数.
+:::
+
 **Suffix Automaton** は、文字列 $S$ の部分文字列をちょうど受け付ける最小の DFA（の遷移部分）である. 根から文字列 $T$ の文字を順に読んで遷移できることと、$T$ が $S$ の部分文字列であることが同値になる.
 
 - 終わる位置の集合（endpos）が等しい部分文字列を 1 つの状態にまとめる. 状態数は $2|S|-1$ 以下、遷移の数は $3|S|-4$ 以下である.
@@ -159,7 +167,11 @@ $\operatorname{len}(\operatorname{link}(v))<\operatorname{len}(v)$ なので、s
 
 ### 4.1. 末尾に 1 文字追加する
 
-$S$ の Suffix Automaton から $Sc$ の Suffix Automaton を作る. $Sc$ で新しく生じる endpos の要素は、新しい末尾の位置 $|S|+1$ だけで、位置 $|S|+1$ で終わるのは $Sc$ の接尾辞だけである. $S$ に現れなかった $Sc$ の接尾辞は endpos が $\lbrace|S|+1\rbrace$ になるので、新しい状態 $\mathit{cur}$ にまとめる.
+:::note[問題]
+文字列 $S$ の Suffix Automaton と文字 $c$ が与えられる. $S$ の Suffix Automaton を書きかえて、$Sc$ の Suffix Automaton を作れ.
+:::
+
+$Sc$ で新しく生じる endpos の要素は、新しい末尾の位置 $|S|+1$ だけで、位置 $|S|+1$ で終わるのは $Sc$ の接尾辞だけである. $S$ に現れなかった $Sc$ の接尾辞は endpos が $\lbrace|S|+1\rbrace$ になるので、新しい状態 $\mathit{cur}$ にまとめる.
 現在の $S$ 全体を含む状態を $\mathit{last}$ とする.
 
 1. $\mathit{cur}$ を作り、$\operatorname{len}(\mathit{cur})=\operatorname{len}(\mathit{last})+1$ とする.
@@ -251,9 +263,17 @@ $\operatorname{next}$ をコピーしてよいのは、$\mathit{clone}$ の endp
 
 ### 5.1. 部分文字列の判定
 
+:::note[問題]
+文字列 $S$ の Suffix Automaton と文字列 $T$ が与えられる. $T$ が $S$ の部分文字列か判定せよ.
+:::
+
 根から $T$ の文字を順に読み、途中で遷移がなくなれば $T$ は $S$ の部分文字列ではない. $O(|T|)$ である.
 
 ### 5.2. 異なる部分文字列の個数
+
+:::note[問題]
+文字列 $S$ の Suffix Automaton が与えられる. $S$ の空でない異なる部分文字列の個数を求めよ.
+:::
 
 性質 3.1 より、根以外の状態 $v$ には長さ $\operatorname{len}(\operatorname{link}(v))+1,\dots,\operatorname{len}(v)$ の文字列が 1 つずつ入るので、空でない異なる部分文字列の個数は
 
@@ -264,6 +284,12 @@ $$
 である.
 
 ### 5.3. 出現回数
+
+:::note[問題]
+文字列 $S$ の Suffix Automaton が与えられる. 次のクエリに答えよ.
+
+- $S$ の部分文字列 $T$ が与えられる. $S$ における $T$ の出現回数を求めよ.
+:::
 
 部分文字列 $T$ の出現回数は、$T$ が入る状態 $v$ の $|\operatorname{endpos}(v)|$ である. 状態 $v$ の endpos は、suffix link の木の子の endpos の互いに素な和に、$v$ が $\mathit{cur}$ として作られた状態なら、作られたときの末尾の位置 1 つを加えたものになる. そこで
 

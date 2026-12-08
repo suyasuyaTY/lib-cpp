@@ -5,6 +5,10 @@ sidebar:
 ---
 ## 1. 概要
 
+:::note[問題]
+パターンの集合 $\mathcal{P} = \lbrace P_1, \dots, P_n \rbrace$ が与えられる. テキスト $T$ が先頭から 1 文字ずつ与えられる. 各 $i$ について、$T$ の $i$ 文字目まで読んだ時点で、$T[0, i)$ の末尾で出現が終わるパターンを求めよ.
+:::
+
 **複数のパターン文字列をまとめて検索する**ためのオートマトン.
 パターンの集合 $\mathcal{P} = \lbrace P_1, \dots, P_n \rbrace$ から Trie を作り、各頂点に「一致に失敗したときの戻り先」（failure link）を付け加えたものである.
 
@@ -44,6 +48,10 @@ $\operatorname{fail}(v)$ は $v$ より浅いので、根から $v$ へ向かっ
 | $\operatorname{str}(\operatorname{fail}(v))$ | $\varepsilon$ | $\varepsilon$ | $\varepsilon$ | s | $\varepsilon$ | s | $\varepsilon$ | h | he |
 
 ### 3.3. 遷移の構築
+
+:::note[問題]
+文字種 $\sigma$ のパターン集合の Trie が与えられる. すべての頂点 $v$ と文字 $c$ について、遷移先 $\delta(v, c)$ と $\operatorname{fail}(v)$ を求めよ.
+:::
 
 状態 $v$ で文字 $c$ を読んだときの遷移先 $\delta(v, c)$ は次のように決まる.
 
@@ -97,6 +105,10 @@ $S$ はあるパターン $Q$ の接頭辞なので、$P$ は $Q$ の部分文�
 - `require_all`: 含んだパターンの集合を bit で持ち、`mask |= 1 << match_id(state)` として bit DP する.
 
 ### 3.5. 削減自体を Aho-Corasick で行う
+
+:::note[問題]
+重複のないパターン集合 $\mathcal{P}$ が与えられる. パターン長の和を $L$ とする. 各パターン $P \in \mathcal{P}$ について、$P$ が他のパターンの部分文字列であるか、$P$ が $P$ 以外のパターンを部分文字列に含むかを、全体で $O(L\sigma)$ 時間で判定せよ.
+:::
 
 素朴に全ペアの部分文字列判定をすると、パターン長の和を $L$ として最悪 $O(L^2)$ かかる.
 そこで、まず**重複だけを除いた生のパターン**でオートマトンを作り、包含関係を Trie と failure tree の形から判定する.

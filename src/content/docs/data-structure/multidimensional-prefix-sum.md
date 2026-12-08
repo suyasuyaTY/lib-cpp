@@ -6,6 +6,12 @@ sidebar:
 ---
 ## 1. 概要
 
+:::note[問題]
+$d$ 次元の格子 $\lbrace 0, 1, \dots, B-1 \rbrace^d$ 上の関数 $f$ が与えられる. $f$ は変化しない. 次のクエリに答えよ.
+
+- $l, u \in \lbrace 0, \dots, B-1 \rbrace^d$ が与えられる. 閉区間の直方体 $\lbrace y : l_k \le y_k \le u_k \ (0 \le k < d) \rbrace$ 上の $f$ の和を求めよ.
+:::
+
 $d$ 次元の格子 $\lbrace 0, 1, \dots, B-1 \rbrace^d$ 上の関数 $f$ について、累積和
 
 $$
@@ -37,6 +43,10 @@ $$
 ## 3. 多次元累積和
 
 ### 3.1. 次元ごとの累積和
+
+:::note[問題]
+$f$ が与えられる. すべての $x \in \lbrace 0, \dots, B-1 \rbrace^d$ について累積和 $F(x)$ を $O(dM)$ 時間で求めよ.
+:::
 
 $k = 0, 1, \dots, d-1$ の順に、第 $k$ 次元について 1 次元の累積和を取る. つまり $x_k$ の小さい順に
 
@@ -94,8 +104,12 @@ $$
 
 ### 3.3. 直方体領域の和
 
-閉区間の直方体 $\lbrace y : l_k \le y_k \le u_k \ (0 \le k < d) \rbrace$ 上の $f$ の和を求める.
-各 $J \subseteq \lbrace 0, \dots, d-1 \rbrace$ について、角の点 $x^J$ を
+:::note[問題]
+$F$ が求まっているとする. $l, u$ が与えられる. 閉区間の直方体 $\lbrace y : l_k \le y_k \le u_k \ (0 \le k < d) \rbrace$ 上の $f$ の和を求めよ.
+:::
+
+各 $J
+ \subseteq \lbrace 0, \dots, d-1 \rbrace$ について、角の点 $x^J$ を
 
 $$
 x^J_k =

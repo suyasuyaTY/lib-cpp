@@ -141,7 +141,9 @@ $x \in \mathbb{F}^n$ の $n$ 個の自由度は、$Ax$ に現れる $\mathrm{ran
 
 ## 6. 連立一次方程式の解の構造
 
-$m \times n$ 行列 $A$ と $b \in \mathbb{F}^m$ について、連立一次方程式 $Ax = b$ を考える.
+:::note[問題]
+$m \times n$ 行列 $A$ と $b \in \mathbb{F}^m$ が与えられる. 連立一次方程式 $Ax = b$ が解を持つかを判定し、解全体の集合と、$\mathbb{F}$ が有限体のときの解の個数を求めよ.
+:::
 
 :::note[定理 6.1]
 

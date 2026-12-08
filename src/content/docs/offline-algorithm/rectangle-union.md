@@ -5,7 +5,9 @@ sidebar:
 ---
 ## 概要
 
-> $\{(x,y): l_i \le x \le r, d_i \le y \le u_i \}$ で表される長方形の和集合の面積を求めよ。
+:::note[問題]
+$N$ 個の長方形 $\{(x,y): l_i \le x \le r_i, d_i \le y \le u_i \}$ が与えられる. 長方形の和集合の面積を求めよ.
+:::
 
 $x$ 軸に沿って長方形が存在する区間を見ていくことで、すべての平面を走査する。
 
@@ -38,7 +40,7 @@ class rectangle_union {
   // x \in [l, r], y \in [d, u] で表される長方形を追加
   void add_rectangle(int l, int r, int d, int u) {
     // 面積が0の長方形は無視
-    r += 1, u += 1
+    r += 1, u += 1;
     if (l >= r || d >= u) return;
     query.push_back({l, d, u, 1});
     query.push_back({r, d, u, -1});
@@ -49,7 +51,7 @@ class rectangle_union {
   ll solve() {
     // Y座標の座標圧縮
     ranges::sort(Y);
-    Y.erase(unique(Y.begin(), Y.end()), Y.end());
+    Y.erase(ranges::unique(Y).begin(), Y.end());
 
     // 区間が0個なら面積は0
     if (Y.size() < 2) {
@@ -90,8 +92,8 @@ class rectangle_union {
         auto [_, d_orig, u_orig, type] = query[idx++];
 
         // Y座標を圧縮後のインデックスに変換
-        int d_idx = lower_bound(Y.begin(), Y.end(), d_orig) - Y.begin();
-        int u_idx = lower_bound(Y.begin(), Y.end(), u_orig) - Y.begin();
+        int d_idx = ranges::lower_bound(Y, d_orig) - Y.begin();
+        int u_idx = ranges::lower_bound(Y, u_orig) - Y.begin();
 
         // 区間 [d_idx, u_idx) に type (+1 or -1) を適用
         if (d_idx < u_idx) {
@@ -110,6 +112,10 @@ class rectangle_union {
 ## 問題例
 
 ### [ABC346-G Alone](https://atcoder.jp/contests/abc346/tasks/abc346_g)
+
+:::note[問題]
+長さ $N$ の整数列 $A$ が与えられる. $1 \le L \le R \le N$ を満たす整数の組 $(L, R)$ のうち、$A_L, \dots, A_R$ にちょうど 1 回だけ現れる値が存在するものの個数を求めよ.
+:::
 
 - $i$ を固定したとき, $A[i] = x$ がただ一つだけ現れる区間は次のようにあらわすことができる
   - $i$ の直前に $A[s] = x$ となる $s$。（もしなければ $s = -1$）

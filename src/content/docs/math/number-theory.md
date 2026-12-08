@@ -5,6 +5,10 @@ sidebar:
 ---
 ## 拡張Euclidの互除法
 
+:::note[問題]
+整数 $a, b$ が与えられる。$d = \gcd(a, b)$ と、$ax + by = d$ を満たす整数の組 $(x, y)$ を 1 つ求めよ。
+:::
+
 ```cpp
 // 返り値: a と b の最大公約数
 // ax + by = gcd(a, b) を満たす (x, y) が格納される
@@ -25,6 +29,10 @@ long long ext_gcd(long long a, long long b, long long &x, long long &y) {
 ```
 
 ## 一般解
+
+:::note[問題]
+整数 $a, b, k$ が与えられる。$d = \gcd(a, b)$ として、$ax + by = k \cdot d$ を満たす整数の組 $(x, y)$ をすべて求めよ。
+:::
 
 $ax + by = k \cdot d$の一般解は、`ext_gcd(a,b,x,y)` で求めた解を$(x_0, y_0)$とすると次のように書ける
 

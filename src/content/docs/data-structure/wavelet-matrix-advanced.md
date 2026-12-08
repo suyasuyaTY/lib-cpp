@@ -63,10 +63,10 @@ T kth_smallest_xor(int l, int r, int k, T x) const {
 $l, r, a$ が与えられる. $A_l, \dots, A_{r-1}$ のうち、値が $a$ 未満のものの総和を求めよ.
 :::
 
-基礎の 3.3 節の探索（`range_freq`）で、右の子に進む段では左の子の要素の値はすべて $a$ 未満であり、左の子の要素は高さ $h$ の段の列の連続する区間（主張 5.1 の左の子の区間）をなす.
+`range_freq`で、右の子に進む段では左の子の要素の値はすべて $a$ 未満であり、左の子の要素は高さ $h$ の段の列の連続する区間をなす.
 よって、左の子の要素数を足す代わりに、左の子の区間の値の和を足せばよい.
 
-区間の値の和を $O(1)$ 時間で求めるため、各高さ $h$ $(0 \le h \le H)$ の段の列について、値の累積和を前計算しておく（高さ $H$ の段は $A$ そのもの）.
+区間の値の和を $O(1)$ 時間で求めるため、各高さ $h$ $(0 \le h \le H)$ の段の列について、値の累積和を前計算しておく.
 全体で $O(H)$ 時間である.
 値の代わりに、各要素に付けた重み $X_i$（可換群の元）を $A_i$ と一緒に並べ替えて累積和をとってもよい.
 
@@ -299,8 +299,6 @@ void set_weight(int i, S v) {
 }
 ```
 
-値 $A_i$ 自体を変えると段の列の並び方が変わるので、この方法では扱えない（7 章）.
-
 ## 5. 総和に関する二分探索
 
 :::note[問題]
@@ -310,7 +308,7 @@ $A$ の値はすべて非負とする. $l, r, s$ が与えられる. $A_l, \dots
 $s \le 0$ なら $m = 0$ なので、$s > 0$ とする. $[l, r)$ の総和が $s$ 未満なら $-1$ を返す.
 
 それ以外は、$m = 0$ とし、根（高さ $H$、区間 $[l, r)$）から「今の区間の値の総和が $s$ 以上、かつ $s > 0$」を保ちながら降りる.
-各段で、主張 5.1 で左の子・右の子の区間を求め、右の子の区間の要素数 $c$ と値の総和 $t$（4.1 節の累積和）を求めて、
+各段で、左の子・右の子の区間を求め、右の子の区間の要素数 $c$ と値の総和 $t$ を求めて、
 
 1. $t \ge s$ なら、右の子に進む. 右の子の要素だけで総和が $s$ 以上になり、右の子の要素の値は左の子の要素の値より大きいので、大きい順に取ると右の子の要素を取り終える前に総和が $s$ 以上になる.
 2. $t < s$ なら、右の子の要素はすべて取ることになる. $m \leftarrow m + c$、$s \leftarrow s - t$ として左の子に進む.
@@ -357,21 +355,21 @@ int min_largest_count(int l, int r, U s) const {
 
 ```cpp
 // 構築: pts は点 (x, y) の一覧
-sort(pts.begin(), pts.end());  // x の昇順
+ranges::sort(pts);  // x の昇順
 vector<long long> px, ys;
 for (auto [x, y] : pts) px.push_back(x), ys.push_back(y);
-sort(ys.begin(), ys.end());
-ys.erase(unique(ys.begin(), ys.end()), ys.end());
+ranges::sort(ys);
+ys.erase(ranges::unique(ys).begin(), ys.end());
 vector<int> a;
-for (auto [x, y] : pts) a.push_back(lower_bound(ys.begin(), ys.end(), y) - ys.begin());
+for (auto [x, y] : pts) a.push_back(ranges::lower_bound(ys, y) - ys.begin());
 wavelet_matrix<int> wm(a, max(1, int(bit_width(ys.size()))));
 
 // x が [xl, xr)、y が [yl, yr) に入る点の個数. O(log n)
 auto rect_count = [&](long long xl, long long xr, long long yl, long long yr) {
-  int l = lower_bound(px.begin(), px.end(), xl) - px.begin();
-  int r = lower_bound(px.begin(), px.end(), xr) - px.begin();
-  int lo = lower_bound(ys.begin(), ys.end(), yl) - ys.begin();
-  int hi = lower_bound(ys.begin(), ys.end(), yr) - ys.begin();
+  int l = ranges::lower_bound(px, xl) - px.begin();
+  int r = ranges::lower_bound(px, xr) - px.begin();
+  int lo = ranges::lower_bound(ys, yl) - ys.begin();
+  int hi = ranges::lower_bound(ys, yr) - ys.begin();
   return wm.range_freq(l, r, lo, hi);
 };
 ```
@@ -384,7 +382,7 @@ auto rect_count = [&](long long xl, long long xr, long long yl, long long yr) {
 - $c, x$ が与えられる. $A_c \leftarrow x$ とせよ.
 - $l, r, a$ が与えられる. $A_l, \dots, A_{r-1}$ のうち、値が $a$ 未満のものの個数と総和を求めよ.
 - $l, r, k$ が与えられる. $A_l, \dots, A_{r-1}$ の $k$ 番目（0-indexed）に小さい値を求めよ.
-- $l, r, s$ が与えられる. 5 章の $m$ を求めよ.
+- $l, r, s$ が与えられる. $A_l, \dots, A_{r-1}$ から大きい順に取っていき、取った値の総和が $s$ 以上になる最小の個数 $m$ を求めよ. 全部取っても $s$ 未満なら $-1$ を答えよ.
 :::
 
 値 $A_c$ を変えると、各段の列での並び方が変わるので、4.2 節の方法では扱えない.
@@ -415,12 +413,12 @@ auto rect_count = [&](long long xl, long long xr, long long yl, long long yr) {
 // keys[w]: スロット w の (値, 添字)
 for (int i = 0; i < n; i++) keys.emplace_back(a[i], i);
 for (auto [i, x] : upd) keys.emplace_back(x, i);
-sort(keys.begin(), keys.end());
-keys.erase(unique(keys.begin(), keys.end()), keys.end());
+ranges::sort(keys);
+keys.erase(ranges::unique(keys).begin(), keys.end());
 
 // (値 x, 添字 i) のスロットの番号
 int slot(T x, int i) const {
-  return lower_bound(keys.begin(), keys.end(), pair<T, int>(x, i)) - keys.begin();
+  return ranges::lower_bound(keys, pair<T, int>(x, i)) - keys.begin();
 }
 ```
 
@@ -644,7 +642,7 @@ void set(int i, T x) {
 pair<int, U> count_sum(int l, int r, T upper) const {
   tie(l, r) = top_range(l, r);  // 添字の区間 → 高さ h の段の位置の区間 [L, R)
   // 値が upper 未満のスロットは番号が [0, p) のもの
-  int p = lower_bound(keys.begin(), keys.end(), pair<T, int>(upper, INT_MIN)) - keys.begin();
+  int p = ranges::lower_bound(keys, pair<T, int>(upper, INT_MIN)) - keys.begin();
   if (p == m) return range(h, l, r);
   int c = 0;
   U t = 0;
@@ -704,7 +702,7 @@ struct wavelet_matrix_sum {
       bv.build();
       dat[k] = bv;
       zeros[k] = left.size();
-      copy(right.begin(), right.end(), copy(left.begin(), left.end(), a.begin()));
+      ranges::copy(right, ranges::copy(left, a.begin()).out);
       acc[k] = prefix_sum(a);  // 高さ k の段の列の累積和
     }
   }
@@ -806,15 +804,15 @@ struct updatable_wavelet_matrix {
     // スロット: 現れうる (値, 添字) を昇順に並べたもの. 番号 w をスロットの「値」とする
     for (int i = 0; i < n; i++) keys.emplace_back(a[i], i);
     for (auto [i, x] : upd) keys.emplace_back(x, i);
-    sort(keys.begin(), keys.end());
-    keys.erase(unique(keys.begin(), keys.end()), keys.end());
+    ranges::sort(keys);
+    keys.erase(ranges::unique(keys).begin(), keys.end());
     m = keys.size();
     h = 1;
     while ((1 << h) < m) h++;
     // 高さ h の段: スロットを (添字, 値) の昇順に並べた列
     vector<int> w(m);
-    iota(w.begin(), w.end(), 0);
-    sort(w.begin(), w.end(), [&](int x, int y) {
+    ranges::iota(w, 0);
+    ranges::sort(w, [&](int x, int y) {
       return pair(keys[x].second, x) < pair(keys[y].second, y);
     });
     for (int x : w) idx.push_back(keys[x].second);
@@ -835,7 +833,7 @@ struct updatable_wavelet_matrix {
       bv.build();
       dat[k] = bv;
       zeros[k] = left.size();
-      copy(right.begin(), right.end(), copy(left.begin(), left.end(), w.begin()));
+      ranges::copy(right, ranges::copy(left, w.begin()).out);
     }
     fw_cnt.assign(h + 1, vector<int>(m + 1));
     fw_sum.assign(h + 1, vector<U>(m + 1));
@@ -925,7 +923,7 @@ struct updatable_wavelet_matrix {
   vector<vector<U>> fw_sum;    // fw_sum[k]: 高さ k の段の上の Fenwick Tree（有効なスロットの値の総和）
 
   int slot(T x, int i) const {
-    int w = lower_bound(keys.begin(), keys.end(), pair<T, int>(x, i)) - keys.begin();
+    int w = ranges::lower_bound(keys, pair<T, int>(x, i)) - keys.begin();
     assert(w < m && (keys[w] == pair<T, int>(x, i)));
     return w;
   }
@@ -952,8 +950,8 @@ struct updatable_wavelet_matrix {
 
   // 添字の区間 [l, r) を、高さ h の段の位置の区間に直す
   pair<int, int> top_range(int l, int r) const {
-    return {lower_bound(idx.begin(), idx.end(), l) - idx.begin(),
-            lower_bound(idx.begin(), idx.end(), r) - idx.begin()};
+    return {ranges::lower_bound(idx, l) - idx.begin(),
+            ranges::lower_bound(idx, r) - idx.begin()};
   }
 
   tuple<int, int, int, int> child(int d, int l, int r) const {
@@ -966,7 +964,7 @@ struct updatable_wavelet_matrix {
     assert(0 <= l && l <= r && r <= n);
     tie(l, r) = top_range(l, r);
     // 値が upper 未満のスロットは番号が [0, p) のもの
-    int p = lower_bound(keys.begin(), keys.end(), pair<T, int>(upper, INT_MIN)) - keys.begin();
+    int p = ranges::lower_bound(keys, pair<T, int>(upper, INT_MIN)) - keys.begin();
     if (p == m) return range(h, l, r);
     int c = 0;
     U t = 0;

@@ -26,6 +26,10 @@ $$
 
 ### [ABC436-G Linear Inequation](https://atcoder.jp/contests/abc436/tasks/abc436_g)
 
+:::note[問題]
+長さ $N$ の正整数列 $A$ と非負整数 $M$ が与えられる. $\sum_i A_i x_i \leq M$ を満たす非負整数列 $X = (x_1, \dots, x_N)$ の個数を求めよ.
+:::
+
 - $f(m)$: $\sum_i A_i x_i \leq m$ を満たす非負整数列 $X$ の個数
 - $K=\sum_i A_i$ とし, 最下位 bit の寄与が $s$ となる選び方の数 $g[s]$ を部分和 DP で求める
 
@@ -62,7 +66,10 @@ $$
 
 ### [NDPC-J 個数と総和](https://atcoder.jp/contests/ndpc/tasks/ndpc2026_j)
 
-- $\sum_i c_i=S$, $\sum_i A_i c_i=T$ を同時に満たす非負整数列 $C$ の個数を求める
+:::note[問題]
+長さ $N$ の非負整数列 $A$ と非負整数 $S, T$ が与えられる. $\sum_i c_i=S$, $\sum_i A_i c_i=T$ を同時に満たす非負整数列 $C = (c_1, \dots, c_N)$ の個数を求めよ.
+:::
+
 - 最下位 bit が $1$ の添字集合を $B$ とし, $x=|B|$, $y=\sum_{i\in B}A_i$ とすると, 残りの桁の条件は次のようになる
 
 $$

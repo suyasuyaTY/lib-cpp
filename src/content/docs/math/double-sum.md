@@ -5,6 +5,10 @@ sidebar:
 ---
 ## 内側の和が区間に関する関数
 
+:::note[問題]
+長さ $N$ の数列 $A_1, \dots, A_N$ と関数 $f$ が与えられる. $\sum_{1 \le l \le r \le N} f \left( \sum_{l \le k \le r} A_k \right)$ を求めよ.
+:::
+
 ## 累積和
 
 $$

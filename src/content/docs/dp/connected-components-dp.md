@@ -5,6 +5,11 @@ sidebar:
 ---
 ## 概要
 
+:::note[問題]
+$N$ 要素の集合 $V$ の各部分集合 $S$ について $f(S)$ が与えられる. 関数 $g$ は、すべての $S \subseteq V$ について
+$f(S) = \sum_{\{S_1,\dots,S_k\}} \prod_{i=1}^{k} g(S_i)$（和は $S$ の集合分割 $\{S_1, \dots, S_k\}$ すべてにわたる）を満たす. すべての $S \subseteq V$ について $g(S)$ を求めよ.
+:::
+
 全体として数えやすいもの$f(S)$から、単純に計算するのが難しいもの$g(S)$を取り出すbitDP
 
 ## 具体例
@@ -51,7 +56,7 @@ $$
         for (int sub = (bit - 1) & bit; sub > 0; sub = (sub - 1) & bit) {
             if ((sub & a) == 0) continue; // 代表元 a を含む sub だけ見る
     
-            g[sub] -= g[sub] * f[bit ^ sub];
+            g[bit] -= g[sub] * f[bit ^ sub];
         }
     }
     ```

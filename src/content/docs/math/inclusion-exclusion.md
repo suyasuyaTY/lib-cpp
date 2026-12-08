@@ -5,6 +5,10 @@ sidebar:
 ---
 ## **包除原理**
 
+:::note[問題]
+集合 $S_1, S_2, \dots, S_N$ が与えられる。和集合の要素数 $\left|\bigcup_{i=1}^N S_i \right|$ を、共通部分の要素数を使って求めよ。
+:::
+
 ## 定義
 
 集合$S_1, S_2, \dots, S_N$、$[N] = \{1, 2, \dots, N\}$としたとき、
@@ -26,7 +30,9 @@ $$
 
 ## よく使う変形
 
-$n$個の条件$S_1,S_2,\dots,S_n$があり、$\left|\bigcap_{i=1}^{n} S_i \right|$を求めたい。
+:::note[問題]
+全体集合 $U$ と、$n$ 個の条件を表す部分集合 $S_1,S_2,\dots,S_n \subseteq U$ が与えられる。$\left|\bigcap_{i=1}^{n} S_i \right|$ を求めよ。
+:::
 
 $$
 \begin{aligned}

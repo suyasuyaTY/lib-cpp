@@ -797,7 +797,7 @@ struct wavelet_matrix {
       dat[k] = bv;
       zeros[k] = left.size();
       // 左に行った要素を前に、右に行った要素を後ろに（それぞれ順序は保つ）
-      copy(right.begin(), right.end(), copy(left.begin(), left.end(), a.begin()));
+      ranges::copy(right, ranges::copy(left, a.begin()).out);
     }
   }
 

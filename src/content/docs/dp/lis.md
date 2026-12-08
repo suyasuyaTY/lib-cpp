@@ -5,9 +5,15 @@ sidebar:
 ---
 ## 概要
 
-長さ $N$ の数列 $(A[0], \dots, A[N-1])$ の狭義増加部分列のうち、最大のものを求める。
+:::note[問題]
+長さ $N$ の数列 $A = (A[0], \dots, A[N-1])$ が与えられる. $A$ の狭義増加部分列のうち、長さが最大のもの（最長部分増加列, LIS）を求めよ.
+:::
 
 ## 最長部分増加列の長さ
+
+:::note[問題]
+長さ $N$ の数列 $A$ が与えられる. $A$ の最長部分増加列の長さを求めよ.
+:::
 
 $A$ を座標圧縮して、$0 \leq A[i] < N$ を仮定する
 - $dp[i][j]$: $A$ の $i$ 番目までの要素を考えて、最後に用いた値が $j$ である LIS の長さ
@@ -23,6 +29,10 @@ for (int i = 0; i < N; i++) {
 ```
 
 ## 最長部分増加列を求める
+
+:::note[問題]
+長さ $N$ の数列 $A$ が与えられる. $A$ の最長部分増加列を 1 つ求めよ（添字の列として）.
+:::
 
 - $dp[i][j]$: $A$ の $i$ 番目までの要素を考えて、最後に用いた値が $j$ であるときの `(LIS の長さ, 最後の index)`
 
@@ -46,16 +56,21 @@ for (int i = 0; i < N; i++) {
 }
 
 vector<int> lis;
+int last = dp.prod(0, N + 1).second;  // LIS の末尾の index
 
 while (last != -1) {
     lis.push_back(last);
     last = pre[last];
 }
 
-reverse(lis.begin(), lis.end());
+ranges::reverse(lis);
 ```
 
 ## どのindexがLISの何番目になれるか
+
+:::note[問題]
+長さ $N$ の数列 $A$ が与えられる. 各添字 $i$ について、$A[i]$ を含む最長部分増加列が存在するかを判定し、存在するならその列で $A[i]$ が何番目の要素になるかを求めよ.
+:::
 
 - $L[i]$: $i$ を最後にする LIS の長さ
 - $R[i]$: $i$ を最初にする LIS の長さ
@@ -107,7 +122,7 @@ std::vector<int> lis(const std::vector<int> &A) {
   std::vector<int> dp(A.size(), INF);
 
   for (const int x : A) {
-    auto it = lower_bound(dp.begin(), dp.end(), x);
+    auto it = std::ranges::lower_bound(dp, x);
     *it = x;
   }
 

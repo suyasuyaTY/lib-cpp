@@ -5,7 +5,11 @@ sidebar:
 ---
 ## 1. 概要
 
-同じ台集合 $E$ の上に 2 つのマトロイド $M_1 = (E, \mathcal{I}_1)$、$M_2 = (E, \mathcal{I}_2)$ があるとき、両方の制約を同時に満たす集合（**共通独立集合**）$S \in \mathcal{I}_1 \cap \mathcal{I}_2$ の最大サイズを求める問題.
+:::note[問題]
+同じ台集合 $E$ の上の 2 つのマトロイド $M_1 = (E, \mathcal{I}_1)$、$M_2 = (E, \mathcal{I}_2)$ が与えられる. $S \in \mathcal{I}_1 \cap \mathcal{I}_2$ を満たす集合 $S$ の要素数の最大値を求めよ.
+:::
+
+両方の制約を同時に満たす集合 $S \in \mathcal{I}_1 \cap \mathcal{I}_2$ を**共通独立集合**という.
 
 共通独立集合族 $\mathcal{I}_1 \cap \mathcal{I}_2$ は一般にはマトロイドにならないので、単純な貪欲法は使えない.
 それでも、最大サイズや重み最大の共通独立集合は多項式時間で求められる.
@@ -40,6 +44,10 @@ $$
 - [Schwartz–Zippel の補題](https://info.atcoder.jp/entry/algorithm_lectures/polynomial_over_Fp)
 
 ## 3. 共通独立集合の最大サイズの求め方
+
+:::note[問題]
+体 $\mathbb{F}$ 上の $m_1 \times n$ 行列 $A$ と $m_2 \times n$ 行列 $B$ が与えられる. 列番号の集合 $S \subseteq \lbrace 1, \dots, n \rbrace$ で、$A$ の $S$ の列と $B$ の $S$ の列がどちらも線形独立になるもののうち、$|S|$ の最大値を求めよ.
+:::
 
 2 つのマトロイドがどちらも同じ体 $\mathbb{F}$ 上の線形マトロイドとして表せるときは、行列の rank 1 回で最大サイズが求まる.
 基礎 7.4 節より、一様・分割・グラフィックマトロイドはどれも線形マトロイドに変換できる.

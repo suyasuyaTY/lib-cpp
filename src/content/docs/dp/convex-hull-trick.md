@@ -5,12 +5,20 @@ sidebar:
 ---
 ## 概要
 
-直線集合を管理するデータ構造で、次の 2 種類のクエリを処理できる
+:::note[問題]
+直線の集合 $L$（初めは空）に対して、次のクエリを処理せよ.
 
-- 直線の追加クエリ: $f(x) = ax + b$ を追加
-- 最大/最小値の取得クエリ: ある $x$ に対して、最大/最小の $f(x)$ を求める
+- $a, b$ が与えられる. 直線 $f(x) = ax + b$ を $L$ に追加する.
+- $x$ が与えられる. $\max_{f \in L} f(x)$（または $\min_{f \in L} f(x)$）を求めよ.
+:::
+
+直線集合を管理するデータ構造で、上の 2 種類のクエリを処理できる
 
 ## 傾きの単調性を必要とする Convex Hull Trick
+
+:::note[問題]
+概要の問題で、最大値を求める場合は追加する直線の傾き $a$ が単調増加（最小値を求める場合は単調減少）であるとする. クエリを処理せよ.
+:::
 
 直線を追加する順番について次の単調性を仮定すると、直線を`stack`や`deque`で管理できる
 - 最大値を求める場合: 傾きが単調増加
@@ -142,6 +150,14 @@ $$
 
 ## 傾きの単調性を必要としない Convex Hull Trick
 
+:::note[問題]
+クエリで使う $x$ 座標の候補の集合 $P$ が先に与えられる. 直線の集合（初めは空）に対して、次のクエリを処理せよ. 傾きに単調性はない.
+
+- $a, b$ が与えられる. 直線 $y = ax + b$ を追加する.
+- $l, r, a, b$ が与えられる. $[l, r)$ の範囲だけに線分 $y = ax + b$ を追加する.
+- $x \in P$ が与えられる. 追加した直線・線分の $x$ での値の最小値を求めよ.
+:::
+
 ```cpp
 // 最小値を求める場合(最大値にするには add_line の大小関係を変更)
 struct convex_hull_trick {
@@ -268,7 +284,7 @@ struct convex_hull_trick {
  public:
   convex_hull_trick(vector<ll> pos_) : pos(move(pos_)), root(nullptr) {
     ranges::sort(pos);
-    pos.erase(unique(pos.begin(), pos.end()), pos.end());
+    pos.erase(ranges::unique(pos).begin(), pos.end());
 
     n = pos.size();
   }
@@ -305,6 +321,10 @@ struct convex_hull_trick {
 ## 問題例
 
 ### [ABC341-G Highest Ratio](https://atcoder.jp/contests/abc341/tasks/abc341_g)
+
+:::note[問題]
+長さ $N$ の整数列 $A$ が与えられる. 各 $k = 1, \dots, N$ について、$\max_{k \le r \le N} \frac{A_k + \dots + A_r}{r - k + 1}$ を求めよ.
+:::
 
 - ある区間の平均値が $x$ 以上となる条件: $\sum_{i = k}^{r} (x - A[i]) \leq 0$
 - $k$ の時, 平均値は $F_{k} = \sum_{i = k}^{N} (x - A[i])$ とすると次のようにあらわせる

@@ -3,6 +3,10 @@ title: "切り上げ、切り捨て"
 sidebar:
   order: 11
 ---
+:::note[問題]
+整数 $a, b$ $(b \neq 0)$ が与えられる. $\lfloor a / b \rfloor$ と $\lceil a / b \rceil$ を求めよ.
+:::
+
 ```cpp
 // floor(a / b)
 template <class T>
