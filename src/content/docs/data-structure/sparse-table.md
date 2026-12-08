@@ -59,12 +59,7 @@ $$
 
 ### 3.2. 区間積
 
-:::note[問題]
-$l < r$ が与えられる. $a_l \cdot a_{l+1} \cdots a_{r-1}$ を、$\mathrm{table}$ を使って演算 $O(1)$ 回で求めよ.
-:::
-
-$2^k
- \le r - l < 2^{k+1}$ となる $k = \lfloor \log_2 (r - l) \rfloor$ をとると、
+$[l, r)$（$l < r$）の積を求める. $2^k \le r - l < 2^{k+1}$ となる $k = \lfloor \log_2 (r - l) \rfloor$ をとると、
 
 $$
 [l, r) = [l, l + 2^k) \cup [r - 2^k, r)

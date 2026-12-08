@@ -49,10 +49,6 @@ $\operatorname{fail}(v)$ は $v$ より浅いので、根から $v$ へ向かっ
 
 ### 3.3. 遷移の構築
 
-:::note[問題]
-文字種 $\sigma$ のパターン集合の Trie が与えられる. すべての頂点 $v$ と文字 $c$ について、遷移先 $\delta(v, c)$ と $\operatorname{fail}(v)$ を求めよ.
-:::
-
 状態 $v$ で文字 $c$ を読んだときの遷移先 $\delta(v, c)$ は次のように決まる.
 
 - Trie に子 $v \xrightarrow{c} u$ があれば $\delta(v, c) = u$.

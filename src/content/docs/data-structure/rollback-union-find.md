@@ -49,10 +49,6 @@ Union-Find（[AtCoder Library の `dsu`](https://atcoder.github.io/ac-library/pr
 
 ### 3.3. undo の仕組み
 
-:::note[問題]
-直前の（まだ取り消していない）`merge` を取り消し、配列を `merge` の直前の状態に戻せ.
-:::
-
 各頂点 $v$ の値 `parent_or_size[v]`（根なら $-(\text{サイズ})$、そうでなければ親）を考える.
 `merge(a, b)` で $a, b$ の根 $x, y$ を求めて $y$ を $x$ の子にするとき、変わるのは
 
@@ -80,12 +76,7 @@ $a, b$ がすでに連結なときも、何も変えないが履歴には同じ�
 
 ### 3.4. snapshot と rollback
 
-:::note[問題]
-ある時点の状態が記録されている. 状態を、記録した時点の状態に戻せ.
-:::
-
-状態を
-「これまでに行った（取り消していない）merge の回数」$=$ 履歴の長さ $/ 2$ で表す（`get_state`）.
+状態を「これまでに行った（取り消していない）merge の回数」$=$ 履歴の長さ $/ 2$ で表す（`get_state`）.
 
 - `snapshot()`: 現在の状態を 1 つ記録する.
 - `rollback(state)`: 状態が `state` になるまで `undo` を繰り返す. 引数を省略すると `snapshot` で記録した状態に戻す.
