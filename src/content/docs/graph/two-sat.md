@@ -1,5 +1,6 @@
 ---
 title: "2-SAT"
+status: verified
 sidebar:
   order: 5
 ---

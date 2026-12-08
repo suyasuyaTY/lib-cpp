@@ -1,5 +1,6 @@
 ---
 title: "Functional Graph"
+status: verified
 sidebar:
   order: 2
 ---

@@ -1,5 +1,6 @@
 ---
 title: "ダブリング"
+status: verified
 sidebar:
   order: 11
 ---
@@ -145,12 +146,4 @@ struct doubling {
     return {now, prod};
   }
 };
-```
-
-使用例: 辺の重みの和を求める. 行き先だけが必要なときは、`values` に適当な値（例: すべて $0$）を入れて `query(...).first` を使う.
-
-```cpp
-// f = (1, 2, 0), 辺 i -> f(i) の重み a = (10, 20, 30)
-doubling<long long, [](long long x, long long y) { return x + y; }, [] { return 0LL; }> db({1, 2, 0}, {10, 20, 30}, 100);
-auto [v, sum] = db.query(0, 4);  // 0 -> 1 -> 2 -> 0 -> 1: v = 1, sum = 10 + 20 + 30 + 10 = 70
 ```
