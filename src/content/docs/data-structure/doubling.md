@@ -5,19 +5,20 @@ sidebar:
 ---
 ## 1. 概要
 
-各頂点 $i$ の行き先 $f(i)$ が 1 つずつ決まっている遷移について、$i$ から $K$ 回たどった先 $f^K(i)$ を求めるデータ構造.
-$2^k$ 回先の表を前計算しておき、$K$ を 2 進数で分解してたどる.
+各頂点 $i$ の行き先 $f(i)$ が 1 つずつ決まっている遷移について、$i$ から $K$ 回たどった先 $f^K(i)$ と、たどる間の辺の値の積を求めるデータ構造.
+$2^k$ 回先の頂点の表と、$2^k$ 回たどる間の辺の値の積の表を分けて前計算しておき、$K$ を 2 進数で分解してたどる.
 
 | 関数 | 計算量 | 操作 |
 | --- | --- | --- |
 | （コンストラクタ） | $O(N \log K_{\max})$ 時間・空間 | 構築 |
-| `query` | $O(\log K)$ | $f^K(s)$ を求める |
+| `query` | $O(\log K)$ | $f^K(s)$ と、$s$ から $K$ 回たどる間の辺の値の積を求める |
 
 ここで $N$ は頂点数、$K_{\max}$ はたどる回数の上限である.
 
 ## 2. 前提知識
 
 - [Functional Graph](../../graph/functional-graph/): 各頂点から出る辺が高々 1 本のグラフ. ダブリングはこのグラフ上の移動を速くする.
+- モノイド: 結合法則を満たす二項演算 $\cdot$ と単位元 $e$ をもつ集合. 辺の値の積に使う.
 
 ## 3. ダブリング
 
@@ -52,8 +53,40 @@ $$
 
 途中で $x = -1$ になったら、以降の更新でも $x = -1$ のままなので打ち切ってよい.
 
+### 3.3. 辺の値の積
+
+各辺 $i \to f(i)$ に、モノイド $(S, \cdot, e)$ の値 $a_i$ が付いているとする.
+$i$ から $K$ 回たどる間の辺の値の積を
+
+$$
+P_K(i) = a_{i} \cdot a_{f(i)} \cdot \dots \cdot a_{f^{K-1}(i)}
+$$
+
+とする（$K = 0$ なら $P_0(i) = e$）. 行き先の表 $\mathrm{nxt}_k$ とは別に、値の表
+
+$$
+\mathrm{val}_k(i) = P_{2^k}(i)
+$$
+
+を持つ. $i$ から $2^{k+1}$ 回たどる道は、$i$ から $2^k$ 回たどる道と、$\mathrm{nxt}_k(i)$ から $2^k$ 回たどる道をつないだものなので、
+
+$$
+\mathrm{val}_0(i) = a_i, \qquad
+\mathrm{val}_{k+1}(i) = \mathrm{val}_k(i) \cdot \mathrm{val}_k(\mathrm{nxt}_k(i))
+$$
+
+で埋められる. $\mathrm{nxt}_{k+1}(i) = -1$ のときは $\mathrm{val}_{k+1}(i)$ を使わないので、埋めなくてよい.
+
+$K$ 回先を求めるときは、$x \gets s$, $p \gets e$ から始めて、$k = 0, 1, \dots$ の順に $k \in B$ なら
+
+$$
+p \gets p \cdot \mathrm{val}_k(x), \qquad x \gets \mathrm{nxt}_k(x)
+$$
+
+と更新する. 更新ごとに、$x$ から $2^k$ 回たどる道を、それまでたどった道の後ろにつなぐので、$p$ は道の順に掛けた積 $P_K(s)$ になる. $\cdot$ が可換でなくてよい.
+
 :::note
-同じ考え方で、$2^k$ 回先の頂点に加えて「$2^k$ 回たどる間の辺の重みの和（モノイドの積）」も持てば、$K$ 回たどる間の積も $O(\log K)$ で求められる. 根付き木で親をたどる遷移に使うと、LCA を $O(\log N)$ で求められる.
+根付き木で親をたどる遷移に使うと、LCA や、パス上の辺の値の積を $O(\log N)$ で求められる.
 :::
 
 ## 4. 参考資料
@@ -63,43 +96,61 @@ $$
 
 ## 5. コード
 
-- `doubling(next_nodes, max_steps)`: `next_nodes[i]` $= f(i)$（行き先がなければ $-1$）、`max_steps` $= K_{\max}$ として構築する.
-- `query(start, steps)`: $f^{\mathrm{steps}}(\mathrm{start})$ を返す. 途中で進めなくなったら $-1$. $0 \le \mathrm{steps} \le K_{\max}$ であること.
+`S` はモノイドの型、`op` は積 $\cdot$、`e` は単位元を返す関数である.
+
+- `doubling<S, op, e>(next_nodes, values, max_steps)`: `next_nodes[i]` $= f(i)$（行き先がなければ $-1$）、`values[i]` $= a_i$（辺 $i \to f(i)$ の値）、`max_steps` $= K_{\max}$ として構築する. $O(N \log K_{\max})$.
+- `query(start, steps)`: $\bigl(f^{\mathrm{steps}}(\mathrm{start}),\ P_{\mathrm{steps}}(\mathrm{start})\bigr)$ を返す. 途中で進めなくなったら $(-1, e)$. $0 \le \mathrm{steps} \le K_{\max}$ であること. $O(\log \mathrm{steps})$.
 
 ```cpp title="doubling.cpp"
-class doubling {
+template <class S, auto op, auto e>
+struct doubling {
  private:
   int n;
   int log_k;
-  vector<vector<int>> dp;  // dp[k][i] = f^(2^k)(i)
+  vector<vector<int>> nxt;  // nxt[k][i] = f^(2^k)(i). 進めなければ -1
+  vector<vector<S>> val;    // val[k][i] = i から 2^k 回たどる間の辺の値の積
 
  public:
-  doubling(const vector<int> &next_nodes, long long max_steps) {
+  doubling(const vector<int> &next_nodes, const vector<S> &values, long long max_steps) {
     n = ssize(next_nodes);
 
     log_k = 1;
     while ((1LL << log_k) <= max_steps) log_k++;
 
-    dp.assign(log_k, vector<int>(n, -1));
-
-    for (int i = 0; i < n; i++) {
-      dp[0][i] = next_nodes[i];
-    }
+    nxt.assign(log_k, vector<int>(n, -1));
+    val.assign(log_k, vector<S>(n, e()));
+    nxt[0] = next_nodes;
+    val[0] = values;
 
     for (int k = 0; k < log_k - 1; k++) {
       for (int i = 0; i < n; i++) {
-        if (dp[k][i] != -1) dp[k + 1][i] = dp[k][dp[k][i]];
+        int j = nxt[k][i];
+        if (j == -1) continue;
+        nxt[k + 1][i] = nxt[k][j];
+        val[k + 1][i] = op(val[k][i], val[k][j]);
       }
     }
   }
 
-  int query(int start, long long steps) {
+  // {start から steps 回たどった先, その間の辺の値の積}. 途中で進めなくなったら {-1, e()}
+  pair<int, S> query(int start, long long steps) const {
     int now = start;
-    for (int k = 0; steps > 0 && now >= 0; k++) {
-      if (steps & 1) now = dp[k][now];
-      steps >>= 1;
+    S prod = e();
+    for (int k = 0; steps > 0; k++, steps >>= 1) {
+      if (!(steps & 1)) continue;
+      prod = op(prod, val[k][now]);
+      now = nxt[k][now];
+      if (now == -1) return {-1, e()};
     }
-    return now;
+    return {now, prod};
   }
 };
+```
+
+使用例: 辺の重みの和を求める. 行き先だけが必要なときは、`values` に適当な値（例: すべて $0$）を入れて `query(...).first` を使う.
+
+```cpp
+// f = (1, 2, 0), 辺 i -> f(i) の重み a = (10, 20, 30)
+doubling<long long, [](long long x, long long y) { return x + y; }, [] { return 0LL; }> db({1, 2, 0}, {10, 20, 30}, 100);
+auto [v, sum] = db.query(0, 4);  // 0 -> 1 -> 2 -> 0 -> 1: v = 1, sum = 10 + 20 + 30 + 10 = 70
 ```
