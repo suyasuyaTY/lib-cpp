@@ -88,13 +88,18 @@ $w$ の部分木から $v$ または $v$ より上の祖先へ戻る後退辺が
 
 ## 6. コード
 
+- `lowlink(N, edges)`: 頂点数 $N$、辺 `edges[i]` $= (u_i, v_i)$ の無向グラフ（多重辺・非連結でもよい）から構築する. $O(N + M)$.
+- `bridges`: 橋の一覧. 各要素は DFS 木での (親, 子).
+- `articulation_points`: 関節点の一覧.
+- `ord[v]`, `low[v]`: 3 章の値.
+- 再帰の深さが最大 $N$ になるので、$N$ が大きいときはスタックサイズに注意する.
+
 ```cpp title="lowlink.cpp"
 struct lowlink {
   vector<int> ord, low;
-  vector<int> articulation_points;    // 関節点
-  vector<pair<int, int>> bridges;     // 橋 (親, 子)
+  vector<int> articulation_points;
+  vector<pair<int, int>> bridges;  // (親, 子)
 
-  // 頂点数 N, 辺 edges[i] = (u_i, v_i) の無向グラフ
   lowlink(int N, const vector<pair<int, int>> &edges) : ord(N, -1), low(N) {
     vector<vector<pair<int, int>>> G(N);  // (行き先, 辺 ID)
     for (int id = 0; id < ssize(edges); id++) {
@@ -127,8 +132,7 @@ struct lowlink {
             is_articulation = true;
           }
         } else if (ord[w] < ord[v]) {
-          // (v, w) は祖先 w へ戻る後退辺
-          // 既に探索した子孫への辺の可能性もあるため, ord[w] < ord[v] の条件を付けている
+          // 祖先 w への後退辺（ord[w] > ord[v] なら探索済みの子孫への辺）
           low[v] = min(low[v], ord[w]);
         }
       }
@@ -140,7 +144,6 @@ struct lowlink {
       if (is_articulation) articulation_points.push_back(v);
     };
 
-    // 非連結グラフにも対応する
     for (int v = 0; v < N; v++) {
       if (ord[v] == -1) dfs(dfs, v, -1);
     }
@@ -148,8 +151,3 @@ struct lowlink {
 };
 ```
 
-- `lowlink(N, edges)`: 無向グラフ（多重辺・非連結でもよい）から構築する. $O(N + M)$.
-- `bridges`: 橋の一覧. 各要素は DFS 木での (親, 子).
-- `articulation_points`: 関節点の一覧.
-- `ord[v]`, `low[v]`: 3 章の値.
-- 再帰の深さが最大 $N$ になるので、$N$ が大きいときはスタックサイズに注意する.

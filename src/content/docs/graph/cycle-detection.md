@@ -235,31 +235,29 @@ $G$ のすべての辺を 1 回ずつ見終えたとき、`nxt` が表すサイ�
 
 ### 6.1. サイクル検出（3 章）
 
+- `find_cycle(G, undirected)`: サイクルの頂点列 $c_0, c_1, \dots, c_{k-1}$（辺 $c_i \to c_{i+1}$, $c_{k-1} \to c_0$）を 1 つ返す. なければ空. `undirected = true` のとき、`G` を無向グラフ（各辺を両方向に持つ）として扱う. $O(N + M)$.
+- 再帰の深さが最大 $N$ になるので、$N$ が大きいときはスタックサイズに注意する.
+
 ```cpp title="cycle_detection.cpp"
-// G のサイクルを 1 つ求め, 頂点列 c_0, c_1, ..., c_{k-1} を返す（辺 c_i -> c_{i+1}, c_{k-1} -> c_0）.
-// サイクルがなければ空の vector を返す.
-// undirected = true のとき, G を無向グラフ（各辺を両方向に持つ）として扱う.
 vector<int> find_cycle(const vector<vector<int>> &G, bool undirected = false) {
   int N = ssize(G);
   vector<bool> visit(N, false), finished(N, false);
   vector<int> history;  // 探索中の頂点
 
-  // サイクルの始点を返す. 見つからなければ -1
+  // サイクルの始点を返す. なければ -1
   auto dfs = [&](auto &dfs, int v, int p) -> int {
-    visit[v] = true;  // 行きがけ時に true になる
+    visit[v] = true;
     history.push_back(v);
     for (int w : G[v]) {
-      if (undirected && w == p) continue;  // 無向グラフでは親へ戻らない
-      if (finished[w]) continue;           // w が探索済みならスキップ
-
-      // w が探索中: サイクルを検出
-      if (visit[w]) return w;
+      if (undirected && w == p) continue;  // 親へ戻らない
+      if (finished[w]) continue;
+      if (visit[w]) return w;  // w は探索中: サイクルを検出
 
       int pos = dfs(dfs, w, v);
       if (pos != -1) return pos;
     }
-    finished[v] = true;  // 帰りがけ時に true になる
-    history.pop_back();  // 探索が完全に終了したので履歴から消す
+    finished[v] = true;
+    history.pop_back();
     return -1;
   };
 
@@ -282,15 +280,12 @@ vector<int> find_cycle(const vector<vector<int>> &G, bool undirected = false) {
 }
 ```
 
-- `find_cycle(G, undirected)`: サイクルを 1 つ返す. なければ空. $O(N + M)$.
-- 再帰の深さが最大 $N$ になるので、$N$ が大きいときはスタックサイズに注意する.
 
 ### 6.2. 極小なサイクル（4 章）
 
+- `minimize_cycle(G, cycle, undirected)`: サイクル `cycle`（`find_cycle` の返り値）を極小なサイクルにして返す. 返り値の頂点はすべて `cycle` に含まれる. `cycle` が空なら空. `undirected` は `find_cycle` と同じ. $O(N + M)$.
+
 ```cpp title="minimize_cycle.cpp"
-// サイクル cycle（find_cycle の返り値）を極小なサイクル（弦のないサイクル）にして返す.
-// 返り値の頂点はすべて cycle に含まれる. cycle が空なら空の vector を返す.
-// undirected = true のとき, G を無向グラフ（各辺を両方向に持つ）として扱う.
 vector<int> minimize_cycle(const vector<vector<int>> &G, const vector<int> &cycle, bool undirected = false) {
   int N = ssize(G), k = ssize(cycle);
   if (k == 0) return {};
@@ -299,10 +294,9 @@ vector<int> minimize_cycle(const vector<vector<int>> &G, const vector<int> &cycl
 
   for (int a = 0; a < N; a++) {
     for (int b : G[a]) {
-      if (nxt[a] == -1 || nxt[b] == -1) continue;                // a か b がサイクル外
-      if (nxt[a] == b || (undirected && nxt[b] == a)) continue;  // サイクルの辺
-
-      // 弦 a -> b: a の次から b の手前までをサイクルから取り除く
+      if (nxt[a] == -1 || nxt[b] == -1) continue;
+      if (nxt[a] == b || (undirected && nxt[b] == a)) continue;
+      // 弦 a -> b: a の次から b の手前までを取り除く
       for (int v = nxt[a]; v != b;) {
         int t = nxt[v];
         nxt[v] = -1;
@@ -323,7 +317,6 @@ vector<int> minimize_cycle(const vector<vector<int>> &G, const vector<int> &cycl
 }
 ```
 
-- `minimize_cycle(G, cycle, undirected)`: `cycle` を極小なサイクルにして返す. $O(N + M)$.
 
 使用例:
 

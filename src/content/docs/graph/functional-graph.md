@@ -121,11 +121,15 @@ $C$ は（向きを無視して）連結なので、辺数は $k - 1$ 以上で�
 
 ## 5. コード
 
+- `functional_graph(f)`: $f(v)$（行き先がなければ $-1$）から構築する. $O(N)$.
+- `roots`: 連結成分ごとの根. `V` は根の頂点列で、`cycle = true` のときサイクルの頂点（$f$ でたどる順）、`cycle = false` のとき終端の頂点 1 つ.
+- `G`: 辺の向きを逆にしたグラフ. `G[u]` は $f(v) = u$ となる頂点 $v$ の一覧.
+
 ```cpp title="functional_graph.cpp"
 struct functional_graph {
  private:
-  int N;          // 頂点数
-  vector<int> f;  // 入力, -1の場合行き先なし
+  int N;
+  vector<int> f;  // 行き先. なければ -1
 
   void build() {
     G.assign(N, {});
@@ -135,7 +139,7 @@ struct functional_graph {
       if (f[v] != -1) G[f[v]].push_back(v);
     }
 
-    vector<int> state(N, -1);  // -1: 未訪問, 0: 今回の探索パス上にある, 1:処理済み
+    vector<int> state(N, -1);  // -1: 未訪問, 0: 今回の path 上, 1: 処理済み
     for (int sv = 0; sv < N; sv++) {
       if (state[sv] != -1) continue;
 
@@ -178,22 +182,18 @@ struct functional_graph {
   }
 
  public:
-  // functional_graphの向きを逆にした時に、根となるグループ
   struct root {
     vector<int> V;
-    bool cycle;  // 根がサイクルになっていない場合はfalse
+    bool cycle;  // V がサイクルなら true, 終端なら false
   };
 
-  vector<root> roots;     // 根
-  vector<vector<int>> G;  // functional_graphの向きを逆にした辺
+  vector<root> roots;
+  vector<vector<int>> G;  // 辺を逆向きにしたグラフ
 
   functional_graph(const vector<int> &f) : N(ssize(f)), f(f) { build(); }
 };
 ```
 
-- `functional_graph(f)`: $f(v)$（行き先がなければ $-1$）から構築する. $O(N)$.
-- `roots`: 連結成分ごとの根. `V` は根の頂点列で、`cycle = true` のときサイクルの頂点（$f$ でたどる順）、`cycle = false` のとき終端の頂点 1 つ.
-- `G`: 辺の向きを逆にしたグラフ. `G[u]` は $f(v) = u$ となる頂点 $v$ の一覧.
 
 :::caution
 `G` にはサイクル上の辺（の逆向き）も含まれる.

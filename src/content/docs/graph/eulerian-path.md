@@ -80,10 +80,10 @@ $G$ が連結なので各成分は $C$ と頂点 $u$ を共有し、$u$ で $C$ 
 
 ## 6. コード
 
+- `eulerian_path(N, edges, directed)`: 頂点数 $N$、辺 `edges[i]` $= (u_i, v_i)$ のグラフのオイラー路の頂点列（長さ $M + 1$）を返す. オイラー閉路があるときは閉路（先頭と末尾が同じ頂点）を返す. 存在しなければ空. $M \ge 1$ であること. $O(N + M)$.
+- 有向グラフでは、出次数 $-$ 入次数 $= 1$ の頂点が 1 個なら、入次数 $-$ 出次数 $= 1$ の頂点も 1 個になる（全頂点の和が $0$ のため）.
+
 ```cpp title="eulerian_path.cpp"
-// 頂点数 N, 辺 edges[i] = (u_i, v_i) のグラフのオイラー路を求め, 頂点列を返す.
-// 存在しなければ空の vector を返す. M >= 1 を仮定する.
-// オイラー閉路が存在するときは, 閉路（先頭と末尾が同じ頂点）を返す.
 vector<int> eulerian_path(int N, const vector<pair<int, int>> &edges, bool directed) {
   int M = ssize(edges);
   vector<vector<pair<int, int>>> G(N);  // (行き先, 辺 ID)
@@ -134,11 +134,9 @@ vector<int> eulerian_path(int N, const vector<pair<int, int>> &edges, bool direc
     }
   }
 
-  if (ssize(path) != M + 1) return {};  // 連結でない
+  if (ssize(path) != M + 1) return {};  // 非連結
   ranges::reverse(path);
   return path;
 }
 ```
 
-- `eulerian_path(N, edges, directed)`: オイラー路の頂点列（長さ $M + 1$）を返す. 存在しなければ空. $O(N + M)$.
-- 有向グラフでは、出次数 $-$ 入次数 $= 1$ の頂点が 1 個なら、入次数 $-$ 出次数 $= 1$ の頂点も 1 個になる（全頂点の和が $0$ のため）.
