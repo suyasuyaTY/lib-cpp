@@ -1,5 +1,6 @@
 ---
 title: "Longest Common Extension"
+status: verified
 sidebar:
   order: 6
 ---
@@ -15,15 +16,12 @@ sidebar:
 
 - 接尾辞配列（SA）と LCP 配列の上で区間最小値を求めれば、$\mathrm{LCE}(i, j)$ が決定的に $O(1)$ で求まる.
 - 位置 $i$ を $0$ に固定したときの $\mathrm{LCE}(0, j)$（$j = 0, \dots, n - 1$）は、Z algorithm で全部まとめて $O(n)$ で求まる.
-- $\mathrm{LCE}$ が求まれば、2 つの部分文字列の一致判定と辞書順の比較が $O(1)$ でできる.
-- 2 つの列を連結すれば、別々の列の接尾辞どうしの最長共通接頭辞も同じ方法で求まる.
+- $S$ を逆向きにした列 $R$（$R_k = S_{n-1-k}$）を作り、$R$ の上の $\mathrm{LCE}$ を $\mathrm{LCE}_R$ と書く. 接頭辞 $S[0, i)$ を逆向きにした列は接尾辞 $R[n-i, n)$ なので、2 つの接頭辞 $S[0, i)$ と $S[0, j)$ の最長共通接尾辞の長さは $\mathrm{LCE}_R(n-i, n-j)$ で、同じ方法で求まる.
 
 | 方法 | 前計算 | クエリ | 備考 |
 | --- | --- | --- | --- |
-| 愚直に比べる | なし | $O(\mathrm{LCE}(i, j))$ | |
-| [ローリングハッシュ](../../hashing/rolling-hash/) + 二分探索 | $O(n)$ | $O(\log n)$ | 高確率で正しい |
 | SA + LCP 配列 + [スパーステーブル](../../data-structure/sparse-table/)（4 章） | $O(n \log n)$ | $O(1)$ | 決定的 |
-| Z algorithm（5 章） | $O(n)$ | $O(1)$ | $i = 0$ のときだけ |
+| Z algorithm | $O(n)$ | $O(1)$ | $i = 0$ のときだけ |
 
 ## 2. 前提知識
 
@@ -88,8 +86,6 @@ $k = \mathrm{LCP}(A[i, n), B[j, m))$ とおく. $k \le \min(n - i, m - j)$ で�
 どの場合も右辺は $k$ に等しい.
 
 </details>
-
-同様に、$S$ を反転した列の $\mathrm{LCE}$ を使えば、2 つの接頭辞 $S[0, i)$ と $S[0, j)$ の最長共通接尾辞の長さも求まる.
 
 ## 4. 接尾辞配列による LCE
 
@@ -156,74 +152,13 @@ $\mathrm{lcp}$ の区間最小値は、[スパーステーブル](../../data-str
 
 全体で前計算 $O(n \log n)$、クエリ $O(1)$ である. ハッシュを使わないので、[ローリングハッシュ](../../hashing/rolling-hash/)と違って答えは常に正しい.
 
-## 5. Z algorithm
-
-:::note[問題]
-長さ $n$ の列 $S$ が与えられる. $j = 0, 1, \dots, n - 1$ について $Z_j = \mathrm{LCE}(0, j)$ をすべて求めよ.
-:::
-
-**Z algorithm** は、$Z_0, \dots, Z_{n-1}$ を $j$ の小さい順に $O(n)$ で求めるアルゴリズムである. 例えば $S = \texttt{abacaba}$ なら $Z = (7, 0, 1, 0, 3, 0, 1)$ である.
-
-### 5.1. Z-box
-
-$Z_0 = n$ とする. $j = 1, 2, \dots$ の順に $Z_j$ を求めながら、$1 \le l < j$ のうち $r = l + Z_l$ が最大のものについて、$l$ と $r$ を持っておく（そのような $l$ がなければ $l = r = 0$ とする）. 区間 $[l, r)$ を Z-box という. Z-box について
-
-$$
-S[l, r) = S[0, r - l)
-$$
-
-が成り立つ.
-
-<a id="claim-5-1"></a>
-
-:::note[主張 5.1]
-$l < j < r$ とする.
-
-- $Z_{j-l} < r - j$ なら、$Z_j = Z_{j-l}$ である.
-- $Z_{j-l} \ge r - j$ なら、$Z_j \ge r - j$ である.
-:::
-
-<details>
-<summary>証明</summary>
-
-$S[l, r) = S[0, r - l)$ の位置を $j - l$ ずらして、$S[j, r) = S[j - l, r - l)$ である. $Z_{j-l} = \mathrm{LCP}(S[0, n), S[j - l, n))$ なので、
-
-- $Z_{j-l} < r - j$ なら、$S[j - l, j - l + Z_{j-l} + 1)$ は $S[0, Z_{j-l} + 1)$ と最後の 1 文字だけ異なる. $j - l + Z_{j-l} + 1 \le r - l$ なので、$S[j, j + Z_{j-l} + 1) = S[j - l, j - l + Z_{j-l} + 1)$ であり、$S[j, n)$ と $S[0, n)$ は先頭 $Z_{j-l}$ 文字が一致して次の 1 文字が異なる. よって $Z_j = Z_{j-l}$ である.
-- $Z_{j-l} \ge r - j$ なら、$S[j, r) = S[j - l, r - l) = S[0, r - j)$ なので $Z_j \ge r - j$ である.
-
-</details>
-
-### 5.2. アルゴリズム
-
-$j = 1, 2, \dots, n - 1$ の順に次を行う.
-
-1. $j < r$ なら $k = \min(Z_{j-l},\ r - j)$、そうでなければ $k = 0$ とする. [主張 5.1](#claim-5-1) より $Z_j \ge k$ である.
-2. $j + k < n$ かつ $S_k = S_{j+k}$ である間、$k$ を 1 増やす. 止まったときの $k$ が $Z_j$ である.
-3. $j + Z_j > r$ なら、$l = j$、$r = j + Z_j$ に更新する.
-
-手順 2 の比較のうち、一致したもの（$k$ を増やしたもの）では必ず $j + k \ge r$ で、比較の後に $r$ が $j + k + 1$ 以上に更新される. 実際、$j + k < r$ で比較が一致したとすると、$k < r - j$ より手順 1 で $k = Z_{j-l} < r - j$ から始めたことになり、[主張 5.1](#claim-5-1) から $S_{Z_{j-l}} \ne S_{j + Z_{j-l}}$ なので矛盾する. よって一致する比較は位置 $j + k$ ごとに高々 1 回で合計 $n$ 回以下、一致しない比較は各 $j$ で高々 1 回なので、全体で $O(n)$ である.
-
-### 5.3. パターンとの LCE
-
-長さ $m$ の列 $T$ と長さ $n$ の列 $S$ について、$U = T + S$ の Z を求めると、3.3 節より
-
-$$
-\mathrm{LCP}(T, S[j, n)) = \min(Z_{m + j},\ m)
-$$
-
-である. $\min(Z_{m + j},\ m) = m$ となる $j$ が、$S$ の中で $T$ が現れる位置である.
-
-## 6. 参考資料
+## 5. 参考資料
 
 - [LCP array - Wikipedia](https://en.wikipedia.org/wiki/LCP_array)（LCP 配列の区間最小値で任意の 2 つの接尾辞の最長共通接頭辞を $O(1)$ で求める方法）
 - [Suffix Array - cp-algorithms](https://cp-algorithms.com/string/suffix-array.html)（2 つの部分文字列の比較、LCP 配列と RMQ による 2 つの部分文字列の最長共通接頭辞）
-- [Z-function - cp-algorithms](https://cp-algorithms.com/string/z-function.html)（Z algorithm と計算量の証明、パターン検索への応用）
-- [文字列の頭良い感じの線形アルゴリズムたち３ - snuke's blog](https://snuke.hatenablog.com/entry/2014/12/03/214243)（Z algorithm の説明と計算量）
 - [String - AtCoder Library](https://atcoder.github.io/ac-library/production/document_ja/string.html)（`suffix_array`、`lcp_array`、`z_algorithm` の仕様と計算量）
 
-## 7. コード
-
-### 7.1. 接尾辞配列による LCE（4 章）
+## 6. コード
 
 AtCoder Library の `suffix_array` と `lcp_array` を使う.
 
@@ -281,25 +216,4 @@ longest_common_extension t(string("banana"));
 t.lce(1, 3);            // 3（anana と ana）
 t.compare(1, 4, 3, 6);  // equal（ana と ana）
 t.compare(0, 2, 2, 4);  // less（ba と na）
-```
-
-### 7.2. Z algorithm（5 章）
-
-- `z_array(s)`: 列 `s`（`string` や `vector<int>` など）について、$Z_j = \mathrm{LCE}(0, j)$（$0 \le j < n$）を並べた配列を返す. $Z_0 = n$. $O(n)$. AtCoder Library の `z_algorithm` と同じ.
-
-```cpp title="z_array.cpp"
-template <class Seq>
-vector<int> z_array(const Seq &s) {
-  int n = s.size();
-  if (n == 0) return {};
-  vector<int> z(n);
-  z[0] = n;
-  for (int j = 1, l = 0, r = 0; j < n; j++) {
-    int k = (j < r ? min(z[j - l], r - j) : 0);  // Z-box [l, r) から分かる長さ
-    while (j + k < n && s[k] == s[j + k]) k++;
-    z[j] = k;
-    if (j + k > r) l = j, r = j + k;
-  }
-  return z;
-}
 ```
