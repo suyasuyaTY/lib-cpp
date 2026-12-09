@@ -1,7 +1,7 @@
 ---
 title: "文字列の辞書順と連結の並べ方"
 sidebar:
-  order: 6
+  order: 7
 ---
 ## 1. 概要
 
