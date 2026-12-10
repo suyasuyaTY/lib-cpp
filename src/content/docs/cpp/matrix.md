@@ -11,31 +11,39 @@ struct matrix {
   int h, w;
   vector<vector<T>> a;
 
+  // 0 × 0 行列. O(1)
   matrix() : h(0), w(0) {}
+  // h × w 行列（全要素 x）. O(hw)
   matrix(int h, int w, T x = T()) : h(h), w(w), a(h, vector<T>(w, x)) {}
+  // vector<vector<T>> から構築. O(hw)
   matrix(const vector<vector<T>>& v) : h(v.size()), w(v.empty() ? 0 : v[0].size()), a(v) {}
 
+  // n × n 単位行列. O(n^2)
   static matrix identity(int n) {
     matrix res(n, n);
     for (int i = 0; i < n; i++) res[i][i] = T(1);
     return res;
   }
 
+  // 要素アクセス m[i][j]. O(1)
   vector<T>& operator[](int i) { return a[i]; }
   const vector<T>& operator[](int i) const { return a[i]; }
 
+  // 加算. O(hw)
   matrix& operator+=(const matrix& b) {
     assert(h == b.h && w == b.w);
     for (int i = 0; i < h; i++)
       for (int j = 0; j < w; j++) a[i][j] += b[i][j];
     return *this;
   }
+  // 減算. O(hw)
   matrix& operator-=(const matrix& b) {
     assert(h == b.h && w == b.w);
     for (int i = 0; i < h; i++)
       for (int j = 0; j < w; j++) a[i][j] -= b[i][j];
     return *this;
   }
+  // (h × w) × (w × l) の積. O(hwl)
   matrix& operator*=(const matrix& b) {
     assert(w == b.h);
     matrix res(h, b.w);
@@ -44,19 +52,21 @@ struct matrix {
         for (int j = 0; j < b.w; j++) res[i][j] += a[i][k] * b[k][j];
     return *this = res;
   }
+  // スカラー倍. O(hw)
   matrix& operator*=(const T& x) {
     for (auto& r : a)
       for (auto& v : r) v *= x;
     return *this;
   }
 
+  // 計算量は対応する複合代入と同じ
   friend matrix operator+(matrix l, const matrix& r) { return l += r; }
   friend matrix operator-(matrix l, const matrix& r) { return l -= r; }
   friend matrix operator*(matrix l, const matrix& r) { return l *= r; }
   friend matrix operator*(matrix l, const T& x) { return l *= x; }
   friend matrix operator*(const T& x, matrix r) { return r *= x; }
 
-  // 行列 × ベクトル
+  // 行列 × ベクトル. O(hw)
   friend vector<T> operator*(const matrix& m, const vector<T>& v) {
     assert(m.w == (int)v.size());
     vector<T> res(m.h);
@@ -65,6 +75,7 @@ struct matrix {
     return res;
   }
 
+  // 累乗（正方行列のみ）. O(n^3 log k)
   matrix pow(long long k) const {
     assert(h == w && k >= 0);
     matrix res = identity(h), b = *this;
@@ -76,6 +87,7 @@ struct matrix {
     return res;
   }
 
+  // 転置. O(hw)
   matrix transpose() const {
     matrix res(w, h);
     for (int i = 0; i < h; i++)
@@ -85,7 +97,7 @@ struct matrix {
 
   // 以下は T が体（modint など）のとき
 
-  // 行列式
+  // 行列式（正方行列のみ）. O(n^3)
   T det() const {
     assert(h == w);
     matrix b = *this;
@@ -106,7 +118,7 @@ struct matrix {
     return res;
   }
 
-  // 階数
+  // 階数. O(hw min(h, w))
   int rank() const {
     matrix b = *this;
     int r = 0;
@@ -126,7 +138,7 @@ struct matrix {
     return r;
   }
 
-  // 逆行列（存在しなければ nullopt）
+  // 逆行列（正方行列のみ. 存在しなければ nullopt）. O(n^3)
   optional<matrix> inverse() const {
     assert(h == w);
     int n = h;
