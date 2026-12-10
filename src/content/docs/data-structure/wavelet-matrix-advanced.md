@@ -1,5 +1,6 @@
 ---
 title: "Wavelet Matrix（発展）"
+status: verified
 sidebar:
   order: 7
 ---
@@ -436,8 +437,7 @@ $B$ は添字の昇順なので、添字が $[l, r)$ に入るスロットは $B
 よって一点更新は $O(H \log M) = O(\log^2 M)$ 時間である.
 メモリは Fenwick Tree が $H + 1$ 段ぶんで、$O(M \log M)$ である.
 
-図 2 は 7.1 節の例の各段の列（スロットの番号）、各スロットの有効・無効、$b^{(h)}$ で、更新 $A_0 \leftarrow 2$ でスロット $4$ を無効に（実線）、スロット $2$ を有効に（破線）するときにたどる位置を太枠で示した. 右の式が、各段での位置から次の段での位置を求める計算である.
-例えばスロット $4 = 100_{(2)}$ は、高さ $3$ の段の位置 $1$ にあり、$b^{(2)}_1 = 1$ なので高さ $2$ の段の位置 $z_2 + \mathrm{rank}^{(2)}(1) = 4$ に、$b^{(1)}_4 = 0$ なので高さ $1$ の段の位置 $4 - \mathrm{rank}^{(1)}(4) = 2$ に、$b^{(0)}_2 = 0$ なので高さ $0$ の段の位置 $2 - \mathrm{rank}^{(0)}(2) = 1$ に移る. この 4 か所の Fenwick Tree の値を $1$ から $0$ にする（値の和の Fenwick Tree は $3$ から $0$ にする）.
+図 2 は 7.1 節の例の各段の列（スロットの番号）、各スロットの有効・無効、$b^{(h)}$ で、更新 $A_0 \leftarrow 2$ でスロット $4$ を無効に（実線）、スロット $2$ を有効に（破線）するときにたどる位置を太枠で示した. 
 
 <svg viewBox="0 0 640 468" role="img" aria-label="A = (3, 1, 2) の更新 A_0 ← 2 で, スロット 4 を無効に, スロット 2 を有効にするときに, 各段での位置をたどる様子" class="geo-figure">
   <rect x="0.5" y="0.5" width="639" height="467" fill="none" stroke="currentColor" stroke-opacity="0.3" />
@@ -629,10 +629,10 @@ void set(int i, T x) {
 
 ### 7.3. クエリ
 
-探索は根（高さ $H$、区間 $[L, R)$）から始め、基礎と同じく主張 5.1 で子の区間を求めながら降りる. ただし、子の区間の要素数の代わりに、Fenwick Tree で求めた子の区間の**有効なスロットの個数**を使う. 各段で Fenwick Tree を $O(1)$ 回使うので、いずれも $O(H \log M) = O(\log^2 M)$ 時間である.
+探索は根（高さ $H$、区間 $[L, R)$）から始め、子の区間を求めながら降りる. ただし、子の区間の要素数の代わりに、Fenwick Tree で求めた子の区間の**有効なスロットの個数**を使う. 各段で Fenwick Tree を $O(1)$ 回使うので、いずれも $O(H \log M) = O(\log^2 M)$ 時間である.
 
-- **値が $x$ 未満の個数・総和**: 番号の上限 $p_x$ について基礎の 3.3 節の探索をし、左の子の有効なスロットの個数（総和なら値の和）を Fenwick Tree で求めて足す.
-- **$k$ 番目に小さい値**: 基礎の 3.2 節の探索で、左の子の要素数として有効なスロットの個数を使う. 高さ $0$ の段に着いたときの番号 $w$ について、$e_w$ の値が答えである.
+- **値が $x$ 未満の個数・総和**: 対応する番号の上限 $p_x$ を求めてから、左の子の有効なスロットの個数（総和なら値の和）を Fenwick Tree で求めて足す.
+- **$k$ 番目に小さい値**: 左の子の要素数として有効なスロットの個数を使う. 高さ $0$ の段に着いたときの番号 $w$ について、$e_w$ の値が答えである.
 - **大きい方から取って総和が $s$ 以上になる最小の個数**: 5 章の探索で、$c, t$ を有効なスロットの個数と値の総和にする. 番号は互いに異なるので、高さ $0$ の段に着いたとき今の区間の有効なスロットはちょうど 1 つで、その値は $s$ 以上である. 答えは $m + 1$ になる.
 
 コードでは、高さ $k$ の段の区間 $[l, r)$ の有効なスロットの（個数, 総和）を Fenwick Tree から求める関数 `range(k, l, r)` を用意し、基礎の探索で `r0 - l0` を使っていたところを `range` に置きかえる. 例えば値が $x$ 未満の個数・総和は次のようになる.
@@ -660,12 +660,9 @@ pair<int, U> count_sum(int l, int r, T upper) const {
 }
 ```
 
-6 章の矩形クエリで点の追加・削除があるときも、追加される点をすべてスロットとして登録しておけば、同じ方法で扱える.
-
 ## 8. 参考資料
 
 - [Wavelet Matrix（発展） - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_advanced)（章立て. XOR した列、総和・最大値などの集約値、重みの一点更新、総和に関する二分探索、二次元の矩形処理とクエリ先読み）
-- [ABC467 G 解説 - AtCoder](https://atcoder.jp/contests/abc467/editorial/23435)（5 章・7 章: 大きい方から取る総和の探索を根から 1 回降りて行うことと、累積和を Fenwick Tree に置きかえて更新に対応すること. 解説は同じ考え方を Merge Sort Tree で説明している）
 - [Fenwick Tree - AtCoder Library](https://atcoder.github.io/ac-library/production/document_ja/fenwicktree.html)（Fenwick Tree の操作と計算量）
 
 ## 9. コード
@@ -773,14 +770,6 @@ struct wavelet_matrix_sum {
     return {l - a1, r - b1, zeros[d] + a1, zeros[d] + b1};
   }
 };
-```
-
-使用例:
-
-```cpp
-wavelet_matrix_sum<int> wm(a, 30);          // 0 <= a[i] < 2^30
-long long s = wm.range_sum(l, r, lo, hi);   // a[l, r) のうち lo 以上 hi 未満の要素の総和
-int cnt = wm.min_largest_count(l, r, k);    // a[l, r) から大きい順に何個取れば総和が k 以上になるか
 ```
 
 ### 9.2. 一点更新（7 章）
@@ -981,14 +970,4 @@ struct updatable_wavelet_matrix {
     return {c, t};
   }
 };
-```
-
-使用例:
-
-```cpp
-// upd: 後で set(i, x) する (i, x) をすべて先読みして入れておく
-updatable_wavelet_matrix<long long> wm(a, upd);
-wm.set(i, x);                                  // a[i] <- x
-int med = wm.kth_smallest(l, r, (r - l) / 2);  // a[l, r) の中央値
-int cnt = wm.min_largest_count(l, r, k);       // a[l, r) から大きい順に何個取れば総和が k 以上になるか
 ```
