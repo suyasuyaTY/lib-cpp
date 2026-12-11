@@ -1,7 +1,7 @@
 ---
 title: "木上のマージテク と DSU on Tree"
 sidebar:
-  order: 16
+  order: 15
 ---
 ## 1. 概要
 

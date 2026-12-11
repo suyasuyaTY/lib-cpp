@@ -11,7 +11,7 @@ export const collections = {
 			extend: z.object({
 				// 確認状態: 読み直して内容を確認したら verified にする（src/lib/status.ts）
 				status: z.enum(STATUSES).default('unverified'),
-				// 問題ページ: 使ったライブラリのページ（例: data-structure/segment-tree）
+				// 問題ページ: 関連する記事（例: data-structure/segment-tree）. なくてもよい
 				uses: z.array(reference('docs')).default([]),
 				// 問題ページ: 問題と提出の URL
 				problem: z.url().optional(),

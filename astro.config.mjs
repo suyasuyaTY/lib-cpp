@@ -5,6 +5,7 @@ import { unified } from "@astrojs/markdown-remark";
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeBreakableMath from './src/lib/rehype-breakable-math.mjs';
+import remarkInfoAside from './src/lib/remark-info-aside.mjs';
 
 // サイドバーに表示するカテゴリ（src/content/docs の直下のフォルダ）と並び順.
 // 問題ページ（problems）は一番下に置く.
@@ -32,7 +33,7 @@ export default defineConfig({
 	site: 'https://algo.suyasuyaty.com',
 	markdown: {
 		processor: unified({
-		remarkPlugins: [remarkMath],
+		remarkPlugins: [remarkMath, remarkInfoAside],
 		rehypePlugins: [rehypeBreakableMath, rehypeKatex],
 		}),
   	},
@@ -41,7 +42,7 @@ export default defineConfig({
 			title: "suyasuyaty's library",
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/suyasuyaTY/lib-cpp' }],
 			locales: { root: { label: '日本語', lang: 'ja' } },
-			customCss: ['katex/dist/katex.min.css', './src/styles/math.css', './src/styles/figure.css', './src/styles/table.css', './src/styles/layout.css'],
+			customCss: ['katex/dist/katex.min.css', './src/styles/math.css', './src/styles/figure.css', './src/styles/table.css', './src/styles/layout.css', './src/styles/aside.css'],
 			routeMiddleware: './src/routeMiddleware.ts',
 			components: {
 				Header: './src/components/Header.astro',

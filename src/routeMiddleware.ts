@@ -1,4 +1,4 @@
-// サイドバーの各ページ名の前に確認状態の絵文字を付ける
+// サイドバーの各ページ名の前に確認状態の絵文字を付け、目次の先頭の「概要」（ページ先頭へのリンク）を消す
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
 import { docHref, getDocIndex } from './lib/docs';
 import { statusIcon } from './lib/status';
@@ -19,4 +19,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
 		}
 	};
 	visit(context.locals.starlightRoute.sidebar);
+
+	const { toc } = context.locals.starlightRoute;
+	if (toc) toc.items = toc.items.filter((item) => item.slug !== '_top');
 });

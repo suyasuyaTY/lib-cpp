@@ -1,7 +1,7 @@
 ---
 title: "ポテンシャル"
 sidebar:
-  order: 8
+  order: 7
 ---
 ## 1. 概要
 
