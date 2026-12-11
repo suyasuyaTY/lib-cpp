@@ -1,6 +1,7 @@
 ---
 title: ABC263 G - Erasing Prime Pairs
 problem: https://atcoder.jp/contests/abc263/tasks/abc263_g
+status: verified
 uses: [flow/max-flow, flow/bipartite-matching]
 ---
 [問題](https://atcoder.jp/contests/abc263/tasks/abc263_g)
@@ -86,5 +87,3 @@ a + \frac{b}{2} = \frac{K + g(K) - g(0)}{2}
 $$
 
 となる. $b = 0$ なら $a + b/2 = a$、$b = 1$ なら $a + b/2 = a + 1/2$ で、どちらの場合も $k^* = \lfloor (K + g(K) - g(0)) / 2 \rfloor$ は $a$ に等しい. よって $g(k^*)$ が答えである.
-
-$g(0)$、$g(K)$、$g(k^*)$ はそれぞれ $N_0$、$N_K$、$N_{k^*}$ の最大流 1 回で計算できるので、最大流 3 回で答えが求まる.

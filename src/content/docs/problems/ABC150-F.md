@@ -1,7 +1,6 @@
 ---
 title: ABC150 F - Xor Shift
 problem: https://atcoder.jp/contests/abc150/tasks/abc150_f
-uses: [string/longest-common-extension]
 ---
 [問題](https://atcoder.jp/contests/abc150/tasks/abc150_f)
 
@@ -16,26 +15,34 @@ $0 \le k < N$ と非負整数 $x$ の組で、すべての $i$ について $a_{
 
 ## 1. 条件の言いかえ
 
+$a$ を $k$ だけ巡回シフトして、各項と $x$ の XOR をとった列を
+
+$$
+a'_k = (a_k \oplus x,\ a_{k+1} \oplus x,\ \dots,\ a_{k+N-1} \oplus x)
+$$
+
+とおく. 求めるのは $a'_k = b$ となる $(k, x)$ である.
+
 隣り合う項の XOR をとった列 $c, d$ を
 
 $$
 c_i = a_i \oplus a_{i+1}, \qquad d_i = b_i \oplus b_{i+1} \qquad (0 \le i < N)
 $$
 
-と定める. $x$ は隣り合う 2 項の XOR では打ち消し合うので、$c, d$ には $x$ が現れない.
+と定める. $(a_{i+k} \oplus x) \oplus (a_{i+k+1} \oplus x) = c_{i+k}$ なので、$a'_k$ の隣り合う項の XOR には $x$ が現れない.
 
 <a id="claim-1-1"></a>
 
 :::note[主張 1.1]
-$0 \le k < N$ を固定する. すべての $i$ で $a_{i+k} \oplus x = b_i$ となる $x$ が存在することは、すべての $i$ で $c_{i+k} = d_i$ となることと同値である. 存在するとき、$x = a_k \oplus b_0$ でただ 1 つに決まる.
+$0 \le k < N$ を固定する. $a'_k = b$ となる $x$ が存在することは、すべての $i$ で $d_i = c_{i+k}$ となることと同値である. 存在するとき、$x = b_0 \oplus a_k$ でただ 1 つに決まる.
 :::
 
 <details>
 <summary>証明</summary>
 
-$x$ が存在するなら、$i = 0$ の式から $x = a_k \oplus b_0$ に決まる. また $b_i \oplus b_{i+1} = (a_{i+k} \oplus x) \oplus (a_{i+k+1} \oplus x) = a_{i+k} \oplus a_{i+k+1}$ なので、$d_i = c_{i+k}$ である.
+$x$ が存在するなら、$i = 0$ の項から $x = b_0 \oplus a_k$ に決まる. また $d_i = b_i \oplus b_{i+1} = (a_{i+k} \oplus x) \oplus (a_{i+k+1} \oplus x) = c_{i+k}$ である.
 
-逆に、すべての $i$ で $c_{i+k} = d_i$ とする. $x = a_k \oplus b_0$ とおき、$a_{i+k} \oplus x = b_i$ を $i$ についての帰納法で示す. $i = 0$ では $x$ の定め方から成り立つ. $a_{i+k} \oplus x = b_i$ なら
+逆に、すべての $i$ で $d_i = c_{i+k}$ とする. $x = b_0 \oplus a_k$ とおき、$a_{i+k} \oplus x = b_i$ を $i$ についての帰納法で示す. $i = 0$ では $x$ の定め方から成り立つ. $a_{i+k} \oplus x = b_i$ なら
 
 $$
 a_{i+k+1} \oplus x = (a_{i+k} \oplus c_{i+k}) \oplus x = b_i \oplus d_i = b_{i+1}
@@ -47,26 +54,20 @@ $$
 
 各 $k$ について $x$ は高々 1 つなので、条件を満たす $k$ を昇順に求めれば、出力の順番もそのまま正しい.
 
-> $c$ を $k$ だけ巡回シフトした列 $(c_k, c_{k+1}, \dots, c_{k+N-1})$ が $d$ に一致する $k$ をすべて求めよ. 答えは $(k,\ a_k \oplus b_0)$ である.
+> $c$ を $k$ だけ巡回シフトした列 $(c_k, c_{k+1}, \dots, c_{k+N-1})$ が $d$ に一致する $k$ をすべて求めよ. 答えは $(k,\ b_0 \oplus a_k)$ である.
 
-## 2. 2 つの列の LCE への帰着
+## 2. Z algorithm への帰着
 
-$c$ を 2 回連結した列 $C = c + c$（長さ $2N$）を作ると、$c$ を $k$ だけ巡回シフトした列は $C[k, k + N)$ である. よって条件は、接尾辞 $C[k, 2N)$ と $d$ の最長共通接頭辞の長さが $N$ 以上であることと同値である.
+$d, c, c$ をこの順に連結した長さ $3N$ の列を $S = d + c + c$ とし、$S$ の Z 配列を $Z$ とする（$Z[j]$ は $S$ と $S[j, 3N)$ の最長共通接頭辞の長さ. [AtCoder Library の `z_algorithm`](https://atcoder.github.io/ac-library/production/document_ja/string.html) で求まる）.
 
-[Longest Common Extension](../../string/longest-common-extension/) の 3.3 節を $A = C$（長さ $2N$）、$B = d$（長さ $N$）に使う. $U = c + c + d$（長さ $3N$）の上の $\mathrm{LCE}$ を $\mathrm{LCE}_U$ とすると、
-
-$$
-\mathrm{LCP}(C[k, 2N), d) = \min(\mathrm{LCE}_U(k, 2N),\ 2N - k)
-$$
-
-である. $0 \le k < N$ では $2N - k > N$ なので、条件は
+$0 \le k < N$ について $S[N + k, 2N + k) = (c_k, c_{k+1}, \dots, c_{k+N-1})$ で、$S[0, N) = d$ である. よって
 
 $$
-\mathrm{LCE}_U(k, 2N) \ge N
+(c_k, \dots, c_{k+N-1}) = d \iff Z[N + k] \ge N
 $$
 
-と同値である.
+である.
 
 ## 3. 計算量
 
-$U$ の接尾辞配列・LCP 配列とスパーステーブルを作るのに $O(N \log N)$ かかり（$c_i, d_i$ は $2^{30}$ 未満の整数なので、整数列として `suffix_array` に渡す）、各 $k$ の判定は $O(1)$ である. 全体で $O(N \log N)$.
+$c_i, d_i$ は $2^{30}$ 未満の整数なので、`vector<int>` のまま `z_algorithm` に渡せる. Z 配列の計算が $O(N)$、各 $k$ の判定が $O(1)$ で、全体で $O(N)$.
