@@ -6,7 +6,7 @@ Astro + Starlight で作る競技プログラミングのアルゴリズムノ�
 
 - 記事は `src/content/docs/<分野>/<記事>.md`（コンポーネントを使うときは `.mdx`）。フォルダ名・ファイル名は英語の kebab-case にする。
 - C++ 実装は別ファイルにせず、記事の `## コード` 節にコードブロックで書く（` ```cpp title="xxx.cpp" `）。
-- コードブロックには `#include <bits/stdc++.h>`・`#include <atcoder/...>`・`using namespace std;` を書かない（テンプレートに入っている前提）。
+- コードブロックには `#include <bits/stdc++.h>`・`#include <atcoder/...>`・`using namespace std;` を書かない（テンプレート `src/content/docs/cpp/template.md` に入っている前提）。テンプレートの型・定数・関数（`ll`, `pq<T>`, `INF`/`LINF`, `dx`/`dy`, `chmin`/`chmax` など）はそのまま使ってよく、定義し直さない。`INF` は `int` なので `ll` の無限大には `LINF` を使う。
 - コードは C++23 で書き、標準アルゴリズムは `ranges::` 版を使う（`ranges::sort(a)`、`ranges::lower_bound(v, x) - v.begin()`、`v.erase(ranges::unique(v).begin(), v.end())` など）。
 - 1 つのトピックは 1 ページにまとめる。解説と実装を別ページに分けない。
 - 分野を追加したら `astro.config.mjs` の `categories` と `src/lib/docs.ts` の `CATEGORY_LABELS` にも追加する。

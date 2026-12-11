@@ -41,7 +41,7 @@ $N \times N$ の盤面があり、各マスは空（`.`）かポーン（`#`）�
 
 ## コード
 
-状態 (マス $(x, y)$, 向き $k$) を整数 $4(xN + y) + k$ で表し、辺は隣接リストを作らずに取り出したときにその場で列挙する.
+`INF`・`dx`・`dy` は[テンプレート](../../cpp/template/)のものを使う（斜めの 4 方向は `dx[4]`〜`dx[7]`）. 状態 (マス $(x, y)$, 向き $k$) を整数 $4(xN + y) + k$ で表し、辺は隣接リストを作らずに取り出したときにその場で列挙する.
 距離が更新されて古くなった状態を取り出しても、今の `dist` を使って処理するので答えは変わらない.
 
 ```cpp title="abc246_e.cpp"
@@ -54,8 +54,6 @@ int main() {
     vector<string> S(N);
     for (auto &s : S) cin >> s;
 
-    constexpr int dx[] = {1, 1, -1, -1}, dy[] = {1, -1, 1, -1};
-    constexpr int INF = 1e9;
     // dist[(x * N + y) * 4 + k]: 向き k に進む手の途中でマス (x, y) にいるときの手数
     vector<int> dist(N * N * 4, INF);
     deque<int> dq;
@@ -68,7 +66,7 @@ int main() {
         dq.pop_front();
         int x = v / 4 / N, y = v / 4 % N, k = v % 4, d = dist[v];
         // 同じ手のまま 1 マス進む（重み 0）
-        int nx = x + dx[k], ny = y + dy[k];
+        int nx = x + dx[k + 4], ny = y + dy[k + 4];
         if (0 <= nx && nx < N && 0 <= ny && ny < N && S[nx][ny] == '.') {
             int u = (nx * N + ny) * 4 + k;
             if (d < dist[u]) {

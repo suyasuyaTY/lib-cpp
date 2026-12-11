@@ -1,7 +1,7 @@
 ---
 title: "よく使う書き方"
 sidebar:
-  order: 1
+  order: 2
 ---
 ## 再帰ラムダ（DFS）
 

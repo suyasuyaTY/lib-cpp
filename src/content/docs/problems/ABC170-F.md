@@ -41,7 +41,7 @@ $H \times W$ のグリッドがあり、各マスは水（`.`）か蓮の葉（`
 
 ## コード
 
-`dist[x][y][k]` を、向き $k$ に進んでいる途中でマス $(x, y)$ にいるときの $s$ の最小値とする. `INF` は十分大きい `ll` の定数、`chmin(a, b)` は `a > b` なら `a = b` にして `true` を返す関数とする.
+`dist[x][y][k]` を、向き $k$ に進んでいる途中でマス $(x, y)$ にいるときの $s$ の最小値とする. `LINF`・`dx`・`dy`・`pq`・`chmin` は[テンプレート](../../cpp/template/)のものを使う. $s$ は `int` の範囲に収まらないので、無限大には `INF` ではなく `LINF` を使う.
 
 ```cpp title="abc170_f.cpp"
 int main() {
@@ -54,30 +54,29 @@ int main() {
     vector<string> C(H);
     for (auto &c : C) cin >> c;
 
-    constexpr int dx[] = {1, -1, 0, 0}, dy[] = {0, 0, 1, -1};
-    vector dist(H, vector<array<ll, 4>>(W, {INF, INF, INF, INF}));
-    priority_queue<tuple<ll, int, int, int>, vector<tuple<ll, int, int, int>>, greater<>> pq;
+    vector dist(H, vector<array<ll, 4>>(W, {LINF, LINF, LINF, LINF}));
+    pq<tuple<ll, int, int, int>> que;
     for (int k = 0; k < 4; ++k) {
         dist[sx][sy][k] = 0;
-        pq.emplace(0, sx, sy, k);
+        que.emplace(0, sx, sy, k);
     }
-    while (!pq.empty()) {
-        auto [d, x, y, k] = pq.top();
-        pq.pop();
+    while (!que.empty()) {
+        auto [d, x, y, k] = que.top();
+        que.pop();
         if (d > dist[x][y][k]) continue;
         // 1 マス進む: s + 1
         int nx = x + dx[k], ny = y + dy[k];
         if (0 <= nx && nx < H && 0 <= ny && ny < W && C[nx][ny] == '.') {
-            if (chmin(dist[nx][ny][k], d + 1)) pq.emplace(d + 1, nx, ny, k);
+            if (chmin(dist[nx][ny][k], d + 1)) que.emplace(d + 1, nx, ny, k);
         }
         // 向きを変える: K の倍数に切り上げる
         ll nd = (d + K - 1) / K * K;
         for (int k2 = 0; k2 < 4; ++k2) {
-            if (chmin(dist[x][y][k2], nd)) pq.emplace(nd, x, y, k2);
+            if (chmin(dist[x][y][k2], nd)) que.emplace(nd, x, y, k2);
         }
     }
     ll ans = ranges::min(dist[gx][gy]);
-    cout << (ans == INF ? -1 : (ans + K - 1) / K) << '\n';
+    cout << (ans == LINF ? -1 : (ans + K - 1) / K) << '\n';
 }
 ```
 

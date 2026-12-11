@@ -1,7 +1,7 @@
 ---
 title: "行列"
 sidebar:
-  order: 4
+  order: 5
 ---
 ## コード
 

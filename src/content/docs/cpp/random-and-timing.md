@@ -1,7 +1,7 @@
 ---
 title: "乱数"
 sidebar:
-  order: 3
+  order: 4
 ---
 ## 時間管理
 
