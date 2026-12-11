@@ -41,12 +41,12 @@ $H \times W$ のグリッドがあり、各マスは水（`.`）か蓮の葉（`
 
 ## コード
 
-`dist[k][x][y]` を、向き $k$ に進んでいる途中でマス $(x, y)$ にいるときの $s$ の最小値とする. `INF` は十分大きい `long long` の定数とする.
+`dist[x][y][k]` を、向き $k$ に進んでいる途中でマス $(x, y)$ にいるときの $s$ の最小値とする. `INF` は十分大きい `ll` の定数、`chmin(a, b)` は `a > b` なら `a = b` にして `true` を返す関数とする.
 
 ```cpp title="abc170_f.cpp"
 int main() {
     int H, W;
-    long long K;
+    ll K;
     cin >> H >> W >> K;
     int sx, sy, gx, gy;
     cin >> sx >> sy >> gx >> gy;
@@ -55,27 +55,28 @@ int main() {
     for (auto &c : C) cin >> c;
 
     constexpr int dx[] = {1, -1, 0, 0}, dy[] = {0, 0, 1, -1};
-    vector dist(4, vector(H, vector<long long>(W, INF)));
-    priority_queue<tuple<long long, int, int, int>, vector<tuple<long long, int, int, int>>, greater<>> pq;
-    auto relax = [&](int k, int x, int y, long long d) {
-        if (d < dist[k][x][y]) {
-            dist[k][x][y] = d;
-            pq.emplace(d, k, x, y);
-        }
-    };
-    for (int k = 0; k < 4; ++k) relax(k, sx, sy, 0);
+    vector dist(H, vector<array<ll, 4>>(W, {INF, INF, INF, INF}));
+    priority_queue<tuple<ll, int, int, int>, vector<tuple<ll, int, int, int>>, greater<>> pq;
+    for (int k = 0; k < 4; ++k) {
+        dist[sx][sy][k] = 0;
+        pq.emplace(0, sx, sy, k);
+    }
     while (!pq.empty()) {
-        auto [d, k, x, y] = pq.top();
+        auto [d, x, y, k] = pq.top();
         pq.pop();
-        if (d > dist[k][x][y]) continue;
+        if (d > dist[x][y][k]) continue;
         // 1 マス進む: s + 1
         int nx = x + dx[k], ny = y + dy[k];
-        if (0 <= nx && nx < H && 0 <= ny && ny < W && C[nx][ny] == '.') relax(k, nx, ny, d + 1);
+        if (0 <= nx && nx < H && 0 <= ny && ny < W && C[nx][ny] == '.') {
+            if (chmin(dist[nx][ny][k], d + 1)) pq.emplace(d + 1, nx, ny, k);
+        }
         // 向きを変える: K の倍数に切り上げる
-        for (int k2 = 0; k2 < 4; ++k2) relax(k2, x, y, (d + K - 1) / K * K);
+        ll nd = (d + K - 1) / K * K;
+        for (int k2 = 0; k2 < 4; ++k2) {
+            if (chmin(dist[x][y][k2], nd)) pq.emplace(nd, x, y, k2);
+        }
     }
-    long long ans = INF;
-    for (int k = 0; k < 4; ++k) ans = min(ans, dist[k][gx][gy]);
+    ll ans = ranges::min(dist[gx][gy]);
     cout << (ans == INF ? -1 : (ans + K - 1) / K) << '\n';
 }
 ```
