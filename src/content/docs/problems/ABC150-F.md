@@ -32,7 +32,7 @@ c_i = a_i \oplus a_{i+1}, \qquad d_i = b_i \oplus b_{i+1} \qquad (0 \le i < N)
 $$
 
 と定める. $(a_{i+k} \oplus x) \oplus (a_{i+k+1} \oplus x) = c_{i+k}$ なので、$a'_k$ の隣り合う項の XOR には $x$ が現れない.
-隣り合う項の XOR は、全項と $x$ の XOR をとる操作の[不変量（4 章）](../../technique/invariant/#4-一様な変換を差分列で消す)である.
+隣り合う項の XOR は、全項と $x$ の XOR をとる操作の[不変量](../../technique/invariant/)である.
 
 <a id="claim-1"></a>
 
