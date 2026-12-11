@@ -41,9 +41,6 @@ $N \times N$ の盤面があり、各マスは空（`.`）かポーン（`#`）�
 
 ## コード
 
-`INF`・`dx`・`dy` は[テンプレート](../../cpp/template/)のものを使う（斜めの 4 方向は `dx[4]`〜`dx[7]`）. 状態 (マス $(x, y)$, 向き $k$) を整数 $4(xN + y) + k$ で表し、辺は隣接リストを作らずに取り出したときにその場で列挙する.
-距離が更新されて古くなった状態を取り出しても、今の `dist` を使って処理するので答えは変わらない.
-
 ```cpp title="abc246_e.cpp"
 int main() {
     int N;
@@ -54,37 +51,28 @@ int main() {
     vector<string> S(N);
     for (auto &s : S) cin >> s;
 
-    // dist[(x * N + y) * 4 + k]: 向き k に進む手の途中でマス (x, y) にいるときの手数
-    vector<int> dist(N * N * 4, INF);
-    deque<int> dq;
+    // dist[x][y][k]: 向き k に進む手の途中でマス (x, y) にいるときの手数
+    vector dist(N, vector<array<int, 4>>(N, {INF, INF, INF, INF}));
+    deque<tuple<int, int, int>> dq;
     for (int k = 0; k < 4; ++k) {
-        dist[(ax * N + ay) * 4 + k] = 1;
-        dq.push_back((ax * N + ay) * 4 + k);
+        dist[ax][ay][k] = 1;
+        dq.emplace_back(ax, ay, k);
     }
     while (!dq.empty()) {
-        int v = dq.front();
+        auto [x, y, k] = dq.front();
         dq.pop_front();
-        int x = v / 4 / N, y = v / 4 % N, k = v % 4, d = dist[v];
+        int d = dist[x][y][k];
         // 同じ手のまま 1 マス進む（重み 0）
         int nx = x + dx[k + 4], ny = y + dy[k + 4];
         if (0 <= nx && nx < N && 0 <= ny && ny < N && S[nx][ny] == '.') {
-            int u = (nx * N + ny) * 4 + k;
-            if (d < dist[u]) {
-                dist[u] = d;
-                dq.push_front(u);
-            }
+            if (chmin(dist[nx][ny][k], d)) dq.emplace_front(nx, ny, k);
         }
         // 新しい手を始めて向きを変える（重み 1）
         for (int k2 = 0; k2 < 4; ++k2) {
-            int u = (x * N + y) * 4 + k2;
-            if (d + 1 < dist[u]) {
-                dist[u] = d + 1;
-                dq.push_back(u);
-            }
+            if (chmin(dist[x][y][k2], d + 1)) dq.emplace_back(x, y, k2);
         }
     }
-    int ans = INF;
-    for (int k = 0; k < 4; ++k) ans = min(ans, dist[(bx * N + by) * 4 + k]);
+    int ans = ranges::min(dist[bx][by]);
     cout << (ans == INF ? -1 : ans) << '\n';
 }
 ```
