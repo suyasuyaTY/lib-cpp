@@ -5,7 +5,6 @@ problem: https://atcoder.jp/contests/abc150/tasks/abc150_f
 ---
 [問題](https://atcoder.jp/contests/abc150/tasks/abc150_f)
 
-
 :::info[問題]
 長さ $N$ の非負整数列 $a = (a_0, \dots, a_{N-1})$、$b = (b_0, \dots, b_{N-1})$ が与えられる.
 $0 \le k < N$ と非負整数 $x$ の組で、すべての $i$ について $a_{(i + k) \bmod N} \oplus x = b_i$ となるもの（$\oplus$ は XOR）をすべて、$k$ の昇順（$k$ が同じなら $x$ の昇順）に求めよ.
