@@ -1,7 +1,7 @@
 ---
 title: "重軽分解(HLD)"
 sidebar:
-  order: 13
+  order: 14
 ---
 ## 1. 概要
 

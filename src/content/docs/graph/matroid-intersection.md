@@ -1,7 +1,7 @@
 ---
 title: "マトロイド交差"
 sidebar:
-  order: 9
+  order: 10
 ---
 ## 1. 概要
 

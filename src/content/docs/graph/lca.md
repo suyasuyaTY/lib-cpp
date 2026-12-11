@@ -1,7 +1,7 @@
 ---
 title: "LCA（最小共通祖先）"
 sidebar:
-  order: 12
+  order: 13
 ---
 ## 1. 概要
 

@@ -1,7 +1,7 @@
 ---
 title: "重心分解"
 sidebar:
-  order: 14
+  order: 15
 ---
 ## 1. 概要
 
