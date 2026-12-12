@@ -1,6 +1,6 @@
 ---
 title: ABC436 G - Linear Inequation
-description: 線形不等式を満たす非負整数列を桁 DP と畳み込みで数える
+description: 下位桁からの桁 DP の k 桁目から k+1 桁目への遷移を畳み込みでまとめる
 problemCategory: digit-dp
 problem: https://atcoder.jp/contests/abc436/tasks/abc436_g
 uses: [dp/knapsack, dp/lsb-first-digit-dp, fps/convolution]
@@ -11,44 +11,50 @@ uses: [dp/knapsack, dp/lsb-first-digit-dp, fps/convolution]
 $1\le N\le 100$、$1\le A_i\le 100$、$1\le M\le 10^{18}$.
 :::
 
-## 最下位 bit の寄与を前計算する
+## 下位桁からの桁 DP の状態
 
-上限が $m$ のときの答えを $f(m)$ とする. $x_i=2q_i+r_i$（$r_i\in\{0,1\}$）とおくと、$s=\sum_i A_i r_i$ を決めた後の上限は $\lfloor(m-s)/2\rfloor$ になる.
+[下位桁からの桁 DP](../../dp/lsb-first-digit-dp/) の不等式の場合をそのまま使う. 記号も記事に合わせる.
 
-$K=\sum_i A_i\le 10^4$ とし、寄与が $s$ となる bit 列の個数を $g[s]$ とおく. $g[0]=1$ から始め、各 $A_i$ を選ぶかどうかの部分和 DP で $g$ を求める. $m>0$ について
+- $K=\sum_i A_i$、$B_k=\lfloor M/2^k\rfloor$ とする.
+- $g[s]$: 1 桁ぶんの bit $r_1,\ldots,r_N\in\{0,1\}$ のうち、寄与 $\sum_i A_ir_i$ が $s$ になるものの個数（$0\le s\le K$）. 係数 $A_i$ は桁によらないので、[ナップサック DP](../../dp/knapsack/) で $O(NK)$ 時間で一度だけ求める.
+- $dp_k[d]$: 各 $x_i$ の下位 $k$ 桁の決め方のうち、上位桁に課す条件が $\sum_i A_i\lfloor x_i/2^k\rfloor\le B_k-d$ となるものの個数.
 
-$$
-f(m)=\sum_{s=0}^{K}g[s]f\left(\left\lfloor\frac{m-s}{2}\right\rfloor\right)
-$$
+記事の主張 4.1 より $0\le d\le K$ の範囲だけ持てばよい. 初期状態は $B_0=M$ なので $dp_0[0]=1$、他は $0$ である.
 
-が成り立つ. $f(0)=1$、$m<0$ なら $f(m)=0$ である.
+## $k\to k+1$ の遷移
 
-## 上限の差と寄与を畳み込む
-
-$M$ を右シフトした値を $B$ とし、答えを $\sum_{d=0}^K dp[d]f(B-d)$ と表す. 初期状態は $B=M$、$dp[0]=1$ である.
-
-$B=2B'+b$（$b\in\{0,1\}$）とおくと、上限は
+$M$ の第 $k$ bit を $b$ とすると $B_k=2B_{k+1}+b$ である. $dp_k[d]$ で数えた決め方に、第 $k$ bit の寄与が $s$ となる bit の選び方を付け加える. $u=d+s$ とおくと、上位桁に課す条件は
 
 $$
-\left\lfloor\frac{B-d-s}{2}\right\rfloor
-=B'-\left\lfloor\frac{d+s+1-b}{2}\right\rfloor
+\left\lfloor\frac{B_k-u}{2}\right\rfloor
+=B_{k+1}-\left\lceil\frac{u-b}{2}\right\rceil
 $$
 
-に変わる. $d$ と $s$ を全探索すると 1 桁に $O(K^2)$ 時間かかるが、必要なのは和 $u=d+s$ ごとの個数だけである. [畳み込み](../../fps/convolution/)で $H[u]=\sum_{d+s=u}dp[d]g[s]$ を求めると、
+以下となる. 不等式なので偶奇によらず遷移でき、遷移先は $u$ だけで決まる. よって
 
 $$
-\mathrm{next}\left[\left\lfloor\frac{u+1-b}{2}\right\rfloor\right]
-\mathrel{+}=H[u]
+H[u]=\sum_{d+s=u}dp_k[d]\,g[s]\qquad(0\le u\le 2K)
 $$
 
-と更新できる. $0\le u\le 2K$ なので更新先は $0$ 以上 $K$ 以下に収まる.
-$B=0$ で $f(-d)$ が非零になるのは $d=0$ の場合だけなので、答えは $dp[0]$ である.
+を[畳み込み](../../fps/convolution/)で求め、
 
-計算量は前計算が $O(NK)$、桁 DP が $O(K\log(K+1)\log(M+1))$、空間計算量は $O(K)$.
+$$
+dp_{k+1}\left[\left\lceil\frac{u-b}{2}\right\rceil\right]\mathrel{+}=H[u]
+$$
+
+と更新する. $-1\le u-b\le 2K$ なので、遷移先は $0$ 以上 $K$ 以下に収まる.
+
+例えば $b=1$ のとき、$u=0$ は $\lceil -1/2\rceil=0$ へ、$u=1,2$ は $1$ へ、$u=3,4$ は $2$ へ移る. $b=0$ のときは $u=0$ が $0$ へ、$u=1,2$ が $1$ へ移る.
+
+## 答え
+
+$B_k=0$ になったら終える. 上位桁に課す条件は $\sum_i A_i\lfloor x_i/2^k\rfloor\le -d$ で、満たせるのは $d=0$ で上位桁が全て $0$ の場合だけなので、答えは $dp_k[0]$ である.
+
+桁数は $O(\log M)$ で、1 桁の遷移は畳み込みで $O(K\log K)$ 時間かかる. 全体で $O(NK+K\log K\log M)$ 時間、$O(K)$ 空間である.
 
 ## コード
 
-変数 `m` に $B$ を持つ. 畳み込み結果 `h` を作ってから `dp` を空にし、同じ添字に移る項を足し合わせる.
+変数 `m` に $B_k$ を持ち、`dp` を $dp_k$ から $dp_{k+1}$ に書き換えるたびに `m` を 1 bit 右シフトする. 畳み込み結果 `h` を作ってから `dp` を $0$ で埋め、`h[u]` を遷移先に足す. $u-b\ge -1$ なので、$\lceil(u-b)/2\rceil$ は `(u + 1 - b) / 2` で計算できる.
 
 ```cpp title="ABC436-G.cpp"
 using mint = modint998244353;
