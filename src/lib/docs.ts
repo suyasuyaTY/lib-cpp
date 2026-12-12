@@ -74,6 +74,7 @@ export const PROBLEM_LABELS: Record<string, string> = {
 	'matroid-intersection': 'マトロイド交差',
 	'matroid-parity': 'マトロイドパリティ',
 	'expected-value-dp': '期待値 DP',
+	'expected-value-linearity': '期待値の線形性',
 	'knapsack': 'ナップサック DP',
 	'digit-dp': '桁 DP',
 	'floor-sum': 'floor_sum と二分探索',
