@@ -1,5 +1,6 @@
 ---
 title: "和の高速化"
+status: verified
 sidebar:
   order: 13
 ---
