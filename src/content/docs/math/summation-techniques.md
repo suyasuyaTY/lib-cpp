@@ -104,25 +104,38 @@ $i=0,\ldots,n-1$ について足し合わせればよい.
 横軸を $i$、縦軸を $j$ とする. $i$ を固定すると、$1\le j\le (ai+b)/m$ を満たす整数 $j$ は $\lfloor(ai+b)/m\rfloor$ 個ある.
 したがって $F(n,m,a,b)$ は、$0\le i<n$、$j\ge 1$ の範囲で直線 $j=(ai+b)/m$ 上または直線より下にある格子点の個数である.
 
-例えば $F(5,7,4,2)$ では、図の ● を数える. 破線の $i=5$ は範囲に含めない.
+例えば $F(5,7,4,2)$ では、図の ● を数える. $k$ 軸上の $i=5$ は範囲に含めない.
 
-<svg viewBox="0 0 440 300" width="440" role="img" aria-label="直線 j=(4i+2)/7 上または下の格子点。j=1 では i=2,3,4、j=2 では i=3,4、j=3 では該当なし。破線 i=5 は除く。" class="geo-figure">
+<svg viewBox="-44 0 484 332" width="484" role="img" aria-label="直線 j=(4i+2)/7 上または下の格子点。j=1 では i=2,3,4、j=2 では i=3,4、j=3 では該当なし。i=5 は除く。(5,3) を原点に h は左向き、k は下向き。" class="geo-figure">
   <g fill="none" stroke="currentColor">
     <path opacity=".18" d="M110 58V250 M174 58V250 M238 58V250 M302 58V250 M46 58H366 M46 122H366 M46 186H366"/>
-    <path stroke-dasharray="5 5" d="M366 32V250"/>
     <path stroke-width="1.5" d="M46 16V250H409 M40 25L46 16L52 25 M400 244L409 250L400 256"/>
   </g>
   <path class="geo-accent" stroke-width="2.5" d="M46 231.71L366 48.86"/>
+  <g style="color:var(--sl-color-orange-high)" fill="currentColor" text-anchor="middle" font-size="16">
+    <path fill="none" stroke="currentColor" stroke-width="2" d="M-13 58H366V298 M-4 52L-13 58L-4 64 M360 289L366 298L372 289"/>
+    <text x="-28" y="64" font-family="serif" font-style="italic" font-size="20">h</text>
+    <text x="366" y="319" font-family="serif" font-style="italic" font-size="20">k</text>
+    <text x="386" y="48">0</text>
+    <text x="302" y="42">1</text>
+    <text x="238" y="42">2</text>
+    <text x="174" y="42">3</text>
+    <text x="110" y="42">4</text>
+    <text x="46" y="42" dx="15">5</text>
+    <text x="386" y="128">1</text>
+    <text x="386" y="192">2</text>
+    <text x="386" y="238">3</text>
+  </g>
   <g fill="currentColor" text-anchor="middle" font-size="16">
     <text y="274" x="46">0</text>
     <text y="274" x="110">1</text>
     <text y="274" x="174">2</text>
     <text y="274" x="238">3</text>
     <text y="274" x="302">4</text>
-    <text y="274" x="366">5 = n</text>
+    <text y="274" x="343">5</text>
     <text x="26" y="192">1</text>
     <text x="26" y="128">2</text>
-    <text x="26" y="64">3</text>
+    <text x="26" y="48">3</text>
     <g font-style="italic" font-family="serif" font-size="20">
       <text x="423" y="256">i</text>
       <text x="27" y="22">j</text>
@@ -140,6 +153,8 @@ $i=0,\ldots,n-1$ について足し合わせればよい.
 直線上の格子点 $(3,2)$ も数える.
 
 各行で条件を満たす列は $i=n-1$ 側に連続して並ぶ. そこで、列 $i$ を **$i=n$ からの距離 $h=n-i$** で表す. $i=n-1$ が $h=1$ に対応するので、距離の上限を切り捨てるだけで列の個数が求まる.
+
+図では $(i,j)=(5,3)$ を原点に、左向きに $h=5-i$、下向きに $k=3-j$ をとった. 例えば $(i,j)=(3,2)$ は $(h,k)=(2,1)$ に対応する.
 
 :::note[主張 3.3（分母と係数の交換）]
 $0<a<m$、$0\le b<m$ とする. $an+b$ を $m$ で割った商を $q$、余りを $r$ とすると、
