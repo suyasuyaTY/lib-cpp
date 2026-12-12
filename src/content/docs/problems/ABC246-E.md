@@ -2,6 +2,7 @@
 problemCategory: zero-one-bfs
 description: 障害物がある盤面でビショップが目的地に着く最小手数を求める
 title: ABC246 E - Bishop 2
+status: verified
 problem: https://atcoder.jp/contests/abc246/tasks/abc246_e
 ---
 [問題](https://atcoder.jp/contests/abc246/tasks/abc246_e)

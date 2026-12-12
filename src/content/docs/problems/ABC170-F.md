@@ -1,7 +1,8 @@
 ---
 problemCategory: dijkstra
 description: 障害物を避けて上下左右に最大 K マスずつ進む最小手数を求める
-title: ABC170 F - Pond Skater
+title: ABC170 F - Pond Skater 
+status: verified 
 problem: https://atcoder.jp/contests/abc170/tasks/abc170_f
 ---
 [問題](https://atcoder.jp/contests/abc170/tasks/abc170_f)
@@ -43,7 +44,7 @@ $H \times W$ のグリッドがあり、各マスは水（`.`）か蓮の葉（`
 
 ## コード
 
-`dist[x][y][k]` を、向き $k$ に進んでいる途中でマス $(x, y)$ にいるときの $s$ の最小値とする. `LINF`・`dx`・`dy`・`pq`・`chmin` は[テンプレート](../../cpp/template/)のものを使う. $s$ は `int` の範囲に収まらないので、無限大には `INF` ではなく `LINF` を使う.
+`dist[x][y][k]` を、向き $k$ に進んでいる途中でマス $(x, y)$ にいるときの $s$ の最小値とする. 
 
 ```cpp title="abc170_f.cpp"
 int main() {
