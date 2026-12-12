@@ -1,6 +1,20 @@
-/* :::info（src/lib/remark-info-aside.mjs）の色 */
+/* 主張・定義・性質は :::note と :::info で同じ青にする. */
 .starlight-aside--info {
-	--sl-color-asides-text-accent: var(--sl-color-green-high);
-	--sl-color-asides-border: var(--sl-color-green);
-	background-color: var(--sl-color-green-low);
+	--sl-color-asides-text-accent: var(--sl-color-blue-high);
+	--sl-color-asides-border: var(--sl-color-blue);
+	background-color: var(--sl-color-blue-low);
+}
+
+/* 解説記事の :::note[問題] と問題ページの :::info[問題] に共通の配色. */
+.starlight-aside[aria-label="問題"] {
+	--sl-color-asides-text-accent: light-dark(#405d09, #d2f58b);
+	--sl-color-asides-border: light-dark(#84b523, #a3d644);
+	background-color: light-dark(#effad6, #283716);
+}
+
+.starlight-aside--caution,
+.starlight-aside[aria-label="注意"] {
+	--sl-color-asides-text-accent: light-dark(#715600, #ffea8c);
+	--sl-color-asides-border: light-dark(#e6be12, #f4d442);
+	background-color: light-dark(#fff7cc, #3b3413);
 }
