@@ -14,6 +14,7 @@ export const collections = {
 				// 問題ページ: 関連する記事（例: data-structure/segment-tree）. なくてもよい
 				uses: z.array(reference('docs')).default([]),
 				// 問題ページ: 問題と提出の URL
+				problemCategory: z.string().optional(),
 				problem: z.url().optional(),
 				submission: z.url().optional(),
 			}),

@@ -1,0 +1,19 @@
+---
+// Starlight のヘッダーの検索欄に一覧へのリンクを置く。
+const { id } = Astro.locals.starlightRoute.entry;
+const problems = id === 'problems' || id.startsWith('problems/');
+---
+<nav aria-label="一覧">
+	<a href="/" aria-current={!problems ? 'location' : undefined}>ライブラリ</a>
+	<a href="/problems/" aria-current={problems ? 'location' : undefined}>問題</a>
+</nav>
+
+<style>
+	nav { display: flex; gap: 1rem; white-space: nowrap; }
+	a { color: var(--sl-color-gray-2); text-decoration: none; padding-block: .35rem; }
+	a:hover, a[aria-current] { color: var(--sl-color-text-accent); }
+	a[aria-current] { box-shadow: inset 0 -2px currentColor; }
+	@media (max-width: 36rem) {
+		:global(.header-default .title-wrapper) { display: none; }
+	}
+</style>

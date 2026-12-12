@@ -1,4 +1,6 @@
 ---
+problemCategory: linear-algebra
+description: 各頂点の次数の上限を守って選べる辺の最大本数を求める
 title: ABC482 G - Degree Harmony 2
 problem: https://atcoder.jp/contests/abc482/tasks/abc482_g
 submission: https://atcoder.jp/contests/abc482/submissions/80598371

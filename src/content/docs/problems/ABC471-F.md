@@ -1,4 +1,6 @@
 ---
+problemCategory: string
+description: 数字列を K 個選んで並べ、連結した整数を最大化する
 title: ABC471 F - Concat (maximize)
 problem: https://atcoder.jp/contests/abc471/tasks/abc471_f
 uses: [string/lexicographical-order]

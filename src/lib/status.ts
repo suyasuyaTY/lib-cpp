@@ -12,7 +12,7 @@ export const STATUS_INFO: Record<Status, { icon: string; label: string }> = {
 /** トップページか（src/content/docs/index.mdx の id は空文字） */
 export const isTopPage = (doc: CollectionEntry<'docs'>) => doc.id === '' || doc.id === 'index';
 
-/** 状態を表示するページか（トップページと問題ページの書き方は除く） */
+/** 状態を表示するページか（トップページと問題一覧は除く） */
 export const hasStatus = (doc: CollectionEntry<'docs'>) => !isTopPage(doc) && doc.id !== 'problems';
 
 export const statusIcon = (doc: CollectionEntry<'docs'>) => (hasStatus(doc) ? STATUS_INFO[doc.data.status].icon : '');

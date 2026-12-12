@@ -36,7 +36,7 @@ async function build(): Promise<DocIndex> {
 
 export const docHref = (id: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${id}/`;
 
-/** トップページの一覧に出すグループ名（ページ id の先頭ディレクトリ）. 問題は一番下に置く */
+/** 一覧に出すグループ名（ページ id の先頭ディレクトリ） */
 export const CATEGORY_LABELS: Record<string, string> = {
 	'data-structure': 'データ構造',
 	graph: 'グラフ',
@@ -54,5 +54,4 @@ export const CATEGORY_LABELS: Record<string, string> = {
 	game: 'ゲーム',
 	technique: 'テクニック',
 	cpp: 'C++',
-	problems: '問題',
 };

@@ -1,4 +1,6 @@
 ---
+problemCategory: string
+description: 巡回シフトと一律の XOR で数列を一致させる方法を列挙する
 title: ABC150 F - Xor Shift
 status: verified
 problem: https://atcoder.jp/contests/abc150/tasks/abc150_f

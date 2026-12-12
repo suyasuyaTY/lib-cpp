@@ -1,4 +1,6 @@
 ---
+problemCategory: graph
+description: 木で同じ値を持つ頂点対の距離を合計する
 title: ABC359 G - Sum of Tree Distance
 problem: https://atcoder.jp/contests/abc359/tasks/abc359_g
 uses: [graph/centroid-decomposition]

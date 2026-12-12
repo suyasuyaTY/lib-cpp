@@ -1,73 +1,125 @@
 ---
-// トップページの全ページ一覧. 分野ごとに、サイドバーと同じ順で確認状態の絵文字付きで並べる.
 import type { CollectionEntry } from 'astro:content';
 import { CATEGORY_LABELS, docHref, getDocIndex } from '../lib/docs';
-import { STATUS_INFO, STATUSES, hasStatus } from '../lib/status';
+import { STATUS_INFO, hasStatus } from '../lib/status';
 
 type Doc = CollectionEntry<'docs'>;
-
+interface Props { problems?: boolean }
+const { problems = false } = Astro.props;
 const { byId } = await getDocIndex();
-const docs = [...byId.values()].filter(hasStatus);
-
 const groups = new Map<string, Doc[]>(Object.keys(CATEGORY_LABELS).map((c) => [c, []]));
-for (const d of docs) {
-	const c = d.id.split('/')[0];
-	if (!groups.has(c)) groups.set(c, []);
-	groups.get(c)!.push(d);
+for (const d of byId.values()) {
+	if (!hasStatus(d) || d.id.startsWith('problems/') !== problems) continue;
+	const category = problems ? d.data.problemCategory : d.id.split('/')[0];
+	const list = category && groups.get(category);
+	if (!list || (problems && !d.data.description)) {
+		throw new Error(`${d.id} の分野または概要を確認してください`);
+	}
+	list.push(d);
 }
 const orderOf = (d: Doc) => d.data.sidebar.order ?? Infinity;
 for (const list of groups.values()) {
 	list.sort((a, b) => orderOf(a) - orderOf(b) || a.data.title.localeCompare(b.data.title, 'ja'));
 }
 
-const counts = STATUSES.map((s) => ({ ...STATUS_INFO[s], count: docs.filter((d) => d.data.status === s).length }));
+function keywords(d: Doc) {
+	const headings = d.body?.match(/^##+ .+$/gm) ?? [];
+	const functions = d.body?.match(/\b[a-zA-Z_]\w*(?=\()/g) ?? [];
+	return [d.id, d.data.description, ...headings, ...new Set(functions),
+		...d.data.uses.map(ref => byId.get(ref.id)?.data.title)].join(' ');
+}
+const name = problems ? '問題' : 'ライブラリ';
 ---
 
-<p class="page-list-summary">
-	{counts.map((c) => <span>{c.icon} {c.label}: {c.count}</span>)}
-</p>
+<div class="page-index">
+	<label for="page-filter">{name}を検索</label>
+	<input id="page-filter" type="search" autocomplete="off"
+		placeholder={problems ? '問題 ID・問題名・概要・解法で検索' : '記事名・分野・関数名で検索'} />
+	<p role="status"></p>
+	{[...groups].filter(([, list]) => list.length).map(([category, list]) => (
+		<section>
+			<h3><span>{CATEGORY_LABELS[category]}</span> <small>{list.length} 件</small></h3>
+			<ul>
+				{list.map(d => (
+					<li data-status={d.data.status} data-keywords={keywords(d)}>
+						<span title={STATUS_INFO[d.data.status].label}>{STATUS_INFO[d.data.status].icon}</span>
+						<a href={docHref(d.id)}>
+							{d.data.title}
+							{problems && <span class="description" title={d.data.description}>{d.data.description}</span>}
+						</a>
+					</li>
+				))}
+			</ul>
+		</section>
+	))}
+</div>
 
-{
-	[...groups]
-		.filter(([, list]) => list.length > 0)
-		.map(([category, list]) => (
-			<details class="page-list">
-				<summary>
-					{CATEGORY_LABELS[category] ?? category}
-					<span class="count">
-						{STATUS_INFO.verified.icon} {list.filter((d) => d.data.status === 'verified').length} / {list.length}
-					</span>
-				</summary>
-				<ul>
-					{list.map((d) => (
-						<li>
-							<span title={STATUS_INFO[d.data.status].label}>{STATUS_INFO[d.data.status].icon}</span>{' '}
-							<a href={docHref(d.id)}>{d.data.title}</a>
-						</li>
-					))}
-				</ul>
-			</details>
-		))
-}
+<script>
+	const input = document.querySelector<HTMLInputElement>('#page-filter')!;
+	const normalize = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[\s_-]/g, '');
+	const groups = [...document.querySelectorAll<HTMLElement>('.page-index section')].map(section => ({
+		section,
+		count: section.querySelector('small')!,
+		rows: [...section.querySelectorAll('li')].map(row => ({
+			row,
+			text: normalize(section.querySelector('h3 span')!.textContent + '|' + row.textContent + '|' + row.dataset.keywords),
+		})),
+	}));
+	function filter() {
+		const terms = input.value.trim().split(/\s+/).map(normalize);
+		let total = 0;
+		let verified = 0;
+		for (const { section, count, rows } of groups) {
+			let hits = 0;
+			for (const { row, text } of rows) {
+				row.hidden = !terms.every(term => text.includes(term));
+				if (!row.hidden) {
+					hits++;
+					if (row.dataset.status === 'verified') verified++;
+				}
+			}
+			section.hidden = !hits;
+			count.textContent = hits + ' 件';
+			total += hits;
+		}
+		document.querySelector('.page-index [role=status]')!.textContent =
+			total ? `${total} 件　✅ 確認済み ${verified}　⚠️ 未確認 ${total - verified}` : '一致するページがありません。';
+	}
+	input.addEventListener('input', filter);
+	window.addEventListener('pageshow', filter);
+	filter();
+</script>
 
 <style>
-	.page-list-summary {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1rem;
+	p[role=status] { margin-top: .5rem; }
+	label { font-weight: 600; }
+	input {
+		display: block;
+		width: 100%;
+		margin-top: .5rem;
+		padding: .65rem 1rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: .5rem;
+		background: var(--sl-color-bg);
+		color: inherit;
+		font: inherit;
 	}
-	.page-list summary {
-		cursor: pointer;
-		font-weight: 600;
-	}
-	.page-list .count {
-		margin-left: 0.5rem;
-		font-weight: normal;
+	small, p, .description {
 		font-size: var(--sl-text-sm);
-		color: var(--sl-color-gray-3);
+		font-weight: normal;
+		color: var(--sl-color-gray-2);
 	}
-	.page-list ul {
-		list-style: none;
-		padding-left: 0.5rem;
+	h3 { border-bottom: 1px solid var(--sl-color-hairline); padding-bottom: .4rem; }
+	section { margin-top: 2rem; }
+	ul { padding: 0; }
+	li:not([hidden]) { display: flex; gap: .6rem; align-items: baseline; }
+	li a { min-width: 0; margin: 0; text-decoration: none; }
+	li a:hover { text-decoration: underline; }
+	.description {
+		display: block;
+		margin: 0;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 </style>

@@ -43,8 +43,10 @@ export default defineConfig({
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/suyasuyaTY/lib-cpp' }],
 			locales: { root: { label: '日本語', lang: 'ja' } },
 			customCss: ['katex/dist/katex.min.css', './src/styles/math.css', './src/styles/figure.css', './src/styles/table.css', './src/styles/layout.css', './src/styles/aside.css'],
+			pagefind: false,
 			routeMiddleware: './src/routeMiddleware.ts',
 			components: {
+				Search: './src/components/SectionNav.astro',
 				Header: './src/components/Header.astro',
 				PageSidebar: './src/components/PageSidebar.astro',
 				TwoColumnContent: './src/components/TwoColumnContent.astro',

@@ -1,4 +1,6 @@
 ---
+problemCategory: graph
+description: 障害物を避けて上下左右に最大 K マスずつ進む最小手数を求める
 title: ABC170 F - Pond Skater
 problem: https://atcoder.jp/contests/abc170/tasks/abc170_f
 ---
