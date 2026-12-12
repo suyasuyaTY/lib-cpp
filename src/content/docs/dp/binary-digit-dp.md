@@ -1,100 +1,82 @@
 ---
-title: "2 進数の下位桁から考える桁dp"
+title: "2 進数の下位桁から考える桁 DP"
 sidebar:
   order: 6
 ---
-## 概要
-
-非負整数の変数を $x_i = 2q_i + r_i$, $r_i \in \{0,1\}$ と分解し, 最下位 bit を確定させてから残りの桁を考える DP.
-
-例えば, $A_i$ が正整数のとき,
-
-$$
-\sum_i A_i x_i \leq M
-\iff
-\sum_i A_i q_i \leq \left\lfloor\frac{M-\sum_i A_i r_i}{2}\right\rfloor
-$$
-
-となり, 同じ形の問題に帰着できる.
-
-- 下位 bit の寄与を引いて $2$ で割ることで, 上限を毎回ほぼ半分にする
-- 各 bit の選び方を, その寄与や次の桁への繰り上がりが同じものごとにまとめる
-- 桁数は $O(\log M)$. 状態数も小さく抑えられると, $M$ が巨大でも扱える
-- 等式の場合は, 引いた値が非負かつ偶数のときだけ遷移する. 不等式の場合は切り捨てでよい
-
-## 問題例
-
-### [ABC436-G Linear Inequation](https://atcoder.jp/contests/abc436/tasks/abc436_g)
+## 1. 概要
 
 :::note[問題]
-長さ $N$ の正整数列 $A$ と非負整数 $M$ が与えられる. $\sum_i A_i x_i \leq M$ を満たす非負整数列 $X = (x_1, \dots, x_N)$ の個数を求めよ.
+正整数列 $A_1,\ldots,A_N$ と非負整数 $M$ が与えられる.
+$\sum_i A_i x_i=M$ または $\sum_i A_i x_i\le M$ のうち、指定された条件を満たす非負整数列 $(x_1,\ldots,x_N)$ の個数を求めよ.
 :::
 
-- $f(m)$: $\sum_i A_i x_i \leq m$ を満たす非負整数列 $X$ の個数
-- $K=\sum_i A_i$ とし, 最下位 bit の寄与が $s$ となる選び方の数 $g[s]$ を部分和 DP で求める
+加算の繰り上がりは下位桁から上位桁へ伝わる. 各 $x_i$ の最下位 bit を一斉に決めると、次の桁に何を渡せばよいかが決まる.
+
+$K=\sum_i A_i$ とおく. **各桁で持つ状態は $0$ から $K$ までの整数 1 つ**でよい. $M$ が大きくても、$K$ が小さければ桁数に比例する回数の更新で数えられる.
+
+## 2. 前提知識
+
+- 2 進数の表現と加算
+- [切り上げ、切り捨て](../../math/floor-ceil-division/)
+
+## 3. 下位桁からの遷移
+
+### 3.1. 1 桁決めても式の形は変わらない
+
+$x_i=2q_i+r_i$（$r_i\in\{0,1\}$）とおき、最下位 bit の寄与を $s=\sum_i A_i r_i$ とする.
 
 $$
-f(m)=\sum_{s=0}^{K}g[s]f\left(\left\lfloor\frac{m-s}{2}\right\rfloor\right)
+\sum_i A_i x_i=2\sum_i A_i q_i+s
 $$
 
-ただし $f(m)=0\ (m<0)$, $f(0)=1$ とする.
+右辺の目標値を $m$ とすると、$q_i$ に課す条件は次のようになる.
 
-上限 $m$ からの差分 $d$ ごとに係数を持ち, 答えを次の形で表す. 初期状態は $m=M$, $\mathrm{coef}[0]=1$, それ以外は $0$.
+- **等式**では $m-s$ が非負の偶数のときだけ、$\sum_i A_i q_i=(m-s)/2$ に進める.
+- **不等式**では $s\le m$ なら、$\sum_i A_i q_i\le\lfloor(m-s)/2\rfloor$ に進める.
 
-$$
-\text{答え}=\sum_{d=0}^{K}\mathrm{coef}[d]f(m-d)
-$$
+例えば $m=10$、$s=3$ なら、$2\sum_i A_i q_i+3$ は奇数なので $10$ にはならない. 一方、$10$ 以下にするには $\sum_i A_i q_i\le 3$ でよい.
 
-$b=m\bmod 2$, $m'=\lfloor m/2\rfloor$ とすると,
+### 3.2. 目標値との差だけを持つ
 
-$$
-\left\lfloor\frac{m-d-s}{2}\right\rfloor
-=m'-\left\lfloor\frac{d+s+1-b}{2}\right\rfloor
-$$
+下位 $k$ 桁を決めた時点で、$M$ を $k$ bit 右シフトした値を $B_k=\lfloor M/2^k\rfloor$ とする.
+上位桁に課す目標値を $m=B_k-d$ と書き、$dp[d]$ に下位 $k$ 桁の決め方の数を持つ. 初期状態は $B_0=M$、$dp[0]=1$ である.
 
-$0\leq d,s\leq K$ なら次の差分も $K$ 以下なので, 状態数は $O(K)$ に収まる.
-
-$d+s$ が同じ項は遷移先も同じになるため, 畳み込みでまとめて計算する.
+$B_k=2B_{k+1}+b$ とおくと、$b$ は $M$ の第 $k$ bit である. 第 $k$ bit の寄与を $s$ とすると、
 
 $$
-\begin{aligned}
-    \sum_{d} \mathrm{coef}[d] f(M - i) &= \sum_{d} coef[d] \sum_{s} S[s] f((M - d - s) / 2) \\
-    &= \sum_{d} \sum_{s} \mathrm{coef}[d] * S[s] * f((M - d - s) / 2)
-\end{aligned}
+\left\lfloor\frac{B_k-d-s}{2}\right\rfloor
+=B_{k+1}-\left\lceil\frac{d+s-b}{2}\right\rceil.
 $$
 
+したがって $u=d+s$ だけで次の状態 $d'$ が決まる.
 
-### [NDPC-J 個数と総和](https://atcoder.jp/contests/ndpc/tasks/ndpc2026_j)
+| 条件 | 遷移できる条件 | $d'$ |
+| --- | --- | --- |
+| 等式 | $u\equiv b\pmod 2$ | $(u-b)/2$ |
+| 不等式 | 偶奇を問わない | $\lceil(u-b)/2\rceil$ |
 
-:::note[問題]
-長さ $N$ の非負整数列 $A$ と非負整数 $S, T$ が与えられる. $\sum_i c_i=S$, $\sum_i A_i c_i=T$ を同時に満たす非負整数列 $C = (c_1, \dots, c_N)$ の個数を求めよ.
-:::
+等式では $u=2d'+b$ なので、$d$ は下位桁からの繰り上がりに等しい. 不等式では $u-b$ が奇数なら、上限を超えないように差を切り上げる.
 
-- 最下位 bit が $1$ の添字集合を $B$ とし, $x=|B|$, $y=\sum_{i\in B}A_i$ とすると, 残りの桁の条件は次のようになる
+**状態数**は $K+1$ 以下である. $0\le d,s\le K$ より $-1\le d+s-b\le 2K$ なので、どちらの遷移でも $0\le d'\le K$ が保たれる.
 
-$$
-\sum_i q_i=\frac{S-x}{2},\qquad
-\sum_i A_i q_i=\frac{T-y}{2}
-$$
+**終了条件**は $B_k=0$ である. 目標値 $-d$ が非負になるのは $d=0$ の場合だけで、上位桁は全て $0$ に限られる. 答えは $dp[0]$ となる. 途中で $d>B_k$ となった状態は目標値が負のままなので、最後まで配列に残してもよい.
 
-この関係を, 下位桁からの繰り上がりを持つ DP として計算する.
+### 3.3. 同じ寄与をまとめる
 
-- $dp[s][t]$: 処理済みの下位桁が $S,T$ と一致し, 現在の桁へそれぞれ $s,t$ が繰り上がっている場合の数
-- 初期状態は $dp[0][0]=1$, それ以外は $0$
-- $g[x][y]$: $|B|=x$, $\sum_{i\in B}A_i=y$ となる集合 $B$ の個数
-
-現在の桁を $k$ とし, $b_S=(S\mathbin{\gg}k)\mathbin{\&}1$, $b_T=(T\mathbin{\gg}k)\mathbin{\&}1$ とする.
+$2^N$ 通りの bit 列を個別に調べる必要はない. 寄与が $s$ になる bit 列の個数を $g[s]$ とおくと、桁ごとに
 
 $$
-s+x\equiv b_S\pmod 2,\qquad t+y\equiv b_T\pmod 2
+H[u]=\sum_{d+s=u}dp[d]g[s]
 $$
 
-を満たす場合だけ, 次のように遷移する.
+を求め、遷移できる $u$ について $H[u]$ を次の $dp[d']$ に足せばよい.
 
-$$
-\mathrm{next}\left[\frac{s+x-b_S}{2}\right]
-\left[\frac{t+y-b_T}{2}\right]
-\mathrel{+}=dp[s][t]g[x][y]
-$$
+- **寄与を前計算する方法**では、部分和 DP で $g$ を一度求め、各桁で $dp$ と $g$ を[畳み込む](../../fps/convolution/).
+- **変数を 1 つずつ処理する方法**では、$H$ を $dp$ で初期化し、各 $i$ について $u$ の降順に $H[u+A_i]$ に $H[u]$ を足す. 加算前の値が $r_i=0$、加算分が $r_i=1$ に対応する.
 
-$g$ の全要素との積を直接計算する代わりに, $D\leftarrow dp$ として各 $A_i$ の寄与を 0/1 ナップサックで加える. 
+複数の式を同時に満たす場合は、式ごとに差 $d$ を持つ. 各変数の bit は全ての式で共通なので、$r_i=1$ を選ぶときは全ての式の係数を同時に加える.
+
+## 4. 参考資料
+
+- [AtCoder ABC436 G - Linear Inequation](https://atcoder.jp/contests/abc436/tasks/abc436_g)（不等式の設定）
+- [AtCoder NDPC J - Number and Total](https://atcoder.jp/contests/ndpc/tasks/ndpc2026_j)（複数の等式の設定）
