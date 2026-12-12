@@ -3,7 +3,7 @@ title: ABC436 G - Linear Inequation
 description: 線形不等式を満たす非負整数列を桁 DP と畳み込みで数える
 problemCategory: digit-dp
 problem: https://atcoder.jp/contests/abc436/tasks/abc436_g
-uses: [dp/binary-digit-dp, fps/convolution]
+uses: [dp/lsb-first-digit-dp, fps/convolution]
 ---
 [問題](https://atcoder.jp/contests/abc436/tasks/abc436_g)
 
