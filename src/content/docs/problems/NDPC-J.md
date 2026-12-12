@@ -3,7 +3,7 @@ title: NDPC J - 個数と総和
 description: 個数と重み付き総和の繰り上がりを同時に持つ桁 DP
 problemCategory: digit-dp
 problem: https://atcoder.jp/contests/ndpc/tasks/ndpc2026_j
-uses: [dp/lsb-first-digit-dp]
+uses: [dp/knapsack, dp/lsb-first-digit-dp]
 ---
 [問題](https://atcoder.jp/contests/ndpc/tasks/ndpc2026_j)
 
