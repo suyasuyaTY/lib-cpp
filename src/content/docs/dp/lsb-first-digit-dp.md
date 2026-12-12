@@ -74,22 +74,28 @@ $K=\sum_i A_i$、$B_k=\lfloor M/2^k\rfloor$ とする.
 $x_i=2^k q_i+r_i$、$M=2^k B_k+R$（$0\le r_i,R<2^k$）とおく.
 下位 $k$ 桁の寄与 $S=\sum_i A_i r_i$ は $0\le S\le K(2^k-1)$ を満たす.
 
-等式では $S\equiv R\pmod{2^k}$ が必要なので、$R$ は $S$ を $2^k$ で割った余りである. よって
+$0\le R<2^k$ より $-2^k<S-R<2^k K$ なので、
 
 $$
-\sum_i A_i q_i=B_k-\left\lfloor\frac{S}{2^k}\right\rfloor.
+-1<\frac{S-R}{2^k}<K.
 $$
 
-$S<2^k K$ より $d=\lfloor S/2^k\rfloor$ は $0\le d<K$ を満たす.
+**等式の場合**、$2^k\sum_i A_i q_i+S=2^k B_k+R$ より、
 
-不等式では
+$$
+d=\frac{S-R}{2^k}=B_k-\sum_i A_i q_i.
+$$
+
+$d$ は整数なので、$-1<d<K$ より $0\le d<K$ となる.
+
+**不等式の場合**、$\sum_i A_i q_i$ は整数なので、
 
 $$
 \sum_i A_i q_i\le \left\lfloor\frac{M-S}{2^k}\right\rfloor
 =B_k-\left\lceil\frac{S-R}{2^k}\right\rceil.
 $$
 
-$-2^k<S-R<2^k K$ より $d=\lceil(S-R)/2^k\rceil$ は $0\le d\le K$ を満たす.
+$-1<(S-R)/2^k<K$ より、$d=\lceil(S-R)/2^k\rceil$ は $0\le d\le K$ を満たす.
 
 </details>
 
