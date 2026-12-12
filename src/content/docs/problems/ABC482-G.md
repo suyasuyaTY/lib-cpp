@@ -6,8 +6,6 @@ problem: https://atcoder.jp/contests/abc482/tasks/abc482_g
 submission: https://atcoder.jp/contests/abc482/submissions/80598371
 uses: [graph/matroid-parity, graph/matroid, linear-algebra/gaussian-elimination]
 ---
-[提出コード](https://atcoder.jp/contests/abc482/submissions/80598371)
-
 ## 問題
 
 $N$ 頂点 $M$ 辺の単純無向グラフ $G = (V, F)$ と正整数列 $A$ が与えられる.

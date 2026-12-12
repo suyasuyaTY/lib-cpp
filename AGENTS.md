@@ -11,7 +11,7 @@ Astro + Starlight で作る競技プログラミングのアルゴリズムノ�
 - 1 つのトピックは 1 ページにまとめる。解説と実装を別ページに分けない。
 - 分野を追加したら `astro.config.mjs` の `categories` と `src/lib/docs.ts` の `CATEGORY_LABELS` にも追加する。
 - 問題ページは `src/content/docs/problems/<問題ID>.md`（例: `ABC412-G.md`）。
-  - frontmatter に `title`（例: `ABC412 G - Degree Harmony`）、`problem`（問題の URL）、あれば `submission`（提出の URL）、関連する記事があれば `uses` を書く。問題へのリンクはページタイトルに自動で付くので、本文には書かない（`submission` があれば本文の先頭に `[提出コード](...)` の行を置く）。
+  - frontmatter に `title`（例: `ABC412 G - Degree Harmony`）、`problem`（問題の URL）、あれば `submission`（提出の URL）、関連する記事があれば `uses` を書く。問題へのリンクはページタイトルに自動で付くので、本文には書かない。提出コードのリンクも本文に載せない。
   - 問題文の要約と制約は `:::info[問題]` のボックスに書く。
   - 解説の章立ては決めない。問題ごとに分かりやすい流れで書く。
   - 解説の最後に `## コード` を置き、コードの書き方（状態の持ち方、添字の付け方など）も説明してから提出できる形のコードを載せる。

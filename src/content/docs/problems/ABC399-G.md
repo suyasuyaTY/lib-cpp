@@ -6,8 +6,6 @@ problem: https://atcoder.jp/contests/abc399/tasks/abc399_g
 submission: https://atcoder.jp/contests/abc399/submissions/80573066
 uses: [graph/matroid-intersection, graph/matroid, linear-algebra/gaussian-elimination]
 ---
-[提出コード](https://atcoder.jp/contests/abc399/submissions/80573066)
-
 ## 問題
 
 $N$ 頂点 $M$ 辺の連結無向グラフ（多重辺あり）があり、各辺には色 $c_i \in \lbrace 1, \dots, C \rbrace$ がついている. 数列 $A = (A_1, \dots, A_C)$ が与えられる.

@@ -7,8 +7,6 @@ submission: https://atcoder.jp/contests/abc342/submissions/78663136
 uses: [data-structure/dual-segment-tree]
 status: verified
 ---
-[提出コード](https://atcoder.jp/contests/abc342/submissions/78663136)
-
 ## 問題
 
 長さ $N$ の整数列 $A$ に対して、次の 3 種類の操作を $Q$ 回順に処理する.

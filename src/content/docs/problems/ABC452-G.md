@@ -6,8 +6,6 @@ problem: https://atcoder.jp/contests/abc452/tasks/abc452_g
 submission: https://atcoder.jp/contests/abc452/submissions/81204895
 uses: [string/compressed-suffix-tree]
 ---
-[提出コード](https://atcoder.jp/contests/abc452/submissions/81204895)
-
 ## 問題
 
 正整数列 $X$ を連長圧縮したとき、どの連（同じ値が極大に続く区間）でも長さと値が等しいなら、$X$ を **221 数列**という. 例えば $(2,2,3,3,3,1,2,2)$ は 221 数列である.

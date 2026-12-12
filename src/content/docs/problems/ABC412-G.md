@@ -6,8 +6,6 @@ problem: https://atcoder.jp/contests/abc412/tasks/abc412_g
 submission: https://atcoder.jp/contests/abc412/submissions/80590750
 uses: [graph/matroid-parity, polynomial/lagrange-interpolation]
 ---
-[提出コード](https://atcoder.jp/contests/abc412/submissions/80590750)
-
 ## 問題
 
 $N$ 頂点 $M$ 辺の単純無向グラフと正整数列 $A$ が与えられる.
