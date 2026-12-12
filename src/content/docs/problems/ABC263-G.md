@@ -1,5 +1,5 @@
 ---
-problemCategory: flow
+problemCategory: max-flow
 description: 和が素数になる整数のペアを最大何組消せるか求める
 title: ABC263 G - Erasing Prime Pairs
 problem: https://atcoder.jp/contests/abc263/tasks/abc263_g

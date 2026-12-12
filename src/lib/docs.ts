@@ -57,3 +57,29 @@ export const CATEGORY_LABELS: Record<string, string> = {
 	technique: 'テクニック',
 	cpp: 'C++',
 };
+
+/** 問題一覧の主な解法と表示順 */
+export const PROBLEM_LABELS: Record<string, string> = {
+	'segment-tree': 'セグメント木',
+	'dual-segment-tree': '双対セグメント木',
+	'rollback-union-find': 'Rollback 付き Union-Find',
+	'disjoint-sparse-table': 'Disjoint Sparse Table',
+	'binary-trie': 'Binary Trie',
+	'dijkstra': 'ダイクストラ法',
+	'zero-one-bfs': '0-1 BFS',
+	'centroid-decomposition': '重心分解',
+	'two-sat': '2-SAT',
+	'max-flow': '最大流',
+	'bounded-flow': '最小流量制限付きフロー',
+	'matroid-intersection': 'マトロイド交差',
+	'matroid-parity': 'マトロイドパリティ',
+	'expected-value-dp': '期待値 DP',
+	'generating-function': '母関数と形式的冪級数',
+	'tensor-product': 'クロネッカー積と分割統治',
+	'z-algorithm': 'Z アルゴリズム',
+	'suffix-tree': '接尾辞木',
+	'concatenation': '文字列の連結順の最適化',
+	'parity': '手数の偶奇',
+	'retrograde-analysis': '後退解析',
+	'grundy': 'Grundy 数',
+};

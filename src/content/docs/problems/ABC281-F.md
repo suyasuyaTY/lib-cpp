@@ -1,5 +1,5 @@
 ---
-problemCategory: bitwise
+problemCategory: binary-trie
 description: 全要素に同じ値を XOR して数列の最大値を最小化する
 title: ABC281 F - Xor Minimization
 problem: https://atcoder.jp/contests/abc281/tasks/abc281_f

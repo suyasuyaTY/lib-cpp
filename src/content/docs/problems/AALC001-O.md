@@ -1,5 +1,5 @@
 ---
-problemCategory: data-structure
+problemCategory: segment-tree
 description: 指定区間内の全ての部分区間について最小値を合計する
 title: AALC001 O - 最小値
 problem: https://atcoder.jp/contests/aalc001/tasks/aalc001_o

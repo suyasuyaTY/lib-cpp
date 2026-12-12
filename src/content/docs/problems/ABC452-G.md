@@ -1,5 +1,5 @@
 ---
-problemCategory: string
+problemCategory: suffix-tree
 description: 各連の長さと値が等しい連続部分列の種類数を求める
 title: ABC452 G - 221 Substring
 problem: https://atcoder.jp/contests/abc452/tasks/abc452_g

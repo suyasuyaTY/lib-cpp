@@ -1,5 +1,5 @@
 ---
-problemCategory: flow
+problemCategory: bounded-flow
 description: マスごとの制約を守って正方形とドミノで盤面を覆えるか判定する
 title: ABC285 G - Tatami
 problem: https://atcoder.jp/contests/abc285/tasks/abc285_g

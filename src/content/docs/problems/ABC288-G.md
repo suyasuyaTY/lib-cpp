@@ -1,5 +1,5 @@
 ---
-problemCategory: linear-algebra
+problemCategory: tensor-product
 description: 3 進表記で近いマスの爆弾の個数から配置を復元する
 title: ABC288 G - 3^N Minesweeper
 problem: https://atcoder.jp/contests/abc288/tasks/abc288_g

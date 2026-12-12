@@ -1,5 +1,5 @@
 ---
-problemCategory: math
+problemCategory: generating-function
 description: M 桁以下のレピュニット N 個の和で表せる整数を数える
 title: ABC449 G - Many Repunit Sum 2
 status: verified

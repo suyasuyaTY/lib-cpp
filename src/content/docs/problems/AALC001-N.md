@@ -1,5 +1,5 @@
 ---
-problemCategory: data-structure
+problemCategory: segment-tree
 description: 九九の表の長方形領域をゼロにした後の総和を求める
 title: AALC001 N - 九九
 problem: https://atcoder.jp/contests/aalc001/tasks/aalc001_n

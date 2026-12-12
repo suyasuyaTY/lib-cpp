@@ -1,5 +1,5 @@
 ---
-problemCategory: game
+problemCategory: parity
 description: 同じ文字が隣り合わないように文字を消すゲームの勝者を求める
 title: ABC048 D - An Ordinary Game
 problem: https://atcoder.jp/contests/abc048/tasks/arc064_b

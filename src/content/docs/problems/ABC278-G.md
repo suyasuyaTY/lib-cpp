@@ -1,5 +1,5 @@
 ---
-problemCategory: game
+problemCategory: grundy
 description: 連続する L 枚以上 R 枚以下のカードを交互に取るゲームで勝つ
 title: ABC278 G - Generalized Subtraction Game
 problem: https://atcoder.jp/contests/abc278/tasks/abc278_g

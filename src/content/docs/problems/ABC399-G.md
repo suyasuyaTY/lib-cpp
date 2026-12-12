@@ -1,5 +1,5 @@
 ---
-problemCategory: linear-algebra
+problemCategory: matroid-intersection
 description: 色ごとの本数制限を満たす全域木を作れる色の区間を数える
 title: ABC399 G - Colorful Spanning Tree
 problem: https://atcoder.jp/contests/abc399/tasks/abc399_g

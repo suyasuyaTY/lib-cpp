@@ -1,5 +1,5 @@
 ---
-problemCategory: graph
+problemCategory: two-sat
 description: カードの表裏を選んで全ての数をどの 2 つも互いに素にできるか判定する
 title: ABC210 F - Coprime Solitaire
 problem: https://atcoder.jp/contests/abc210/tasks/abc210_f

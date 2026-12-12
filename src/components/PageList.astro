@@ -1,13 +1,14 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORY_LABELS, docHref, getDocIndex } from '../lib/docs';
+import { CATEGORY_LABELS, PROBLEM_LABELS, docHref, getDocIndex } from '../lib/docs';
 import { STATUS_INFO, hasStatus } from '../lib/status';
 
 type Doc = CollectionEntry<'docs'>;
 interface Props { problems?: boolean }
 const { problems = false } = Astro.props;
 const { byId } = await getDocIndex();
-const groups = new Map<string, Doc[]>(Object.keys(CATEGORY_LABELS).map((c) => [c, []]));
+const labels = problems ? PROBLEM_LABELS : CATEGORY_LABELS;
+const groups = new Map<string, Doc[]>(Object.keys(labels).map((c) => [c, []]));
 for (const d of byId.values()) {
 	if (!hasStatus(d) || d.id.startsWith('problems/') !== problems) continue;
 	const category = problems ? d.data.problemCategory : d.id.split('/')[0];
@@ -36,7 +37,7 @@ const name = problems ? '問題' : 'ライブラリ';
 	<p role="status"></p>
 	{[...groups].filter(([, list]) => list.length).map(([category, list]) => (
 		<section>
-			<h3><span>{CATEGORY_LABELS[category] ?? '未分類'}</span> <small>{list.length} 件</small></h3>
+			<h3><span>{labels[category] ?? '未分類'}</span> <small>{list.length} 件</small></h3>
 			<ul>
 				{list.map(d => (
 					<li data-status={d.data.status} data-keywords={keywords(d)}>

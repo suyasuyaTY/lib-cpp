@@ -1,5 +1,5 @@
 ---
-problemCategory: dp
+problemCategory: expected-value-dp
 description: 振り出しに戻るマスがあるすごろくのゴールまでの期待手数を求める
 title: ABC189 F - Sugoroku2
 problem: https://atcoder.jp/contests/abc189/tasks/abc189_f

@@ -1,5 +1,5 @@
 ---
-problemCategory: offline-algorithm
+problemCategory: rollback-union-find
 description: 緑のマスをランダムに 1 つ消した後の連結成分数の期待値を求める
 title: ABC334 G - Christmas Color Grid 2
 problem: https://atcoder.jp/contests/abc334/tasks/abc334_g

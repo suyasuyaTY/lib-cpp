@@ -1,5 +1,5 @@
 ---
-problemCategory: string
+problemCategory: z-algorithm
 description: 巡回シフトと一律の XOR で数列を一致させる方法を列挙する
 title: ABC150 F - Xor Shift
 status: verified
