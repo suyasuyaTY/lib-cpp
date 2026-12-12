@@ -74,6 +74,7 @@ export const PROBLEM_LABELS: Record<string, string> = {
 	'matroid-intersection': 'マトロイド交差',
 	'matroid-parity': 'マトロイドパリティ',
 	'expected-value-dp': '期待値 DP',
+	'floor-sum': 'floor_sum と二分探索',
 	'generating-function': '母関数と形式的冪級数',
 	'tensor-product': 'クロネッカー積と分割統治',
 	'z-algorithm': 'Z アルゴリズム',
