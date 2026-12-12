@@ -1,5 +1,5 @@
 ---
-title: "2 進数の下位桁から考える桁 DP"
+title: "下位桁からの桁 DP"
 sidebar:
   order: 6
 ---
