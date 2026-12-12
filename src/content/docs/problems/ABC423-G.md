@@ -2,6 +2,7 @@
 title: ABC423 G - Small Multiple 2
 problem: https://atcoder.jp/contests/abc423/tasks/abc423_g
 problemCategory: floor-sum
+uses: [math/summation-techniques]
 description: 指定した数字列を連続して含む最小の正の倍数を求める
 ---
 
