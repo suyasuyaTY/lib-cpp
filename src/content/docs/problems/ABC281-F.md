@@ -5,8 +5,6 @@ title: ABC281 F - Xor Minimization
 problem: https://atcoder.jp/contests/abc281/tasks/abc281_f
 uses: [bitwise/xor-min-max]
 ---
-[問題](https://atcoder.jp/contests/abc281/tasks/abc281_f)
-
 ## 問題
 
 長さ $N$ の非負整数列 $A$ が与えられる. 非負整数 $x$ を 1 つ選んで、すべての $A_i$ を $A_i \oplus x$ に置き換える.

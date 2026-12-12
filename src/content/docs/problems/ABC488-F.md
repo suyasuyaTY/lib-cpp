@@ -5,8 +5,6 @@ problemCategory: expected-value-linearity
 problem: https://atcoder.jp/contests/abc488/tasks/abc488_f
 uses: [math/probability]
 ---
-[問題](https://atcoder.jp/contests/abc488/tasks/abc488_f)
-
 :::info[問題]
 $N$ 枚のカードがあり、カード $i$ の表には $A_i$、裏には $B_i$ が書かれている. 各カードを独立に確率 $1/2$ ずつで表か裏を上にして置く.
 上を向いている面に書かれた整数の種類数を $X$ とするとき、$\mathrm{E}[X^2]$ を $\bmod 998244353$ で求めよ.

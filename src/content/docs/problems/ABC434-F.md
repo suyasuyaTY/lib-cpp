@@ -6,8 +6,6 @@ problem: https://atcoder.jp/contests/abc434/tasks/abc434_f
 uses: [string/lexicographical-order]
 status: verified
 ---
-[問題](https://atcoder.jp/contests/abc434/tasks/abc434_f)
-
 ## 問題
 
 英小文字からなる $N$ 個の文字列 $S_1,\dots,S_N$ がある. $(1,\dots,N)$ の順列 $P$ すべてについて $S_{P_1}+\dots+S_{P_N}$ を作り、$N!$ 個の文字列を（重複を含めて）辞書順に並べた列を $A_1,\dots,A_{N!}$ とする. $A_2$ を求めよ.

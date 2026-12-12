@@ -6,7 +6,7 @@ problem: https://atcoder.jp/contests/abc412/tasks/abc412_g
 submission: https://atcoder.jp/contests/abc412/submissions/80590750
 uses: [graph/matroid-parity, polynomial/lagrange-interpolation]
 ---
-[問題](https://atcoder.jp/contests/abc412/tasks/abc412_g) / [提出コード](https://atcoder.jp/contests/abc412/submissions/80590750)
+[提出コード](https://atcoder.jp/contests/abc412/submissions/80590750)
 
 ## 問題
 

@@ -5,8 +5,6 @@ title: ABC425 G - Sum of Min of XOR
 problem: https://atcoder.jp/contests/abc425/tasks/abc425_g
 uses: [bitwise/xor-min-max]
 ---
-[問題](https://atcoder.jp/contests/abc425/tasks/abc425_g)
-
 ## 問題
 
 正整数 $N, M$ と長さ $N$ の非負整数列 $A$ が与えられる.

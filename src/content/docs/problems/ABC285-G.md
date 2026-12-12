@@ -6,7 +6,7 @@ problem: https://atcoder.jp/contests/abc285/tasks/abc285_g
 submission: https://atcoder.jp/contests/abc285/submissions/81256306
 uses: [flow/max-flow, flow/bipartite-matching]
 ---
-[問題](https://atcoder.jp/contests/abc285/tasks/abc285_g) / [提出コード](https://atcoder.jp/contests/abc285/submissions/81256306)
+[提出コード](https://atcoder.jp/contests/abc285/submissions/81256306)
 
 ## 問題
 

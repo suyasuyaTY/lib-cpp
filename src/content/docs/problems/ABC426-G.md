@@ -5,8 +5,6 @@ title: ABC426 G - Range Knapsack Query
 problem: https://atcoder.jp/contests/abc426/tasks/abc426_g
 uses: [dp/knapsack, data-structure/disjoint-sparse-table]
 ---
-[問題](https://atcoder.jp/contests/abc426/tasks/abc426_g)
-
 ## 問題
 
 $N$ 個の品物があり、品物 $i$ の重さは $W_i$、価値は $V_i$ である.

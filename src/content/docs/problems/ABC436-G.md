@@ -5,8 +5,6 @@ problemCategory: digit-dp
 problem: https://atcoder.jp/contests/abc436/tasks/abc436_g
 uses: [dp/knapsack, dp/lsb-first-digit-dp, fps/convolution]
 ---
-[問題](https://atcoder.jp/contests/abc436/tasks/abc436_g)
-
 :::info[問題]
 正整数列 $A$ と正整数 $M$ が与えられる. $\sum_{i=1}^N A_i x_i\le M$ を満たす非負整数列 $X$ の個数を $998244353$ で割った余りを求めよ.
 

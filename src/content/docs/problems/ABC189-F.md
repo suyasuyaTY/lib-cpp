@@ -6,8 +6,6 @@ problem: https://atcoder.jp/contests/abc189/tasks/abc189_f
 status: verified
 uses: [math/probability]
 ---
-[問題](https://atcoder.jp/contests/abc189/tasks/abc189_f)
-
 :::info[問題]
 マス $0$ から出発し、毎手番、ルーレットで $1$ 以上 $M$ 以下の整数を等確率で選び、出た目の数だけ進む.
 マス $N$ に到達するか通り過ぎればゴールとなり、マス $A_1,\ldots,A_K$ のいずれかに止まると直ちにマス $0$ に戻る.

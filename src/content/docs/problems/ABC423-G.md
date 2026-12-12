@@ -6,8 +6,6 @@ uses: [math/summation-techniques]
 description: 指定した数字列を連続して含む最小の正の倍数を求める
 ---
 
-[問題](https://atcoder.jp/contests/abc423/tasks/abc423_g)
-
 :::info[問題]
 正整数 $K$ と先頭が `0` でない数字列 $S$ が与えられる. 十進表記に $S$ を部分文字列として含む正の $K$ の倍数のうち、最小のものを求めよ.
 

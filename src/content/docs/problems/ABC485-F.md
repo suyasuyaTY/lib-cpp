@@ -5,8 +5,6 @@ problemCategory: knapsack
 problem: https://atcoder.jp/contests/abc485/tasks/abc485_f
 uses: [dp/knapsack]
 ---
-[問題](https://atcoder.jp/contests/abc485/tasks/abc485_f)
-
 :::info[問題]
 料金 $c_i$、価値 $v_i$ の商品が $N$ 個ある. 橋を $j$ 回渡ると商品 $i$ の料金は $\max(0,c_i-j)$ になる.
 $j=0,\ldots,M$ のそれぞれについて、合計料金 $M$ 以下で購入できる商品の価値の総和の最大値を求めよ. 各商品は 1 個しか買えない.

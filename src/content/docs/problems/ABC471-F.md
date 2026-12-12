@@ -5,8 +5,6 @@ title: ABC471 F - Concat (maximize)
 problem: https://atcoder.jp/contests/abc471/tasks/abc471_f
 uses: [string/lexicographical-order]
 ---
-[問題](https://atcoder.jp/contests/abc471/tasks/abc471_f)
-
 ## 問題
 
 数字からなる $N$ 個の文字列 $S_1,\dots,S_N$ から、ちょうど $K$ 個を選んで好きな順に連結する. 連結した文字列を（先頭の 0 を無視して）十進数の整数とみたときの最大値を求めよ.

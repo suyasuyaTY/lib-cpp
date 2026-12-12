@@ -5,8 +5,6 @@ title: ABC210 F - Coprime Solitaire
 problem: https://atcoder.jp/contests/abc210/tasks/abc210_f
 uses: [graph/two-sat]
 ---
-[問題](https://atcoder.jp/contests/abc210/tasks/abc210_f)
-
 ## 問題
 
 $N$ 枚のカードがあり、カード $i$ の表には $A_i$、裏には $B_i$ が書かれている.

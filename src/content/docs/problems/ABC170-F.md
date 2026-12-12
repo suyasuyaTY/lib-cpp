@@ -5,8 +5,6 @@ title: ABC170 F - Pond Skater
 status: verified 
 problem: https://atcoder.jp/contests/abc170/tasks/abc170_f
 ---
-[問題](https://atcoder.jp/contests/abc170/tasks/abc170_f)
-
 :::info[問題]
 $H \times W$ のグリッドがあり、各マスは水（`.`）か蓮の葉（`@`）である.
 1 回水をかくと、上下左右のどれか 1 方向に $1$ マス以上 $K$ マス以下進む. グリッドの外に出たり、蓮の葉のあるマスを通過したり、蓮の葉のあるマスに止まったりはできない.

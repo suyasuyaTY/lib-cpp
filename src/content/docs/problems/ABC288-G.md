@@ -5,8 +5,6 @@ title: ABC288 G - 3^N Minesweeper
 problem: https://atcoder.jp/contests/abc288/tasks/abc288_g
 uses: [bitwise/subset-transform]
 ---
-[問題](https://atcoder.jp/contests/abc288/tasks/abc288_g)
-
 ## 問題
 
 マス $0, 1, \dots, 3^N - 1$ の各マスに爆弾が $0$ 個か $1$ 個ある.

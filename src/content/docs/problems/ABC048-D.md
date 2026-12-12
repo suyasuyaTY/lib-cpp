@@ -5,8 +5,6 @@ title: ABC048 D - An Ordinary Game
 problem: https://atcoder.jp/contests/abc048/tasks/arc064_b
 uses: [game/winning-strategy]
 ---
-[問題](https://atcoder.jp/contests/abc048/tasks/arc064_b)
-
 ## 問題
 
 隣り合う文字が等しくない文字列 $s$ がある. 2 人が交互に、$s$ の両端以外の文字を 1 つ取り除く. ただし取り除いた結果、等しい文字が隣り合ってはいけない. 取り除けなくなった人が負け. 先手と後手のどちらが勝つか求めよ.

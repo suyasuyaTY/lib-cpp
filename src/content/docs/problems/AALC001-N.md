@@ -5,8 +5,6 @@ title: AALC001 N - 九九
 problem: https://atcoder.jp/contests/aalc001/tasks/aalc001_n
 uses: [data-structure/segment-tree]
 ---
-[問題](https://atcoder.jp/contests/aalc001/tasks/aalc001_n)
-
 ## 問題
 
 $N \times N$ のグリッドがあり、マス $(i, j)$ $(1 \le i, j \le N)$ の値ははじめ $i \cdot j$ である.

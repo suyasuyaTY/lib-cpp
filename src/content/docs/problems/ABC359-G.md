@@ -5,8 +5,6 @@ title: ABC359 G - Sum of Tree Distance
 problem: https://atcoder.jp/contests/abc359/tasks/abc359_g
 uses: [graph/centroid-decomposition]
 ---
-[問題](https://atcoder.jp/contests/abc359/tasks/abc359_g)
-
 ## 問題
 
 $N$ 頂点の木があり、頂点 $i$ には整数 $A_i$ が書かれている. 頂点 $i, j$ の距離（パスの辺数）を $d(i, j)$ とするとき、

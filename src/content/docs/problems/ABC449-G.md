@@ -6,8 +6,6 @@ status: verified
 problem: https://atcoder.jp/contests/abc449/tasks/abc449_g
 uses: [fps/formal-power-series, math/combinatorial-identities]
 ---
-[問題](https://atcoder.jp/contests/abc449/tasks/abc449_g)
-
 ## 問題
 
 $d$ 桁のレピュニットを $R_d = \sum_{i=0}^{d-1} 10^i = (10^d - 1) / 9$ とする.

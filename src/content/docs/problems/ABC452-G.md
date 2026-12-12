@@ -6,7 +6,7 @@ problem: https://atcoder.jp/contests/abc452/tasks/abc452_g
 submission: https://atcoder.jp/contests/abc452/submissions/81204895
 uses: [string/compressed-suffix-tree]
 ---
-[問題](https://atcoder.jp/contests/abc452/tasks/abc452_g) / [提出コード](https://atcoder.jp/contests/abc452/submissions/81204895)
+[提出コード](https://atcoder.jp/contests/abc452/submissions/81204895)
 
 ## 問題
 

@@ -5,8 +5,6 @@ title: ABC246 E - Bishop 2
 status: verified
 problem: https://atcoder.jp/contests/abc246/tasks/abc246_e
 ---
-[問題](https://atcoder.jp/contests/abc246/tasks/abc246_e)
-
 :::info[問題]
 $N \times N$ の盤面があり、各マスは空（`.`）かポーン（`#`）である.
 ビショップは 1 手で、斜め 4 方向のどれか 1 つに 1 マス以上進む. 盤外に出たり、ポーンのあるマスを通過したり、ポーンのあるマスに止まったりはできない.

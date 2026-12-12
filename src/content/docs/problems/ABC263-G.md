@@ -6,8 +6,6 @@ problem: https://atcoder.jp/contests/abc263/tasks/abc263_g
 status: verified
 uses: [flow/max-flow, flow/bipartite-matching]
 ---
-[問題](https://atcoder.jp/contests/abc263/tasks/abc263_g)
-
 ## 問題
 
 黒板に整数が書かれている. $i = 1, \dots, N$ について、値 $A_i$ の整数が $B_i$ 個ある（$A_i$ は相異なる）.

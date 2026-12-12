@@ -1,5 +1,6 @@
 ---
 // Starlight の PageTitle を上書きして、タイトルの下に確認状態を表示する.
+// 問題ページ（frontmatter に problem があるページ）ではタイトルを問題へのリンクにする.
 // トップページではタイトルを出さない.
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { STATUS_INFO, hasStatus, isTopPage } from '../lib/status';
@@ -7,9 +8,19 @@ import { STATUS_INFO, hasStatus, isTopPage } from '../lib/status';
 const { entry } = Astro.locals.starlightRoute;
 const status = hasStatus(entry) ? STATUS_INFO[entry.data.status] : undefined;
 const isTop = isTopPage(entry);
+const problem = entry.data.problem;
 ---
 
-{!isTop && <Default />}
+{
+	!isTop &&
+		(problem ? (
+			<h1 id="_top" class="problem-title">
+				<a href={problem}>{entry.data.title}</a>
+			</h1>
+		) : (
+			<Default />
+		))
+}
 {
 	status && (
 		<p class="page-status" data-status={entry.data.status}>
@@ -23,6 +34,22 @@ const isTop = isTopPage(entry);
 		margin: 0.5rem 0 0;
 		font-size: var(--sl-text-sm);
 		color: var(--sl-color-gray-2);
+	}
+	.problem-title {
+		margin-top: 1rem;
+		font-size: var(--sl-text-h1);
+		line-height: var(--sl-line-height-headings);
+		font-weight: 600;
+	}
+	.problem-title a {
+		color: var(--sl-color-white);
+		text-decoration: underline;
+		text-decoration-color: var(--sl-color-gray-4);
+		text-underline-offset: 0.2em;
+	}
+	.problem-title a:hover {
+		color: var(--sl-color-text-accent);
+		text-decoration-color: currentColor;
 	}
 </style>
 

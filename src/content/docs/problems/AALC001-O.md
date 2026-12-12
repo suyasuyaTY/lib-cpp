@@ -5,8 +5,6 @@ title: AALC001 O - 最小値
 problem: https://atcoder.jp/contests/aalc001/tasks/aalc001_o
 uses: [data-structure/segment-tree]
 ---
-[問題](https://atcoder.jp/contests/aalc001/tasks/aalc001_o)
-
 ## 問題
 
 非負整数列 $A = (A_1, \dots, A_N)$ が与えられる. $Q$ 個のクエリ $(l, r)$ それぞれについて

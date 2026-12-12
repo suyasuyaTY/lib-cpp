@@ -5,8 +5,6 @@ title: ABC209 E - Shiritori
 problem: https://atcoder.jp/contests/abc209/tasks/abc209_e
 uses: [game/winning-strategy]
 ---
-[問題](https://atcoder.jp/contests/abc209/tasks/abc209_e)
-
 ## 問題
 
 $N$ 個の単語 $s_1, \dots, s_N$ がある. 高橋君と青木君が交互に、直前の単語の末尾 3 文字と先頭 3 文字が一致する単語を言う（大文字と小文字は区別する）. 同じ単語を何度言ってもよい. 単語を言えなくなった人が負け.

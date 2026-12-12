@@ -5,8 +5,6 @@ title: ABC278 G - Generalized Subtraction Game
 problem: https://atcoder.jp/contests/abc278/tasks/abc278_g
 uses: [game/winning-strategy, game/nim]
 ---
-[問題](https://atcoder.jp/contests/abc278/tasks/abc278_g)
-
 ## 問題
 
 インタラクティブ問題. $1$ から $N$ の番号が付いたカードが一列に並んでいる.

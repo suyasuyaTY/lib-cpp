@@ -5,8 +5,6 @@ title: ABC334 G - Christmas Color Grid 2
 problem: https://atcoder.jp/contests/abc334/tasks/abc334_g
 uses: [data-structure/rollback-union-find, graph/lowlink]
 ---
-[問題](https://atcoder.jp/contests/abc334/tasks/abc334_g)
-
 ## 問題
 
 $H \times W$ のグリッドの各マスは赤（`.`）か緑（`#`）である.

@@ -7,7 +7,7 @@ submission: https://atcoder.jp/contests/abc342/submissions/78663136
 uses: [data-structure/dual-segment-tree]
 status: verified
 ---
-[問題](https://atcoder.jp/contests/abc342/tasks/abc342_g) / [提出コード](https://atcoder.jp/contests/abc342/submissions/78663136)
+[提出コード](https://atcoder.jp/contests/abc342/submissions/78663136)
 
 ## 問題
 

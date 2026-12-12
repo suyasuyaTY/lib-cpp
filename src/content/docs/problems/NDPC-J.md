@@ -5,8 +5,6 @@ problemCategory: digit-dp
 problem: https://atcoder.jp/contests/ndpc/tasks/ndpc2026_j
 uses: [dp/knapsack, dp/lsb-first-digit-dp]
 ---
-[問題](https://atcoder.jp/contests/ndpc/tasks/ndpc2026_j)
-
 :::info[問題]
 正整数列 $A$ と正整数 $S,T$ が与えられる. $\sum_i c_i=S$、$\sum_i A_i c_i=T$ を同時に満たす非負整数列 $C$ の個数を $998244353$ で割った余りを求めよ.
 
