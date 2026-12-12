@@ -11,6 +11,8 @@ export interface DocIndex {
 let cache: Promise<DocIndex> | undefined;
 
 export function getDocIndex(): Promise<DocIndex> {
+	// 開発中は記事の追加や frontmatter の変更をリクエストごとに反映する。
+	if (import.meta.env.DEV) return build();
 	cache ??= build();
 	return cache;
 }

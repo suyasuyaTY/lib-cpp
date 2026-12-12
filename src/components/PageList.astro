@@ -11,11 +11,9 @@ const groups = new Map<string, Doc[]>(Object.keys(CATEGORY_LABELS).map((c) => [c
 for (const d of byId.values()) {
 	if (!hasStatus(d) || d.id.startsWith('problems/') !== problems) continue;
 	const category = problems ? d.data.problemCategory : d.id.split('/')[0];
-	const list = category && groups.get(category);
-	if (!list || (problems && !d.data.description)) {
-		throw new Error(`${d.id} の分野または概要を確認してください`);
-	}
-	list.push(d);
+	const key = category && groups.has(category) ? category : 'uncategorized';
+	if (!groups.has(key)) groups.set(key, []);
+	groups.get(key)!.push(d);
 }
 const orderOf = (d: Doc) => d.data.sidebar.order ?? Infinity;
 for (const list of groups.values()) {
@@ -38,14 +36,14 @@ const name = problems ? '問題' : 'ライブラリ';
 	<p role="status"></p>
 	{[...groups].filter(([, list]) => list.length).map(([category, list]) => (
 		<section>
-			<h3><span>{CATEGORY_LABELS[category]}</span> <small>{list.length} 件</small></h3>
+			<h3><span>{CATEGORY_LABELS[category] ?? '未分類'}</span> <small>{list.length} 件</small></h3>
 			<ul>
 				{list.map(d => (
 					<li data-status={d.data.status} data-keywords={keywords(d)}>
 						<span title={STATUS_INFO[d.data.status].label}>{STATUS_INFO[d.data.status].icon}</span>
 						<a href={docHref(d.id)}>
 							{d.data.title}
-							{problems && <span class="description" title={d.data.description}>{d.data.description}</span>}
+							{problems && d.data.description && <span class="description" title={d.data.description}>{d.data.description}</span>}
 						</a>
 					</li>
 				))}
