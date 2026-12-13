@@ -27,105 +27,188 @@ AND と OR は桁をまたがず、各マスには任意の 64 ビット列を�
 
 行全体が固定される条件は $S_i\ne u_i$、列全体が固定される条件は $T_j\ne v_j$ である. 固定値が交点で食い違えば解はない.
 
-## 未確定の長方形を埋める
+## 未確定のマスを埋める
 
-全体を固定されなかった行の一覧を $R$、列の一覧を $C$ とする. 未確定のマスはちょうど $R\times C$ である. $H=|R|, W=|C|$ とおく.
+行全体を固定しなかった行番号を `rows` に、列全体を固定しなかった列番号を `cols` に並べる. 行数を $H$、列数を $W$ とすると、未確定のマスは `rows` と `cols` の交点にある $H\times W$ マスである. $H=0$ または $W=0$ なら埋めるマスはない.
 
-**$H,W\ge 2$ なら市松模様にする.** 一覧の添字を $0$ 始まりとして、$(R_p,C_q)$ に $(p+q)\bmod 2$ を書く. 各行・各列に $0,1$ が両方現れるので、目標がどちらでもよい. 元の行番号や列番号で交互にすると、例えば $R=(0,2)$ では同じ偶奇の行が並んでしまう.
+### $H=1$ または $W=1$ のとき
 
-**$H=1$ なら列の条件を先に見る.** 唯一の行を $i$ とする. 各 $j\in C$ について、列 $j$ の固定済みのマスに $v_j$ がなければ、$(i,j)$ には必ず $v_j$ を書く. すでに $v_j$ があれば自由に選べるので、行 $i$ が欲しい $u_i$ を書く.
+**未確定のマスが 1 個しかない行・列の条件を優先する.**
 
-例えば行が $1$ を必要とし、3 列の要求がすべて $0$ だとする. うち 1 列だけ固定済みの $0$ を持つなら、自由な 1 マスに $1$ を書けばよい. 全列に機械的に $0$ を書くと行の条件を満たせない.
+$H=1$ のとき、`rows` に入っている行番号を $i$ とする. `cols` に入っている各列 $j$ には、未確定のマスが $(i,j)$ しかない. そこで、列 $j$ の条件をすでに満たしているか調べる.
 
-**$W=1$ なら行と列を入れ替える.** $H=W=1$ は $H=1$ の手順で処理できる. $H=0$ または $W=0$ なら書き込むマスはない.
+- 列 $j$ に $v_j$ があるなら、$(i,j)$ には行 $i$ の条件を満たすように $u_i$ を書く.
+- 列 $j$ に $v_j$ がないなら、列 $j$ の条件を満たすために $(i,j)$ に $v_j$ を書くしかない.
 
-最後に全行・全列の AND または OR を計算し直す. 目標と違えば $-1$ を出力する.
+$W=1$ のとき、`cols` に入っている列番号を $j$ とする. 今度は `rows` に入っている各行 $i$ の条件をすでに満たしているか調べる.
+
+- 行 $i$ に $u_i$ があるなら、$(i,j)$ には列 $j$ の条件を満たすように $v_j$ を書く.
+- 行 $i$ に $u_i$ がないなら、行 $i$ の条件を満たすために $(i,j)$ に $u_i$ を書くしかない.
+
+$H=W=1$ のときは $H=1$ の手順を使う.
+
+### $H\ge 2$ かつ $W\ge 2$ のとき
+
+未確定の行・列の条件は「$0$ が少なくとも 1 個ある」か「$1$ が少なくとも 1 個ある」のどちらかである. 各行・各列に $0,1$ が少なくとも 1 個ずつあれば、どちらの条件も満たせる.
+
+そこで、未確定のマスだけを取り出して**市松模様**に埋める. `A[rows[i]][cols[j]]` に `(i + j) % 2` を書けば、縦にも横にも $0,1$ が交互に並ぶ. 元の行番号・列番号は連続するとは限らないので、`rows` と `cols` の添字を使う.
+
+## 答えの確認
+
+64 ビット分の行列を合成した後、全行・全列の AND または OR を計算し直す. 目標と異なる行・列があれば $-1$ を出力する.
 
 <details><summary>証明</summary>
 
-固定されたマスはどの解でも同じ値をとる. $H,W\ge 2$ では市松模様で全条件が成立する. $H=1$ では列の要求を優先しても行 $i$ が満たせない場合、自由なマスは 1 つもなく、行 $i$ の全マスが $1-u_i$ に強制されている. よって解はない. $W=1$ でも同様であり、未確定のマスがなければ判定対象は唯一の候補である.
+固定値が交点で食い違えば解はない. 固定値に矛盾がなく、未確定のマスがなければ、候補は 1 通りしかない.
 
-各ビットの構築が成功した場合、64 個の行列を合成すると全行・全列の演算結果が全桁で目標と一致する.
+$H=1$ のとき、各列の条件は必ず満たせる. 行 $i$ の条件を満たせなかったとすると、$u_i$ を自由に書けるマスが 1 個もなかったことになる. 行 $i$ の全マスが $1-u_i$ に強制されるため、解はない. $W=1$ の場合も行と列を入れ替えて同様に示せる.
+
+$H,W\ge 2$ なら市松模様で未確定の全行・全列の条件を満たせる. よって解が存在する限り各ビットの構築は成功し、合成した行列も条件を満たす.
 
 </details>
 
 ## コード
 
-`a` は第 $b$ ビットの行列で、未確定を `-1` とする. `row` と `col` には固定済みのマスに目標値があるかを記録する. `ans` には検査を通ったビットを立てていく. 第 63 ビットも扱うので、入力と答えには `ull` を使う.
+`A[i][j]` はマス $(i,j)$ の第 $b$ ビットを表し（`bit` が $b$）、未確定なら `-1` とする. $H=1$ または $W=1$ の場合は、列または行を走査して目標値が見つかれば `ok` を `true` にする.
+
+`A[i][j]` が $1$ なら `ans[i][j]` の第 $b$ ビットを立てる. 固定した行の値を列の値で上書きしても、矛盾があれば最後に `row` と `col` を $U_i,V_i$ と比較するときに検出できる.
 
 時間計算量は $O(64N^2)$、空間計算量は $O(N^2)$.
 
 ```cpp title="ABC164-F.cpp"
 int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
+  int N;
+  cin >> N;
 
-    int n;
-    cin >> n;
-    vector<int> s(n), t(n);
-    vector<ull> U(n), V(n);
-    for (auto& x : s) cin >> x;
-    for (auto& x : t) cin >> x;
-    for (auto& x : U) cin >> x;
-    for (auto& x : V) cin >> x;
+  vector<int> S(N), T(N);
+  vector<ull> U(N), V(N);
 
-    vector ans(n, vector<ull>(n));
-    auto solve = [&](int b) -> bool {
-        vector<int> u(n), v(n), R, C;
-        for (int i = 0; i < n; ++i) {
-            u[i] = (U[i] >> b) & 1;
-            v[i] = (V[i] >> b) & 1;
-            if (s[i] == u[i]) R.push_back(i);
-            if (t[i] == v[i]) C.push_back(i);
-        }
+  for (auto& x : S) cin >> x;
+  for (auto& x : T) cin >> x;
+  for (auto& x : U) cin >> x;
+  for (auto& x : V) cin >> x;
 
-        vector a(n, vector<int>(n, -1));
-        vector<int> row(n), col(n);
-        for (int i = 0; i < n; ++i) {
-            for (int j = 0; j < n; ++j) {
-                int& x = a[i][j];
-                if (s[i] != u[i]) x = u[i];
-                if (t[j] != v[j]) {
-                    if (x != -1 && x != v[j]) return false;
-                    x = v[j];
-                }
-                row[i] |= (x == u[i]);
-                col[j] |= (x == v[j]);
-            }
-        }
+  vector<vector<ull>> ans(N, vector<ull>(N, 0));
+  for (int bit = 0; bit < 64; bit++) {
+    vector<int> u(N), v(N);
 
-        int h = R.size(), w = C.size();
-        for (int p = 0; p < h; ++p) {
-            for (int q = 0; q < w; ++q) {
-                int i = R[p], j = C[q];
-                if (h == 1) a[i][j] = col[j] ? u[i] : v[j];
-                else if (w == 1) a[i][j] = row[i] ? v[j] : u[i];
-                else a[i][j] = (p + q) % 2;
-            }
-        }
-
-        for (int i = 0; i < n; ++i) {
-            int x = 1 - s[i], y = 1 - t[i];
-            for (int j = 0; j < n; ++j) {
-                x = s[i] ? (x | a[i][j]) : (x & a[i][j]);
-                y = t[i] ? (y | a[j][i]) : (y & a[j][i]);
-            }
-            if (x != u[i] || y != v[i]) return false;
-        }
-        for (int i = 0; i < n; ++i)
-            for (int j = 0; j < n; ++j)
-                ans[i][j] |= ull(a[i][j]) << b;
-        return true;
-    };
-
-    for (int b = 0; b < 64; ++b) {
-        if (!solve(b)) {
-            cout << -1 << '\n';
-            return 0;
-        }
+    for (int i = 0; i < N; i++) {
+      u[i] = (U[i] >> bit) & 1ULL;
+      v[i] = (V[i] >> bit) & 1ULL;
     }
-    for (auto& r : ans)
-        for (int j = 0; j < n; ++j)
-            cout << r[j] << (j + 1 == n ? '\n' : ' ');
+
+    vector<vector<int>> A(N, vector<int>(N, -1));
+    vector<int> rows, cols;
+
+    // 矛盾が生じても最後に確認するので ok
+
+    // 確定する項: 論理積 -> 1, 論理和 -> 0
+    // 確定する行を埋める
+    for (int i = 0; i < N; i++) {
+      if (S[i] != u[i]) {
+        for (int j = 0; j < N; j++) {
+          A[i][j] = u[i];
+        }
+      } else {
+        rows.push_back(i);
+      }
+    }
+
+    // 確定する列を埋める
+    for (int j = 0; j < N; j++) {
+      if (T[j] != v[j]) {
+        for (int i = 0; i < N; i++) {
+          A[i][j] = v[j];
+        }
+      } else {
+        cols.push_back(j);
+      }
+    }
+
+    // 未確定の項
+    // 論理積 -> 0, 論理和 -> 1: 少なくとも一つの項がこれになっていたらいい
+
+    int H = rows.size(), W = cols.size();
+    if (H == 0 || W == 0) {
+      // 全て確認済み
+    } else if (H == 1) {
+      int i = rows[0];
+
+      for (int j : cols) {
+        // 列の条件をすでに満たしているか
+        bool ok = false;
+
+        for (int k = 0; k < N; k++) {
+          if (A[k][j] == v[j]) ok = true;
+        }
+
+        if (ok)
+          A[i][j] = u[i];
+        else
+          A[i][j] = v[j];
+      }
+    } else if (W == 1) {
+      int j = cols[0];
+
+      for (int i : rows) {
+        // 行の条件をすでに満たしているか
+        bool ok = false;
+
+        for (int k = 0; k < N; k++) {
+          if (A[i][k] == u[i]) ok = true;
+        }
+
+        if (ok)
+          A[i][j] = v[j];
+        else
+          A[i][j] = u[i];
+      }
+    } else {
+      // 各行, 各列が 0,1 をそれぞれ少なくとも一つ持てばいい
+      for (int i = 0; i < H; i++) {
+        for (int j = 0; j < W; j++) {
+          A[rows[i]][cols[j]] = (i + j) % 2;
+        }
+      }
+    }
+
+    // 答えに bit 番目を反映
+    for (int i = 0; i < N; i++) {
+      for (int j = 0; j < N; j++) {
+        if (A[i][j] == 1) {
+          ans[i][j] |= 1ULL << bit;
+        }
+      }
+    }
+  }
+
+  // 問題文の条件を満たすか確認
+  for (int i = 0; i < N; i++) {
+    ull row = ans[i][0];
+    ull col = ans[0][i];
+
+    for (int j = 1; j < N; j++) {
+      if (S[i] == 0)
+        row &= ans[i][j];
+      else
+        row |= ans[i][j];
+
+      if (T[i] == 0)
+        col &= ans[j][i];
+      else
+        col |= ans[j][i];
+    }
+
+    if (row != U[i] || col != V[i]) {
+      cout << -1 << '\n';
+      return 0;
+    }
+  }
+
+  for (int i = 0; i < N; i++) {
+    for (int j = 0; j < N; j++) {
+      cout << ans[i][j] << " \n"[j == N - 1];
+    }
+  }
 }
 ```
