@@ -77,6 +77,7 @@ export const PROBLEM_LABELS: Record<string, string> = {
 	'expected-value-linearity': '期待値の線形性',
 	'knapsack': 'ナップサック DP',
 	'digit-dp': '桁 DP',
+	'interval-dp': '区間 DP',
 	'floor-sum': 'floor_sum と二分探索',
 	'generating-function': '母関数と形式的冪級数',
 	'tensor-product': 'クロネッカー積と分割統治',
