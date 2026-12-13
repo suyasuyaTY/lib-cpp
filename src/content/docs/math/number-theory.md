@@ -1,7 +1,7 @@
 ---
 title: "整数論"
 sidebar:
-  order: 2
+  order: 1
 ---
 ## 拡張Euclidの互除法
 
