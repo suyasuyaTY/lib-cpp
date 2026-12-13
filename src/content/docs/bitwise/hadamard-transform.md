@@ -1,7 +1,7 @@
 ---
 title: "アダマール変換（XOR畳み込み）"
 sidebar:
-  order: 3
+  order: 4
 ---
 ## 1. 概要
 

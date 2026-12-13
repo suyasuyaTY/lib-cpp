@@ -1,7 +1,7 @@
 ---
 title: "XOR の最小化・最大化"
 sidebar:
-  order: 1
+  order: 2
 ---
 ## 1. 概要
 

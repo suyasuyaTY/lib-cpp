@@ -81,6 +81,7 @@ export const PROBLEM_LABELS: Record<string, string> = {
 	'floor-sum': 'floor_sum と二分探索',
 	'generating-function': '母関数と形式的冪級数',
 	'tensor-product': 'クロネッカー積と分割統治',
+	'bitwise': 'ビット演算',
 	'z-algorithm': 'Z アルゴリズム',
 	'suffix-tree': '接尾辞木',
 	'concatenation': '文字列の連結順の最適化',
