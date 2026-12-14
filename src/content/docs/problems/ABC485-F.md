@@ -3,7 +3,6 @@ title: ABC485 F - Big Bridge
 description: 割引回数を逆順にたどり、選んだ個数ごとに料金の更新を遅延する
 problemCategory: knapsack
 problem: https://atcoder.jp/contests/abc485/tasks/abc485_f
-uses: [dp/knapsack]
 ---
 :::info[問題]
 料金 $c_i$、価値 $v_i$ の商品が $N$ 個ある. 橋を $j$ 回渡ると商品 $i$ の料金は $\max(0,c_i-j)$ になる.
@@ -49,7 +48,7 @@ $$
 
 ## コード
 
-[ナップサック DP](../../dp/knapsack/) の `LazyKnapsack` を使う. `items[j]` は初期料金が $j$ の商品の価値の一覧、`free_value` は $F$ である. 答えは逆順に求めて `ans` に保存し、渡った回数の昇順で出力する.
+ナップサック DP を管理する `LazyKnapsack` を使う. `items[j]` は初期料金が $j$ の商品の価値の一覧、`free_value` は $F$ である. 答えは逆順に求めて `ans` に保存し、渡った回数の昇順で出力する.
 
 ```cpp title="ABC485-F.cpp"
 struct LazyKnapsack {

@@ -1,7 +1,7 @@
 ---
 title: "確率と期待値"
 sidebar:
-  order: 17
+  order: 18
 ---
 ## 1. 概要
 

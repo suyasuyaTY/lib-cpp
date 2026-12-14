@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 592" width="600" height="592" font-family="sans-serif" font-size="18" fill="#203145">
+  <defs>
+    <pattern id="grid" width="32" height="32" x="64" y="48" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#8393aa" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <style>
+    svg { --ink:#34445b; --red:#cd421e; --blue:#1767cf; --axis:#9050c4; --edge:#10845c; fill:var(--ink) }
+    @media (prefers-color-scheme:dark) {
+      svg { --ink:#d7e2f2; --red:#ff8968; --blue:#65b6ff; --axis:#c896ff; --edge:#41c995 }
+    }
+    .example { opacity:0; animation:show 6s step-end var(--delay) infinite }
+    .route { stroke-width:6; fill:none; stroke-linejoin:round; stroke-linecap:round }
+    .red { stroke:var(--red) }
+    .blue { stroke:var(--blue) }
+    @keyframes show { 0% {opacity:1} 25%,100% {opacity:0} }
+    @media (prefers-reduced-motion:reduce) {
+      .example { animation:none }
+      .repeat { opacity:1 }
+    }
+  </style>
+  <path d="M64 432V48H448Z" fill="#ee6241" fill-opacity=".09"/>
+  <rect x="64" y="48" width="480" height="448" fill="url(#grid)" stroke="#8093ad" opacity=".45"/>
+  <g fill="none" stroke-width="2.5">
+    <path d="M64 432L448 48" stroke="var(--edge)"/>
+    <path d="M64 400L416 48" stroke="var(--axis)" stroke-dasharray="7 5"/>
+    <path d="M64 26V496H570" stroke="var(--ink)"/>
+    <path d="M256 80L384 208" stroke="#778498" stroke-dasharray="3 5" stroke-width="1.5"/>
+  </g>
+  <path d="M58 30L64 18L70 30M566 490L578 496L566 502" fill="var(--ink)"/>
+  <g class="example" style="--delay:0s">
+    <path class="route" stroke="var(--ink)" d="M64 496h32v-32v-32h32v-32h32v-32v-32v-32"/>
+    <path class="route red" d="M160 304h32h32v-32h32h32v-32h32h32v-32h32"/>
+    <path class="route blue" d="M160 304v-32v-32h32v-32v-32h32v-32v-32h32v-32"/>
+    <circle cx="160" cy="304" r="8" fill="var(--axis)"/>
+    <text x="135" y="296" font-family="serif" font-style="italic" font-size="22" fill="var(--axis)">P</text>
+    <text x="300" y="574" text-anchor="middle">境界に戻ってから右へ進む</text>
+  </g>
+  <g class="example" style="--delay:1.5s">
+    <path class="route" stroke="var(--ink)" d="M64 496h32h32v-32v-32h32v-32h32v-32v-32v-32v-32"/>
+    <path class="route red" d="M192 272v-32v-32h32h32h32h32h32h32"/>
+    <path class="route blue" d="M192 272h32h32v-32v-32v-32v-32v-32v-32"/>
+    <circle cx="192" cy="272" r="8" fill="var(--axis)"/>
+    <text x="167" y="264" font-family="serif" font-style="italic" font-size="22" fill="var(--axis)">P</text>
+    <text x="300" y="574" text-anchor="middle">違反領域の奥まで進む</text>
+  </g>
+  <g class="example" style="--delay:3s">
+    <path class="route" stroke="var(--ink)" d="M64 496h32v-32h32v-32v-32v-32v-32"/>
+    <path class="route red" d="M128 336h32h32v-32v-32h32h32h32h32v-32v-32h32h32"/>
+    <path class="route blue" d="M128 336v-32v-32h32h32v-32v-32v-32v-32h32h32v-32v-32"/>
+    <circle cx="128" cy="336" r="8" fill="var(--axis)"/>
+    <text x="103" y="328" font-family="serif" font-style="italic" font-size="22" fill="var(--axis)">P</text>
+    <text x="300" y="574" text-anchor="middle">境界に戻り、再び違反する</text>
+  </g>
+  <g class="example repeat" style="--delay:4.5s">
+    <path class="route" stroke="var(--ink)" d="M64 496h32v-32v-32v-32v-32"/>
+    <path class="route red" d="M96 368h32h32v-32v-32h32h32v-32v-32h32v-32h32h32h32h32"/>
+    <path class="route blue" d="M96 368v-32v-32h32h32v-32v-32h32h32v-32h32v-32v-32v-32v-32"/>
+    <circle cx="96" cy="368" r="8" fill="var(--axis)"/>
+    <text x="71" y="360" font-family="serif" font-style="italic" font-size="22" fill="var(--axis)">P</text>
+    <text x="300" y="574" text-anchor="middle">違反領域に何度も入る</text>
+  </g>
+  <circle cx="384" cy="208" r="7" fill="var(--red)"/>
+  <circle cx="256" cy="80" r="7" fill="var(--blue)"/>
+  <g font-family="Georgia,serif" font-style="italic" font-size="21">
+    <text x="38" y="518">O</text><text x="574" y="520">x</text><text x="40" y="30">y</text>
+    <text x="396" y="216" fill="var(--red)">Q (N, M)</text>
+    <text x="75" y="69" fill="var(--blue)">Q′ (M−K−1, N+K+1)</text>
+    <text x="427" y="43" fill="var(--axis)">y = x + K + 1</text>
+    <text x="452" y="72" fill="var(--edge)">y = x + K</text>
+  </g>
+  <g font-weight="bold" font-size="17">
+    <text x="48" y="547">共通の経路</text>
+    <text x="208" y="547" fill="var(--red)">違反する経路</text>
+    <text x="402" y="547" fill="var(--blue)">反射後の経路</text>
+  </g>
+</svg>
