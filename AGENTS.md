@@ -54,6 +54,7 @@ Astro + Starlight で作る競技プログラミングのアルゴリズムノ�
 
 ## Markdown
 
+- 主張は `:::note[主張]` のボックスに書く.
 - 証明は折りたたむ. `.mdx` では `src/components/Proof.astro` を使う（`import Proof from '../../../components/Proof.astro';` を frontmatter の直後に置き、`<Proof>` と `</Proof>` の内側の前後に空行を入れる）. `.md` では `<details><summary>証明</summary> … </details>` で書く.
 - `.mdx` では数式・コードの外に `{` `}` `<` を書かない（JSX として解釈される）.
 
