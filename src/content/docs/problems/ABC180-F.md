@@ -1,5 +1,6 @@
 ---
 title: ABC180 F - Unbranched
+status: verified
 description: 次数が 2 以下で最大連結成分のサイズが L の多重グラフを数える
 problem: https://atcoder.jp/contests/abc180/tasks/abc180_f
 problemCategory: graph-counting
@@ -74,10 +75,6 @@ $\mathrm{dp}_B[i][j]$ を, 最小ラベルのルールでグループを順に�
 1. 未使用の最小ラベルの頂点を入れ, ほかの $k-1$ 頂点を $N-i-1$ 頂点から選ぶ.
 2. 選んだ $k$ 頂点に表 1 の形を 1 つ作る. 辺を $e$ 本張る方法が $w$ 通りある.
 
-例えば $N=6$, $i=2$ でサイズ $3$ の鎖を追加する場合を考える.
-未使用の頂点が $\{2,3,5,6\}$ なら頂点 $2$ を, $\{3,4,5,6\}$ なら頂点 $3$ を必ず入れる.
-どちらも頂点の選び方は $\binom{3}{2}=3$ 通り, 鎖の作り方は $3!/2=3$ 通りなので, $\mathrm{dp}_B[5][j+2]$ に $9\mathrm{dp}_B[2][j]$ を足す.
-
 一般に, グループを追加する方法の数は未使用のラベルの集合が違っても $N-i$ が同じなら変わらない.
 したがって使用済みの頂点集合を記録せず, $1\le k\le\min(B,N-i)$ かつ $j+e\le M$ を満たす表 1 の各形について
 
@@ -100,42 +97,48 @@ $$
 
 `solve(b)` で上限 $B$ を固定し, `dp[i][j]` に $\mathrm{dp}_B[i][j]$ を持つ.
 `ways` は頂点の選び方, `path` と `cycle` はそれぞれ鎖と閉路を追加する方法の数を表す.
-サイズ $1$ の閉路は禁止なので `cycle` を $0$ にする.
 時間計算量は $O(N^2+NML)$, 空間計算量は $O(N^2+NM)$.
 
 ```cpp title="ABC180-F.cpp"
+using mint = modint1000000007;
+
 int main() {
-    using mint = modint1000000007;
-    int n, m, l;
-    cin >> n >> m >> l;
-    vector c(n + 1, vector<mint>(n + 1));
-    vector<mint> fact(n + 1, 1);
-    c[0][0] = 1;
-    for (int i = 1; i <= n; ++i) {
-        fact[i] = fact[i - 1] * i;
-        c[i][0] = 1;
-        for (int k = 1; k <= i; ++k)
-            c[i][k] = c[i - 1][k - 1] + c[i - 1][k];
-    }
-    auto solve = [&](int b) {
-        vector dp(n + 1, vector<mint>(m + 1));
-        dp[0][0] = 1;
-        for (int i = 0; i < n; ++i) {
-            for (int k = 1; k <= min(b, n - i); ++k) {
-                mint ways = c[n - i - 1][k - 1];
-                mint path = ways * (k == 1 ? mint(1) : fact[k] / 2);
-                mint cycle = 0;
-                if (k == 2) cycle = ways;
-                if (k >= 3) cycle = ways * fact[k - 1] / 2;
-                for (int j = 0; j + k - 1 <= m; ++j) {
-                    dp[i + k][j + k - 1] += dp[i][j] * path;
-                    if (j + k <= m)
-                        dp[i + k][j + k] += dp[i][j] * cycle;
-                }
-            }
+  int N, M, L;
+  cin >> N >> M >> L;
+
+  vector C(N + 1, vector<mint>(N + 1));
+  vector<mint> fac(N + 1, 1);
+
+  C[0][0] = 1;
+  for (int i = 1; i <= N; ++i) {
+    fac[i] = fac[i - 1] * i;
+    C[i][0] = 1;
+    for (int k = 1; k <= i; ++k)
+      C[i][k] = C[i - 1][k - 1] + C[i - 1][k];
+  }
+
+  auto solve = [&](int b) {
+    vector dp(N + 1, vector<mint>(M + 1));
+    dp[0][0] = 1;
+    for (int i = 0; i < N; ++i) {
+      for (int k = 1; k <= min(b, N - i); ++k) {
+        mint ways = C[N - i - 1][k - 1];
+        mint path = ways * (k == 1 ? mint(1) : fac[k] / 2);
+        mint cycle = 0;
+        if (k == 2) cycle = ways;
+        if (k >= 3) cycle = ways * fac[k - 1] / 2;
+
+        for (int j = 0; j + k - 1 <= M; ++j) {
+          dp[i + k][j + k - 1] += dp[i][j] * path;
         }
-        return dp[n][m];
-    };
-    cout << (solve(l) - solve(l - 1)).val() << '\n';
+        for (int j = 0; j + k <= M; ++j) {
+          dp[i + k][j + k] += dp[i][j] * cycle;
+        }
+      }
+    }
+    return dp[N][M];
+  };
+
+  cout << (solve(L) - solve(L - 1)).val() << '\n';
 }
 ```
