@@ -23,6 +23,9 @@ async function build(): Promise<DocIndex> {
 	const usedBy = new Map<string, Doc[]>();
 
 	for (const doc of docs) {
+		if (doc.id.startsWith('problems/') && !doc.data.problem) {
+			throw new Error(`${doc.id}: 問題ページには problem が必要です`);
+		}
 		for (const ref of doc.data.uses) {
 			const lib = byId.get(ref.id);
 			if (!lib) continue;

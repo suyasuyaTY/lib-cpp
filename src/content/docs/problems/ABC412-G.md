@@ -3,7 +3,6 @@ problemCategory: matroid-parity
 description: 各頂点の次数の上限と偶奇を守って選ぶ辺の本数を最小化する
 title: ABC412 G - Degree Harmony
 problem: https://atcoder.jp/contests/abc412/tasks/abc412_g
-submission: https://atcoder.jp/contests/abc412/submissions/80590750
 uses: [graph/matroid-parity, polynomial/lagrange-interpolation]
 ---
 ## 問題

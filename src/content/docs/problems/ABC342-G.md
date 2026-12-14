@@ -3,7 +3,6 @@ problemCategory: dual-segment-tree
 description: 区間 chmax と更新の取り消しを処理し、指定位置の値を答える
 title: ABC342 G - Retroactive Range Chmax
 problem: https://atcoder.jp/contests/abc342/tasks/abc342_g
-submission: https://atcoder.jp/contests/abc342/submissions/78663136
 uses: [data-structure/dual-segment-tree]
 status: verified
 ---

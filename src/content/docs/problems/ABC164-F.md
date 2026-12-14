@@ -1,5 +1,6 @@
 ---
 title: ABC164 F - I hate Matrix Construction
+description: 各行・各列の AND または OR が指定値になる行列を構築する
 problem: https://atcoder.jp/contests/abc164/tasks/abc164_f
 problemCategory: bitwise
 uses: [bitwise/basics]

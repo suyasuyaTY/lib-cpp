@@ -1,5 +1,6 @@
 ---
 title: ABC180 F - Unbranched
+description: 次数が 2 以下で最大連結成分のサイズが L の多重グラフを数える
 problem: https://atcoder.jp/contests/abc180/tasks/abc180_f
 problemCategory: graph-counting
 ---

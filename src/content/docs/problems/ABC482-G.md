@@ -3,7 +3,6 @@ problemCategory: matroid-parity
 description: 各頂点の次数の上限を守って選べる辺の最大本数を求める
 title: ABC482 G - Degree Harmony 2
 problem: https://atcoder.jp/contests/abc482/tasks/abc482_g
-submission: https://atcoder.jp/contests/abc482/submissions/80598371
 uses: [graph/matroid-parity, graph/matroid, linear-algebra/gaussian-elimination]
 ---
 ## 問題
