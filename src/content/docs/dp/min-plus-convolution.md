@@ -1,7 +1,7 @@
 ---
 title: "凸数列の min-plus 畳み込み"
 sidebar:
-  order: 11
+  order: 10
 ---
 ## 概要
 

@@ -68,6 +68,7 @@ export const PROBLEM_LABELS: Record<string, string> = {
 	'dijkstra': 'ダイクストラ法',
 	'zero-one-bfs': '0-1 BFS',
 	'centroid-decomposition': '重心分解',
+	'graph-counting': 'グラフの種類数',
 	'two-sat': '2-SAT',
 	'max-flow': '最大流',
 	'bounded-flow': '最小流量制限付きフロー',

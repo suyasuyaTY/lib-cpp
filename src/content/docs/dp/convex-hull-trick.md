@@ -1,7 +1,7 @@
 ---
 title: "Convex Hull Trick"
 sidebar:
-  order: 8
+  order: 7
 ---
 ## 概要
 

@@ -1,7 +1,7 @@
 ---
 title: "DP を FPS で考える"
 sidebar:
-  order: 13
+  order: 11
 ---
 ## 1. 概要
 

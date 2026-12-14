@@ -1,7 +1,7 @@
 ---
 title: "Slope Trick"
 sidebar:
-  order: 9
+  order: 8
 ---
 [Slope-Trick](https://ei1333.github.io/library/structure/others/slope-trick.hpp)
 

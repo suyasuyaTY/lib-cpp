@@ -1,7 +1,7 @@
 ---
 title: "区分線形関数を imos で加算する方法"
 sidebar:
-  order: 10
+  order: 9
 ---
 ## 概要
 
