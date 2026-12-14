@@ -12,7 +12,7 @@ Astro + Starlight で作る競技プログラミングのアルゴリズムノ�
 - 分野を追加したら `astro.config.mjs` の `categories` と `src/lib/docs.ts` の `CATEGORY_LABELS` にも追加する。
 - 問題ページは `src/content/docs/problems/<問題ID>.md`（例: `ABC412-G.md`）。
   - frontmatter に `title`（例: `ABC412 G - Degree Harmony`）、`problem`（問題の URL）、`description`（問題一覧に表示する空でない要約）を必ず書く。分類があれば `problemCategory`、関連する記事があれば `uses` を書く。問題へのリンクはページタイトルに自動で付くので、本文には書かない。提出コードのリンクも本文に載せない。
-  - 問題文の要約と制約は `:::info[問題]` のボックスに書く。
+  - 問題文の要約と制約は `:::note[問題]` のボックスに書く。
   - 解説の章立ては決めない。問題ごとに分かりやすい流れで書く。
   - 解説の最後に `## コード` を置き、コードの書き方（状態の持ち方、添字の付け方など）も説明してから提出できる形のコードを載せる。
   - アルゴリズムの記事に紐づかない問題は `uses` なしで単独のページにし、必要な手法の説明も問題ページの中に書く。
@@ -54,7 +54,10 @@ Astro + Starlight で作る競技プログラミングのアルゴリズムノ�
 
 ## Markdown
 
-- 主張は `:::note[主張]` のボックスに書く.
+- 解説記事・問題ページともに、内容に応じて Starlight のボックスを使い分ける。
+  - 問題は `:::note[問題]` を使う。
+  - 主張・定理・性質はそれぞれ `:::note[主張]`・`:::note[定理]`・`:::note[性質]` を使う。
+  - 注意は `:::caution` を使う。
 - 証明は折りたたむ. `.mdx` では `src/components/Proof.astro` を使う（`import Proof from '../../../components/Proof.astro';` を frontmatter の直後に置き、`<Proof>` と `</Proof>` の内側の前後に空行を入れる）. `.md` では `<details><summary>証明</summary> … </details>` で書く.
 - `.mdx` では数式・コードの外に `{` `}` `<` を書かない（JSX として解釈される）.
 
