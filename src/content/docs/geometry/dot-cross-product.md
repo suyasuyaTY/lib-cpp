@@ -257,6 +257,27 @@ $Q$ から伸ばした半直線を境界が横切るたびに、$Q$ のまわり
 
 凸多角形なら、連続する 3 頂点 $P_{i-1},P_i,P_{i+1}$ の ccw がすべて同じ符号になり、すべて正なら反時計回り、すべて負なら時計回りである. 凸でない多角形では ccw の符号が頂点ごとに変わるので、向きは $D$ の符号で判定する.
 
+### 5.3. コード
+
+[直線・線分・円](../../geometry/line-segment-circle/) の `point<T>`（3.2 節）を使う. 外積と $\operatorname{ccw}$（3 章・4 章）は `a.cross(b)`, `cross(A, B, C)`, `ccw(A, B, C)` として実装されている.
+
+- `area2(P)`: 符号付き面積の 2 倍 $D$. 反時計回りなら正、時計回りなら負. 面積は `abs(area2(P)) / 2`.
+- `is_ccw(P)`: 頂点が反時計回りに並んでいるか.
+
+```cpp title="polygon_area.cpp"
+// 符号付き面積の 2 倍. 反時計回りなら正
+template <class T>
+T area2(const vector<point<T>> &P) {
+  int n = P.size();
+  T res = 0;
+  for (int i = 1; i + 1 < n; i++) res += cross(P[0], P[i], P[i + 1]);
+  return res;
+}
+
+template <class T>
+bool is_ccw(const vector<point<T>> &P) { return area2(P) > 0; }
+```
+
 ## 6. 多角形の内部と外部
 
 ### 6.1. どちら側が内部か
@@ -385,43 +406,9 @@ $R$ が頂点を通る場合や、辺が $R$ に重なる場合に二重に数�
 
 計算量は $O(n)$ で、頂点の並びの向きによらず使える.
 
-## 7. 参考資料
+### 6.3. コード
 
-- [Dot product - Wikipedia](https://en.wikipedia.org/wiki/Dot_product)（内積の定義と図形的な意味）
-- [Oriented area of a triangle - cp-algorithms](https://cp-algorithms.com/geometry/oriented-triangle-area.html)（外積と符号付き面積）
-- [Finding area of simple polygon in O(N) - cp-algorithms](https://cp-algorithms.com/geometry/area-of-simple-polygon.html)（靴紐公式）
-- [Shoelace formula - Wikipedia](https://en.wikipedia.org/wiki/Shoelace_formula)（靴紐公式と符号付き面積）
-- [Point in polygon - Wikipedia](https://en.wikipedia.org/wiki/Point_in_polygon)（交差数と回転数による包含判定）
-- [ABC251 解説 - AtCoder](https://atcoder.jp/contests/abc251/editorial/3961)（凸多角形の包含条件）
-- [Point location in convex polygon - cp-algorithms](https://cp-algorithms.com/geometry/point-in-convex-polygon.html)（凸多角形の $O(\log n)$ 包含判定）
-- [AOJ CGL_1_C Counter-Clockwise](https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_C)（ccw の戻り値の付け方と検証）
-- [AOJ CGL_3_A Area](https://onlinejudge.u-aizu.ac.jp/problems/CGL_3_A)（多角形の面積の検証）
-- [AOJ CGL_3_C Polygon-Point Containment](https://onlinejudge.u-aizu.ac.jp/problems/CGL_3_C)（包含判定の検証）
-
-## 8. コード
-
-[直線・線分・円](../../geometry/line-segment-circle/) の `point<T>`（6.1 節）を使う. 外積と $\operatorname{ccw}$（3 章・4 章）は `a.cross(b)`, `cross(A, B, C)`, `ccw(A, B, C)` として実装されている.
-
-### 8.1. 多角形の面積と向き（5 章）
-
-- `area2(P)`: 符号付き面積の 2 倍 $D$. 反時計回りなら正、時計回りなら負. 面積は `abs(area2(P)) / 2`.
-- `is_ccw(P)`: 頂点が反時計回りに並んでいるか.
-
-```cpp title="polygon_area.cpp"
-// 符号付き面積の 2 倍. 反時計回りなら正
-template <class T>
-T area2(const vector<point<T>> &P) {
-  int n = P.size();
-  T res = 0;
-  for (int i = 1; i + 1 < n; i++) res += cross(P[0], P[i], P[i + 1]);
-  return res;
-}
-
-template <class T>
-bool is_ccw(const vector<point<T>> &P) { return area2(P) > 0; }
-```
-
-### 8.2. 点と多角形の包含判定（6 章）
+[直線・線分・円](../../geometry/line-segment-circle/) の `point<T>`（3.2 節）を使う. 外積と $\operatorname{ccw}$（3 章・4 章）は `a.cross(b)`, `cross(A, B, C)`, `ccw(A, B, C)` として実装されている.
 
 - `contains(P, Q)`: 単純多角形 $P$ に対する点 $Q$ の位置を `OUT` / `ON` / `IN` で返す. $P$ の向きはどちらでもよい.
 
@@ -442,3 +429,16 @@ int contains(const vector<point<T>> &P, const point<T> &Q) {
   return in ? IN : OUT;
 }
 ```
+
+## 7. 参考資料
+
+- [Dot product - Wikipedia](https://en.wikipedia.org/wiki/Dot_product)（内積の定義と図形的な意味）
+- [Oriented area of a triangle - cp-algorithms](https://cp-algorithms.com/geometry/oriented-triangle-area.html)（外積と符号付き面積）
+- [Finding area of simple polygon in O(N) - cp-algorithms](https://cp-algorithms.com/geometry/area-of-simple-polygon.html)（靴紐公式）
+- [Shoelace formula - Wikipedia](https://en.wikipedia.org/wiki/Shoelace_formula)（靴紐公式と符号付き面積）
+- [Point in polygon - Wikipedia](https://en.wikipedia.org/wiki/Point_in_polygon)（交差数と回転数による包含判定）
+- [ABC251 解説 - AtCoder](https://atcoder.jp/contests/abc251/editorial/3961)（凸多角形の包含条件）
+- [Point location in convex polygon - cp-algorithms](https://cp-algorithms.com/geometry/point-in-convex-polygon.html)（凸多角形の $O(\log n)$ 包含判定）
+- [AOJ CGL_1_C Counter-Clockwise](https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_C)（ccw の戻り値の付け方と検証）
+- [AOJ CGL_3_A Area](https://onlinejudge.u-aizu.ac.jp/problems/CGL_3_A)（多角形の面積の検証）
+- [AOJ CGL_3_C Polygon-Point Containment](https://onlinejudge.u-aizu.ac.jp/problems/CGL_3_C)（包含判定の検証）

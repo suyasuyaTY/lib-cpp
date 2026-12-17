@@ -89,7 +89,44 @@ $P$ から 1 手で行ける局面がすべて N 局面なら、手番の人が�
 
 </details>
 
-実装は 10.1 節にある.
+### 3.3. コード
+
+- `solve_game(n, edges)`: 頂点 $0, \dots, n-1$ と有向辺 `edges`（`{v, u}` は頂点 $v$ から $u$ へ 1 手で移れることを表す）のゲームを解く. 戻り値 `res[v]` は、頂点 $v$ で手番の人が勝つなら $1$、負けるなら $-1$、引き分けなら $0$. $O(n + |E|)$.
+- 同じ辺が複数あってもよい.
+
+```cpp title="solve_game.cpp"
+vector<int> solve_game(int n, const vector<pair<int, int>> &edges) {
+    vector<vector<int>> rev(n);
+    vector<int> deg(n, 0);  // 勝ちと決まっていない行き先の数
+    for (auto [v, u] : edges) {
+        rev[u].push_back(v);
+        deg[v]++;
+    }
+    vector<int> res(n, 0);
+    queue<int> q;
+    for (int v = 0; v < n; v++) {
+        if (deg[v] == 0) {
+            res[v] = -1;
+            q.push(v);
+        }
+    }
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        for (int v : rev[u]) {
+            if (res[v] != 0) continue;
+            if (res[u] == -1) {
+                res[v] = 1;  // 負けの局面へ移れる
+                q.push(v);
+            } else if (--deg[v] == 0) {
+                res[v] = -1;  // どこへ移っても相手の勝ち
+                q.push(v);
+            }
+        }
+    }
+    return res;
+}
+```
 
 ## 4. 手数の偶奇
 
@@ -349,44 +386,3 @@ $$
 - [Geography (game) - Wikipedia](https://en.wikipedia.org/wiki/Geography_(game))（無向グラフ上のコマ移動ゲームと最大マッチングによる判定）
 - A. S. Fraenkel, E. R. Scheinerman, D. Ullman, "Undirected edge geography", *Theoretical Computer Science* 112 (1993), 371–381.（無向グラフ上のコマ移動ゲームの勝敗とマッチングの関係）
 - E. R. Berlekamp, J. H. Conway, R. K. Guy, *Winning Ways for Your Mathematical Plays*, 2nd ed., A K Peters, 2001.（まねっこ戦略（Tweedledum–Tweedledee 戦略）、円形のコインのゲーム、板チョコを割るゲーム）
-
-## 10. コード
-
-### 10.1. 後退解析（3 章）
-
-- `solve_game(n, edges)`: 頂点 $0, \dots, n-1$ と有向辺 `edges`（`{v, u}` は頂点 $v$ から $u$ へ 1 手で移れることを表す）のゲームを解く. 戻り値 `res[v]` は、頂点 $v$ で手番の人が勝つなら $1$、負けるなら $-1$、引き分けなら $0$. $O(n + |E|)$.
-- 同じ辺が複数あってもよい.
-
-```cpp title="solve_game.cpp"
-vector<int> solve_game(int n, const vector<pair<int, int>> &edges) {
-    vector<vector<int>> rev(n);
-    vector<int> deg(n, 0);  // 勝ちと決まっていない行き先の数
-    for (auto [v, u] : edges) {
-        rev[u].push_back(v);
-        deg[v]++;
-    }
-    vector<int> res(n, 0);
-    queue<int> q;
-    for (int v = 0; v < n; v++) {
-        if (deg[v] == 0) {
-            res[v] = -1;
-            q.push(v);
-        }
-    }
-    while (!q.empty()) {
-        int u = q.front();
-        q.pop();
-        for (int v : rev[u]) {
-            if (res[v] != 0) continue;
-            if (res[u] == -1) {
-                res[v] = 1;  // 負けの局面へ移れる
-                q.push(v);
-            } else if (--deg[v] == 0) {
-                res[v] = -1;  // どこへ移っても相手の勝ち
-                q.push(v);
-            }
-        }
-    }
-    return res;
-}
-```

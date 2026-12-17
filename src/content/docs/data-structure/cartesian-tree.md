@@ -1,7 +1,7 @@
 ---
 title: "Cartesian Tree"
 sidebar:
-  order: 14
+  order: 15
 ---
 ## 1. 概要
 
@@ -73,35 +73,7 @@ $a_0, \dots, a_{i-1}$ の Cartesian Tree ができているとし、$a_i$ を追
 
 各頂点はスタックに 1 回積まれ、高々 1 回取り除かれる. 取り除く回数の合計は $N$ 以下なので、全体で $O(N)$ である.
 
-## 5. 部分木と区間
-
-:::note[問題]
-長さ $N$ の列 $a_0, \dots, a_{N-1}$ が与えられる. $a$ の Cartesian Tree の各頂点 $v$ について、$v$ の部分木の区間 $[l_v, r_v)$ を $O(N)$ 時間で求めよ.
-:::
-
-区間 $[l_v, r_v)$ は、木をたどらなくても次のように求まる.
-
-- $l_v - 1$ は、$v$ より左で $a_j \le a_v$ となる最大の $j$（なければ $l_v = 0$）.
-- $r_v$ は、$v$ より右で $a_j < a_v$ となる最小の $j$（なければ $r_v = N$）.
-
-これは、$a_v$ を高さとして $v$ から左右に広げられる最大の区間（ヒストグラムの中の高さ $a_v$ の長方形の横幅）である（等しい値の扱いだけ左右で変えている）.
-左右の不等号を変えているので、各区間 $[l, r)$ について、その最小値を取る位置（左端のもの）を $v$ とすると $[l, r) \subseteq [l_v, r_v)$ かつ $l \le v < r$ となる $v$ がちょうど 1 つ決まる. よって
-
-$$
-\sum_{0 \le l < r \le N} \min_{l \le j < r} a_j = \sum_{v = 0}^{N - 1} a_v (v - l_v + 1)(r_v - v)
-$$
-
-のように、区間の最小値ごとの数え上げが $O(N)$ でできる.
-
-## 6. 参考資料
-
-- [Cartesian Tree の実装 〜 stack を用いた O(N) 時間構築 - けんちょんの競プロ精進記録](https://drken1215.hatenablog.com/entry/2023/10/19/025800)（スタックによる構築の動き、RMQ・LCA との関係）
-- [Cartesian Tree - Nyaan's Library](https://nyaannyaan.github.io/library/tree/cartesian-tree.hpp.html)（同じ値のときに添字が小さい方を根にする実装. 構築のコードの元）
-- [Cartesian tree - Wikipedia](https://en.wikipedia.org/wiki/Cartesian_tree)（ヒープかつ二分探索木としての特徴付け、右端のパスを使う線形時間構築、区間最小値と LCA の関係）
-
-## 7. コード
-
-### 7.1. 構築（4 章）
+### 4.3. コード
 
 - `cartesian_tree(a)`: 最小値を根とする Cartesian Tree の各頂点の親を返す. 根の親は $-1$. 等しい値の間では添字が小さい方が祖先になる. $O(n)$.
 
@@ -140,7 +112,27 @@ for (int v = 0; v < n; v++) {
 }
 ```
 
-### 7.2. 部分木の区間（5 章）
+## 5. 部分木と区間
+
+:::note[問題]
+長さ $N$ の列 $a_0, \dots, a_{N-1}$ が与えられる. $a$ の Cartesian Tree の各頂点 $v$ について、$v$ の部分木の区間 $[l_v, r_v)$ を $O(N)$ 時間で求めよ.
+:::
+
+区間 $[l_v, r_v)$ は、木をたどらなくても次のように求まる.
+
+- $l_v - 1$ は、$v$ より左で $a_j \le a_v$ となる最大の $j$（なければ $l_v = 0$）.
+- $r_v$ は、$v$ より右で $a_j < a_v$ となる最小の $j$（なければ $r_v = N$）.
+
+これは、$a_v$ を高さとして $v$ から左右に広げられる最大の区間（ヒストグラムの中の高さ $a_v$ の長方形の横幅）である（等しい値の扱いだけ左右で変えている）.
+左右の不等号を変えているので、各区間 $[l, r)$ について、その最小値を取る位置（左端のもの）を $v$ とすると $[l, r) \subseteq [l_v, r_v)$ かつ $l \le v < r$ となる $v$ がちょうど 1 つ決まる. よって
+
+$$
+\sum_{0 \le l < r \le N} \min_{l \le j < r} a_j = \sum_{v = 0}^{N - 1} a_v (v - l_v + 1)(r_v - v)
+$$
+
+のように、区間の最小値ごとの数え上げが $O(N)$ でできる.
+
+### 5.1. コード
 
 - `cartesian_tree_ranges(a)`: 各頂点 $v$ の部分木に対応する区間 $[l_v, r_v)$ を返す. $O(n)$.
 
@@ -170,3 +162,9 @@ vector<pair<int, int>> cartesian_tree_ranges(const vector<T>& a) {
   return res;
 }
 ```
+
+## 6. 参考資料
+
+- [Cartesian Tree の実装 〜 stack を用いた O(N) 時間構築 - けんちょんの競プロ精進記録](https://drken1215.hatenablog.com/entry/2023/10/19/025800)（スタックによる構築の動き、RMQ・LCA との関係）
+- [Cartesian Tree - Nyaan's Library](https://nyaannyaan.github.io/library/tree/cartesian-tree.hpp.html)（同じ値のときに添字が小さい方を根にする実装. 構築のコードの元）
+- [Cartesian tree - Wikipedia](https://en.wikipedia.org/wiki/Cartesian_tree)（ヒープかつ二分探索木としての特徴付け、右端のパスを使う線形時間構築、区間最小値と LCA の関係）

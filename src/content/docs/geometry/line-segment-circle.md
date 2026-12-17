@@ -42,6 +42,78 @@ sidebar:
 | `a.rot90()`, `a.rotate(t)` | 原点を中心に反時計回りに 90° / $t$ 回転した点 |
 | `cross(A, B, C)`, `ccw(A, B, C)` | $\overrightarrow{AB}\times\overrightarrow{AC}$、3 点の向き |
 
+#### コード
+
+- `point<T>`: 点（ベクトル）. `cin >>` と `cout <<` は `x y` の順に読み書きする.
+- `point<T>::EPS`, `point<T>::sgn(x)`: 許容誤差と、$x$ の符号. `T` が浮動小数点数なら $|x|\le$ `EPS` を $0$ とみなす.
+- `ccw(A, B, C)`: $+1$: 反時計回り, $-1$: 時計回り, $+2$: $C\to A\to B$ の順に一直線上, $-2$: $A\to B\to C$ の順に一直線上, $0$: $C$ が線分 $AB$ 上. $A\ne B$ とする.
+
+```cpp title="point.cpp"
+// 点 (ベクトル)
+template <class T>
+struct point {
+  static constexpr long double EPS = 1e-10;
+
+  // x の符号. T が浮動小数点数なら |x| <= EPS を 0 とみなす
+  static int sgn(T x) {
+    if constexpr (is_floating_point_v<T>) return x < -EPS ? -1 : (x > EPS ? 1 : 0);
+    else return (x > 0) - (x < 0);
+  }
+
+  T x, y;
+
+  point(T x = 0, T y = 0) : x(x), y(y) {}
+  template <class U>
+  explicit point(const point<U> &p) : x(p.x), y(p.y) {}
+
+  point operator+(const point &p) const { return point(x + p.x, y + p.y); }
+  point operator-(const point &p) const { return point(x - p.x, y - p.y); }
+  point operator-() const { return point(-x, -y); }
+  point operator*(T k) const { return point(x * k, y * k); }
+  point operator/(T k) const { return point(x / k, y / k); }
+  point &operator+=(const point &p) { return *this = *this + p; }
+  point &operator-=(const point &p) { return *this = *this - p; }
+
+  // 一致と (x, y) の辞書順. 浮動小数点数なら差が EPS 以下の座標を等しいとみなす
+  bool operator==(const point &p) const { return sgn(x - p.x) == 0 && sgn(y - p.y) == 0; }
+  bool operator!=(const point &p) const { return !(*this == p); }
+  bool operator<(const point &p) const { return tie(x, y) < tie(p.x, p.y); }
+
+  T dot(const point &p) const { return x * p.x + y * p.y; }
+  T cross(const point &p) const { return x * p.y - y * p.x; }
+  T norm() const { return x * x + y * y; }  // 長さの 2 乗
+  long double abs() const { return hypotl(x, y); }
+  long double arg() const { return atan2l(y, x); }  // 偏角 (-π, π]
+
+  // 原点を中心に反時計回りに 90 度回転
+  point rot90() const { return point(-y, x); }
+  // 原点を中心に反時計回りに t 回転
+  point<long double> rotate(long double t) const {
+    long double c = cosl(t), s = sinl(t);
+    return point<long double>(c * x - s * y, s * x + c * y);
+  }
+
+  friend istream &operator>>(istream &is, point &p) { return is >> p.x >> p.y; }
+  friend ostream &operator<<(ostream &os, const point &p) { return os << p.x << ' ' << p.y; }
+};
+
+// AB と AC の外積. 正なら A→B→C は反時計回り
+template <class T>
+T cross(const point<T> &A, const point<T> &B, const point<T> &C) { return (B - A).cross(C - A); }
+
+// +1: 反時計回り, -1: 時計回り,
+// +2: C→A→B の順に一直線上, -2: A→B→C の順に一直線上, 0: C が線分 AB 上
+template <class T>
+int ccw(const point<T> &A, const point<T> &B, const point<T> &C) {
+  point<T> b = B - A, c = C - A;
+  int s = point<T>::sgn(b.cross(c));
+  if (s != 0) return s;
+  if (point<T>::sgn(b.dot(c)) < 0) return +2;
+  if (point<T>::sgn(b.norm() - c.norm()) < 0) return -2;
+  return 0;
+}
+```
+
 ### 3.3. Line（直線）
 
 直線を、通る相異なる 2 点 $a,b$ で持つ. 直線上の点は方向ベクトル $\boldsymbol d$ と実数 $t$ を使って $a+t\boldsymbol d$ と表せる.
@@ -62,6 +134,80 @@ sidebar:
 
 `T` が整数なら、`equation()` は係数を $\gcd(|A|,|B|,|C|)=1$ かつ「$A>0$、または $A=0$ かつ $B>0$」に正規化して返す. 同じ直線は同じ 3 つ組になるので、戻り値を `set` のキーにすると直線の重複を除ける.
 
+#### コード
+
+- `line<T>`: 直線. 機能は 3.3 節の表のとおり.
+
+```cpp title="line.cpp"
+// 相異なる 2 点 a, b を通る直線
+template <class T>
+struct line {
+  point<T> a, b;
+
+  line() {}
+  line(const point<T> &a, const point<T> &b) : a(a), b(b) {}
+
+  // 点 p を通り, 方向ベクトルが d の直線 (d != 0)
+  static line from_direction(const point<T> &p, const point<T> &d) { return line(p, p + d); }
+  // 点 p を通り, ベクトル n に垂直な直線 (n != 0)
+  static line from_normal(const point<T> &p, const point<T> &n) { return line(p, p + n.rot90()); }
+  // 直線 A x + B y + C = 0. (A, B) != (0, 0). T は浮動小数点数
+  static line from_equation(T A, T B, T C) {
+    static_assert(is_floating_point_v<T>);
+    if (std::abs(A) < std::abs(B)) return line(point<T>(0, -C / B), point<T>(1, -(A + C) / B));
+    return line(point<T>(-C / A, 0), point<T>(-(B + C) / A, 1));
+  }
+
+  // 方向ベクトル {dx, dy}. T が整数なら gcd(|dx|, |dy|) = 1, 浮動小数点数なら長さ 1 で,
+  // dx > 0 または (dx = 0 かつ dy > 0) に正規化する
+  point<T> dir() const {
+    point<T> d = b - a;
+    if constexpr (is_integral_v<T>) d = d / gcd(d.x, d.y);
+    else d = d / d.abs();
+    if (point<T>::sgn(d.x) < 0 || (point<T>::sgn(d.x) == 0 && d.y < 0)) d = -d;
+    return d;
+  }
+
+  // 方程式 A x + B y + C = 0 の係数 {A, B, C}.
+  // T が整数なら gcd(|A|, |B|, |C|) = 1 で, A > 0 または (A = 0 かつ B > 0) に正規化する
+  array<T, 3> equation() const {
+    T A = a.y - b.y, B = b.x - a.x, C = a.x * b.y - a.y * b.x;
+    if constexpr (is_integral_v<T>) {
+      T g = gcd(gcd(A, B), C);
+      A /= g, B /= g, C /= g;
+      if (A < 0 || (A == 0 && B < 0)) A = -A, B = -B, C = -C;
+    }
+    return {A, B, C};
+  }
+
+  // 点 p が dir() の向きに見て左側なら +1, 右側なら -1, 直線上なら 0
+  int side(const point<T> &p) const { return point<T>::sgn(dir().cross(p - a)); }
+  bool contains(const point<T> &p) const { return side(p) == 0; }
+
+  // 平行か (一致を含む) / 垂直か / 共有点をもつか
+  bool is_parallel(const line &l) const { return point<T>::sgn(dir().cross(l.dir())) == 0; }
+  bool is_orthogonal(const line &l) const { return point<T>::sgn(dir().dot(l.dir())) == 0; }
+  bool intersects(const line &l) const { return !is_parallel(l) || contains(l.a); }
+
+  // 点 p から下ろした垂線の足
+  point<long double> projection(const point<T> &p) const {
+    point<T> d = dir();
+    long double t = (long double)(p - a).dot(d) / d.norm();
+    return point<long double>(a) + point<long double>(d) * t;
+  }
+  // 直線に関して p と線対称な点
+  point<long double> reflection(const point<T> &p) const {
+    return projection(p) * 2 - point<long double>(p);
+  }
+
+  // 点 p / 直線 l との距離
+  long double distance(const point<T> &p) const {
+    return std::abs((long double)dir().cross(p - a)) / dir().abs();
+  }
+  long double distance(const line &l) const { return is_parallel(l) ? distance(l.a) : 0; }
+};
+```
+
 ### 3.4. Segment（線分）
 
 線分を端点 $a,b$（$a\ne b$）で持つ.
@@ -76,9 +222,53 @@ sidebar:
 
 共有点の判定と距離の求め方は 4.2〜4.4 節で説明する.
 
+#### コード
+
+- `segment<T>`: 線分. 機能は 3.4 節の表のとおり. 3.3 節の `line` を使う.
+
+```cpp title="segment.cpp"
+// 端点 a, b の線分 (a != b)
+template <class T>
+struct segment {
+  point<T> a, b;
+
+  segment() {}
+  segment(const point<T> &a, const point<T> &b) : a(a), b(b) {}
+
+  // 線分を含む直線 / a から b へのベクトル / 長さ
+  line<T> to_line() const { return line<T>(a, b); }
+  point<T> vec() const { return b - a; }
+  long double length() const { return vec().abs(); }
+
+  // 点 p が線分上にあるか (端点を含む)
+  bool contains(const point<T> &p) const { return ccw(a, b, p) == 0; }
+
+  // 線分 s / 直線 l と共有点をもつか (端点を含む)
+  bool intersects(const segment &s) const {
+    return ccw(a, b, s.a) * ccw(a, b, s.b) <= 0 && ccw(s.a, s.b, a) * ccw(s.a, s.b, b) <= 0;
+  }
+  bool intersects(const line<T> &l) const { return l.side(a) * l.side(b) <= 0; }
+
+  // 点 p / 線分 s / 直線 l との距離
+  long double distance(const point<T> &p) const {
+    if (point<T>::sgn((p - a).dot(vec())) < 0) return (p - a).abs();
+    if (point<T>::sgn((p - b).dot(vec())) > 0) return (p - b).abs();
+    return to_line().distance(p);
+  }
+  long double distance(const segment &s) const {
+    if (intersects(s)) return 0;
+    return min({distance(s.a), distance(s.b), s.distance(a), s.distance(b)});
+  }
+  long double distance(const line<T> &l) const {
+    if (intersects(l)) return 0;
+    return min(l.distance(a), l.distance(b));
+  }
+};
+```
+
 ## 4. 実用例
 
-交点・垂線の足・距離はどれも `long double` や `point<long double>` で返す. 交点を求める関数は 6.4 節にまとめる.
+交点・垂線の足・距離はどれも `long double` や `point<long double>` で返す. 交点を求める関数は 4.9 節にまとめる.
 
 ### 4.1. 垂線の足と点と直線の距離
 
@@ -510,210 +700,7 @@ segment<long long> t(point<long long>(2, 0), point<long long>(6, 0));
 auto ps = cross_points(s, t);  // (2, 0), (4, 0)
 ```
 
-## 5. 参考資料
-
-- [直線・線分・円 - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/line_segment_circle)（直線の表し方、交点、交差判定、垂線の足と距離、円との交点）
-- [Basic Geometry - cp-algorithms](https://cp-algorithms.com/geometry/basic-geometry.html)（点の構造体と内積・外積）
-- [Intersection of Segments - cp-algorithms](https://cp-algorithms.com/geometry/segments-intersection.html)（平行な線分の共有部分）
-- [Circle-Line Intersection - cp-algorithms](https://cp-algorithms.com/geometry/circle-line-intersection.html)（直線と円の交点）
-- [Circle-Circle Intersection - cp-algorithms](https://cp-algorithms.com/geometry/circle-circle-intersection.html)（円と円の交点）
-- [AOJ CGL_1_A Projection](https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_A) / [CGL_1_B Reflection](https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_B) / [CGL_1_C Counter-Clockwise](https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_C)（垂線の足・線対称な点・ccw の検証）
-- [AOJ CGL_2_A Parallel/Orthogonal](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_A) / [CGL_2_B Intersection](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_B) / [CGL_2_C Cross Point](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_C) / [CGL_2_D Distance](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_D)（平行・垂直、交差判定、交点、2 線分の距離の検証）
-- [AOJ CGL_7_D Cross Points of a Circle and a Line](https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_D) / [CGL_7_E Cross Points of Circles](https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_E)（直線と円・円と円の交点の検証）
-
-## 6. コード
-
-### 6.1. Point（3.1 節・3.2 節）
-
-- `point<T>`: 点（ベクトル）. `cin >>` と `cout <<` は `x y` の順に読み書きする.
-- `point<T>::EPS`, `point<T>::sgn(x)`: 許容誤差と、$x$ の符号. `T` が浮動小数点数なら $|x|\le$ `EPS` を $0$ とみなす.
-- `ccw(A, B, C)`: $+1$: 反時計回り, $-1$: 時計回り, $+2$: $C\to A\to B$ の順に一直線上, $-2$: $A\to B\to C$ の順に一直線上, $0$: $C$ が線分 $AB$ 上. $A\ne B$ とする.
-
-```cpp title="point.cpp"
-// 点 (ベクトル)
-template <class T>
-struct point {
-  static constexpr long double EPS = 1e-10;
-
-  // x の符号. T が浮動小数点数なら |x| <= EPS を 0 とみなす
-  static int sgn(T x) {
-    if constexpr (is_floating_point_v<T>) return x < -EPS ? -1 : (x > EPS ? 1 : 0);
-    else return (x > 0) - (x < 0);
-  }
-
-  T x, y;
-
-  point(T x = 0, T y = 0) : x(x), y(y) {}
-  template <class U>
-  explicit point(const point<U> &p) : x(p.x), y(p.y) {}
-
-  point operator+(const point &p) const { return point(x + p.x, y + p.y); }
-  point operator-(const point &p) const { return point(x - p.x, y - p.y); }
-  point operator-() const { return point(-x, -y); }
-  point operator*(T k) const { return point(x * k, y * k); }
-  point operator/(T k) const { return point(x / k, y / k); }
-  point &operator+=(const point &p) { return *this = *this + p; }
-  point &operator-=(const point &p) { return *this = *this - p; }
-
-  // 一致と (x, y) の辞書順. 浮動小数点数なら差が EPS 以下の座標を等しいとみなす
-  bool operator==(const point &p) const { return sgn(x - p.x) == 0 && sgn(y - p.y) == 0; }
-  bool operator!=(const point &p) const { return !(*this == p); }
-  bool operator<(const point &p) const { return tie(x, y) < tie(p.x, p.y); }
-
-  T dot(const point &p) const { return x * p.x + y * p.y; }
-  T cross(const point &p) const { return x * p.y - y * p.x; }
-  T norm() const { return x * x + y * y; }  // 長さの 2 乗
-  long double abs() const { return hypotl(x, y); }
-  long double arg() const { return atan2l(y, x); }  // 偏角 (-π, π]
-
-  // 原点を中心に反時計回りに 90 度回転
-  point rot90() const { return point(-y, x); }
-  // 原点を中心に反時計回りに t 回転
-  point<long double> rotate(long double t) const {
-    long double c = cosl(t), s = sinl(t);
-    return point<long double>(c * x - s * y, s * x + c * y);
-  }
-
-  friend istream &operator>>(istream &is, point &p) { return is >> p.x >> p.y; }
-  friend ostream &operator<<(ostream &os, const point &p) { return os << p.x << ' ' << p.y; }
-};
-
-// AB と AC の外積. 正なら A→B→C は反時計回り
-template <class T>
-T cross(const point<T> &A, const point<T> &B, const point<T> &C) { return (B - A).cross(C - A); }
-
-// +1: 反時計回り, -1: 時計回り,
-// +2: C→A→B の順に一直線上, -2: A→B→C の順に一直線上, 0: C が線分 AB 上
-template <class T>
-int ccw(const point<T> &A, const point<T> &B, const point<T> &C) {
-  point<T> b = B - A, c = C - A;
-  int s = point<T>::sgn(b.cross(c));
-  if (s != 0) return s;
-  if (point<T>::sgn(b.dot(c)) < 0) return +2;
-  if (point<T>::sgn(b.norm() - c.norm()) < 0) return -2;
-  return 0;
-}
-```
-
-### 6.2. Line（3.3 節）
-
-- `line<T>`: 直線. 機能は 3.3 節の表のとおり.
-
-```cpp title="line.cpp"
-// 相異なる 2 点 a, b を通る直線
-template <class T>
-struct line {
-  point<T> a, b;
-
-  line() {}
-  line(const point<T> &a, const point<T> &b) : a(a), b(b) {}
-
-  // 点 p を通り, 方向ベクトルが d の直線 (d != 0)
-  static line from_direction(const point<T> &p, const point<T> &d) { return line(p, p + d); }
-  // 点 p を通り, ベクトル n に垂直な直線 (n != 0)
-  static line from_normal(const point<T> &p, const point<T> &n) { return line(p, p + n.rot90()); }
-  // 直線 A x + B y + C = 0. (A, B) != (0, 0). T は浮動小数点数
-  static line from_equation(T A, T B, T C) {
-    static_assert(is_floating_point_v<T>);
-    if (std::abs(A) < std::abs(B)) return line(point<T>(0, -C / B), point<T>(1, -(A + C) / B));
-    return line(point<T>(-C / A, 0), point<T>(-(B + C) / A, 1));
-  }
-
-  // 方向ベクトル {dx, dy}. T が整数なら gcd(|dx|, |dy|) = 1, 浮動小数点数なら長さ 1 で,
-  // dx > 0 または (dx = 0 かつ dy > 0) に正規化する
-  point<T> dir() const {
-    point<T> d = b - a;
-    if constexpr (is_integral_v<T>) d = d / gcd(d.x, d.y);
-    else d = d / d.abs();
-    if (point<T>::sgn(d.x) < 0 || (point<T>::sgn(d.x) == 0 && d.y < 0)) d = -d;
-    return d;
-  }
-
-  // 方程式 A x + B y + C = 0 の係数 {A, B, C}.
-  // T が整数なら gcd(|A|, |B|, |C|) = 1 で, A > 0 または (A = 0 かつ B > 0) に正規化する
-  array<T, 3> equation() const {
-    T A = a.y - b.y, B = b.x - a.x, C = a.x * b.y - a.y * b.x;
-    if constexpr (is_integral_v<T>) {
-      T g = gcd(gcd(A, B), C);
-      A /= g, B /= g, C /= g;
-      if (A < 0 || (A == 0 && B < 0)) A = -A, B = -B, C = -C;
-    }
-    return {A, B, C};
-  }
-
-  // 点 p が dir() の向きに見て左側なら +1, 右側なら -1, 直線上なら 0
-  int side(const point<T> &p) const { return point<T>::sgn(dir().cross(p - a)); }
-  bool contains(const point<T> &p) const { return side(p) == 0; }
-
-  // 平行か (一致を含む) / 垂直か / 共有点をもつか
-  bool is_parallel(const line &l) const { return point<T>::sgn(dir().cross(l.dir())) == 0; }
-  bool is_orthogonal(const line &l) const { return point<T>::sgn(dir().dot(l.dir())) == 0; }
-  bool intersects(const line &l) const { return !is_parallel(l) || contains(l.a); }
-
-  // 点 p から下ろした垂線の足
-  point<long double> projection(const point<T> &p) const {
-    point<T> d = dir();
-    long double t = (long double)(p - a).dot(d) / d.norm();
-    return point<long double>(a) + point<long double>(d) * t;
-  }
-  // 直線に関して p と線対称な点
-  point<long double> reflection(const point<T> &p) const {
-    return projection(p) * 2 - point<long double>(p);
-  }
-
-  // 点 p / 直線 l との距離
-  long double distance(const point<T> &p) const {
-    return std::abs((long double)dir().cross(p - a)) / dir().abs();
-  }
-  long double distance(const line &l) const { return is_parallel(l) ? distance(l.a) : 0; }
-};
-```
-
-### 6.3. Segment（3.4 節）
-
-- `segment<T>`: 線分. 機能は 3.4 節の表のとおり. 6.2 節の `line` を使う.
-
-```cpp title="segment.cpp"
-// 端点 a, b の線分 (a != b)
-template <class T>
-struct segment {
-  point<T> a, b;
-
-  segment() {}
-  segment(const point<T> &a, const point<T> &b) : a(a), b(b) {}
-
-  // 線分を含む直線 / a から b へのベクトル / 長さ
-  line<T> to_line() const { return line<T>(a, b); }
-  point<T> vec() const { return b - a; }
-  long double length() const { return vec().abs(); }
-
-  // 点 p が線分上にあるか (端点を含む)
-  bool contains(const point<T> &p) const { return ccw(a, b, p) == 0; }
-
-  // 線分 s / 直線 l と共有点をもつか (端点を含む)
-  bool intersects(const segment &s) const {
-    return ccw(a, b, s.a) * ccw(a, b, s.b) <= 0 && ccw(s.a, s.b, a) * ccw(s.a, s.b, b) <= 0;
-  }
-  bool intersects(const line<T> &l) const { return l.side(a) * l.side(b) <= 0; }
-
-  // 点 p / 線分 s / 直線 l との距離
-  long double distance(const point<T> &p) const {
-    if (point<T>::sgn((p - a).dot(vec())) < 0) return (p - a).abs();
-    if (point<T>::sgn((p - b).dot(vec())) > 0) return (p - b).abs();
-    return to_line().distance(p);
-  }
-  long double distance(const segment &s) const {
-    if (intersects(s)) return 0;
-    return min({distance(s.a), distance(s.b), s.distance(a), s.distance(b)});
-  }
-  long double distance(const line<T> &l) const {
-    if (intersects(l)) return 0;
-    return min(l.distance(a), l.distance(b));
-  }
-};
-```
-
-### 6.4. 交点（4 章）
+### 4.9. コード
 
 - `cross_point(l, m)`: 直線 $l$ と直線 $m$ の交点. $l$ と $m$ は平行でないとする.
 - `cross_points(l, c, r)`: 直線 $l$ と円（中心 $c$, 半径 $r$）の交点を、`l.dir()` の向きに並べて返す（0〜2 個）.
@@ -775,3 +762,14 @@ vector<point<long double>> cross_points(const segment<T> &s, const segment<T> &t
   return res;
 }
 ```
+
+## 5. 参考資料
+
+- [直線・線分・円 - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/line_segment_circle)（直線の表し方、交点、交差判定、垂線の足と距離、円との交点）
+- [Basic Geometry - cp-algorithms](https://cp-algorithms.com/geometry/basic-geometry.html)（点の構造体と内積・外積）
+- [Intersection of Segments - cp-algorithms](https://cp-algorithms.com/geometry/segments-intersection.html)（平行な線分の共有部分）
+- [Circle-Line Intersection - cp-algorithms](https://cp-algorithms.com/geometry/circle-line-intersection.html)（直線と円の交点）
+- [Circle-Circle Intersection - cp-algorithms](https://cp-algorithms.com/geometry/circle-circle-intersection.html)（円と円の交点）
+- [AOJ CGL_1_A Projection](https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_A) / [CGL_1_B Reflection](https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_B) / [CGL_1_C Counter-Clockwise](https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_C)（垂線の足・線対称な点・ccw の検証）
+- [AOJ CGL_2_A Parallel/Orthogonal](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_A) / [CGL_2_B Intersection](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_B) / [CGL_2_C Cross Point](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_C) / [CGL_2_D Distance](https://onlinejudge.u-aizu.ac.jp/problems/CGL_2_D)（平行・垂直、交差判定、交点、2 線分の距離の検証）
+- [AOJ CGL_7_D Cross Points of a Circle and a Line](https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_D) / [CGL_7_E Cross Points of Circles](https://onlinejudge.u-aizu.ac.jp/problems/CGL_7_E)（直線と円・円と円の交点の検証）

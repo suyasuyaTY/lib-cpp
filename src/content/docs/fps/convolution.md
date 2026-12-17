@@ -130,13 +130,7 @@ $$
 
 $c_k$ 自体は `long long` に収まらないので、最後の $r_1 + p_1 k_1 + p_1 p_2 k_2$ は mod で割った余りで計算する.
 
-## 4. 参考資料
-
-- [AC Library ドキュメント: Convolution](https://atcoder.github.io/ac-library/production/document_ja/convolution.html)（`convolution`・`convolution_ll` の API と制約）
-
-## 5. コード
-
-### 5.1. 任意 mod の畳み込み（3.5 節）
+#### コード
 
 - `convolution_any_mod(a, b, mod)`：$a, b$ の畳み込みを `mod` で割った余りを返す. $0 \le a_i, b_j < \mathrm{mod} < 2^{31}$、$N + M - 1 \le 2^{24}$. $O((N + M) \log (N + M))$.
 
@@ -171,3 +165,7 @@ vector<long long> convolution_any_mod(const vector<long long>& a, const vector<l
 vector<long long> a = {1, 2, 3}, b = {4, 5};
 auto c = convolution_any_mod(a, b, 1000000007);  // {4, 13, 22, 15}
 ```
+
+## 4. 参考資料
+
+- [AC Library ドキュメント: Convolution](https://atcoder.github.io/ac-library/production/document_ja/convolution.html)（`convolution`・`convolution_ll` の API と制約）

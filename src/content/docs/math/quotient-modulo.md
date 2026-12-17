@@ -1,7 +1,7 @@
 ---
 title: "商の余り"
 sidebar:
-  order: 12
+  order: 11
 ---
 :::note[問題]
 正整数 $N, M, L$ が与えられる。$\lfloor \frac{N}{M} \rfloor \pmod{L}$ を求めよ。

@@ -1,7 +1,7 @@
 ---
 title: "原始根"
 sidebar:
-  order: 10
+  order: 9
 ---
 ## 1. 概要
 

@@ -1,7 +1,7 @@
 ---
 title: "巨大な LCM を持たない合同条件の管理"
 sidebar:
-  order: 8
+  order: 7
 ---
 ## 概要
 

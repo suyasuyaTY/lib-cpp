@@ -1,7 +1,7 @@
 ---
 title: "vector, ranges::views"
 sidebar:
-  order: 3
+  order: 4
 ---
 ## コピー
 

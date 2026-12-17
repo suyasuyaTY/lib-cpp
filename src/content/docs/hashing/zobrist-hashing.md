@@ -18,4 +18,6 @@ sidebar:
 - 整数にランダムにハッシュ値を設定し累積和→多重集合対応
 - 整数にランダムにハッシュ値を設定し累積xor→多重集合非対応
 
+素数を法とする累積和で多重集合を比較できる理由と、XOR で重複が消える例は [Schwartz–Zippel の補題とハッシュの衝突確率](../../hashing/schwartz-zippel/) を参照.
+
 [集合をハッシュする (Zobrist hashing)](https://trap.jp/post/1594/)

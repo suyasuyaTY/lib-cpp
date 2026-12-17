@@ -60,7 +60,7 @@ $u$ を調べている時点で $c$ は探索中であり、辺 $u \to c$ が見
 
 ### 3.3. 動作例
 
-6.1 節の `find_cycle` で、次の有向グラフのサイクルを求める. 各頂点の隣接頂点は番号の小さい順に調べる.
+3.6 節の `find_cycle` で、次の有向グラフのサイクルを求める. 各頂点の隣接頂点は番号の小さい順に調べる.
 図は、辺 $8 \to 5$ でサイクルを検出した時点の状態を表す.
 頂点の色は、オレンジが探索中、灰色が探索済み、青がサイクルを表す.
 
@@ -126,6 +126,53 @@ $u$ を調べている時点で $c$ は探索中であり、辺 $u \to c$ が見
 ### 3.5. 計算量
 
 各頂点に入るのは 1 回で、各辺を調べるのも高々 1 回なので $O(N + M)$.
+
+### 3.6. コード
+
+- `find_cycle(G, undirected)`: サイクルの頂点列 $c_0, c_1, \dots, c_{k-1}$（辺 $c_i \to c_{i+1}$, $c_{k-1} \to c_0$）を 1 つ返す. なければ空. `undirected = true` のとき、`G` を無向グラフ（各辺を両方向に持つ）として扱う. $O(N + M)$.
+- 再帰の深さが最大 $N$ になるので、$N$ が大きいときはスタックサイズに注意する.
+
+```cpp title="cycle_detection.cpp"
+vector<int> find_cycle(const vector<vector<int>> &G, bool undirected = false) {
+  int N = ssize(G);
+  vector<bool> visit(N, false), finished(N, false);
+  vector<int> history;  // 探索中の頂点
+
+  // サイクルの始点を返す. なければ -1
+  auto dfs = [&](auto &dfs, int v, int p) -> int {
+    visit[v] = true;
+    history.push_back(v);
+    for (int w : G[v]) {
+      if (undirected && w == p) continue;  // 親へ戻らない
+      if (finished[w]) continue;
+      if (visit[w]) return w;  // w は探索中: サイクルを検出
+
+      int pos = dfs(dfs, w, v);
+      if (pos != -1) return pos;
+    }
+    finished[v] = true;
+    history.pop_back();
+    return -1;
+  };
+
+  for (int s = 0; s < N; s++) {
+    if (visit[s]) continue;
+    int pos = dfs(dfs, s, -1);
+    if (pos == -1) continue;
+
+    vector<int> cycle;
+    while (true) {
+      int v = history.back();
+      history.pop_back();
+      cycle.push_back(v);
+      if (v == pos) break;
+    }
+    ranges::reverse(cycle);
+    return cycle;
+  }
+  return {};
+}
+```
 
 ## 4. 極小なサイクル
 
@@ -232,63 +279,7 @@ $G$ のすべての辺を 1 回ずつ見終えたとき、`nxt` が表すサイ�
   <text x="360" y="218" text-anchor="middle" font-size="14" fill="currentColor">極小なサイクル</text>
 </svg>
 
-## 5. 参考資料
-
-- [Cycle (graph theory) - Wikipedia](https://en.wikipedia.org/wiki/Cycle_(graph_theory)#Cycle_detection)（DFS の後退辺によるサイクル検出）
-- [グラフのサイクル検出 (閉路検出) by DFS - けんちょんの競プロ精進記録](https://drken1215.hatenablog.com/entry/2023/05/20/200517)（`seen` / `finished` による頂点の 3 状態と、`history` によるサイクルの復元. 3.3 節の図の描き方）
-- [maspypy/library graph/find_cycle.hpp](https://github.com/maspypy/library/blob/main/graph/find_cycle.hpp)（`nxt` を使って弦で短絡し、極小なサイクルを求める方法）
-
-## 6. コード
-
-### 6.1. サイクル検出（3 章）
-
-- `find_cycle(G, undirected)`: サイクルの頂点列 $c_0, c_1, \dots, c_{k-1}$（辺 $c_i \to c_{i+1}$, $c_{k-1} \to c_0$）を 1 つ返す. なければ空. `undirected = true` のとき、`G` を無向グラフ（各辺を両方向に持つ）として扱う. $O(N + M)$.
-- 再帰の深さが最大 $N$ になるので、$N$ が大きいときはスタックサイズに注意する.
-
-```cpp title="cycle_detection.cpp"
-vector<int> find_cycle(const vector<vector<int>> &G, bool undirected = false) {
-  int N = ssize(G);
-  vector<bool> visit(N, false), finished(N, false);
-  vector<int> history;  // 探索中の頂点
-
-  // サイクルの始点を返す. なければ -1
-  auto dfs = [&](auto &dfs, int v, int p) -> int {
-    visit[v] = true;
-    history.push_back(v);
-    for (int w : G[v]) {
-      if (undirected && w == p) continue;  // 親へ戻らない
-      if (finished[w]) continue;
-      if (visit[w]) return w;  // w は探索中: サイクルを検出
-
-      int pos = dfs(dfs, w, v);
-      if (pos != -1) return pos;
-    }
-    finished[v] = true;
-    history.pop_back();
-    return -1;
-  };
-
-  for (int s = 0; s < N; s++) {
-    if (visit[s]) continue;
-    int pos = dfs(dfs, s, -1);
-    if (pos == -1) continue;
-
-    vector<int> cycle;
-    while (true) {
-      int v = history.back();
-      history.pop_back();
-      cycle.push_back(v);
-      if (v == pos) break;
-    }
-    ranges::reverse(cycle);
-    return cycle;
-  }
-  return {};
-}
-```
-
-
-### 6.2. 極小なサイクル（4 章）
+### 4.3. コード
 
 - `minimize_cycle(G, cycle, undirected)`: サイクル `cycle`（`find_cycle` の返り値）を極小なサイクルにして返す. 返り値の頂点はすべて `cycle` に含まれる. `cycle` が空なら空. `undirected` は `find_cycle` と同じ. $O(N + M)$.
 
@@ -330,3 +321,9 @@ vector<int> minimize_cycle(const vector<vector<int>> &G, const vector<int> &cycl
 ```cpp
 vector<int> cycle = minimize_cycle(G, find_cycle(G));
 ```
+
+## 5. 参考資料
+
+- [Cycle (graph theory) - Wikipedia](https://en.wikipedia.org/wiki/Cycle_(graph_theory)#Cycle_detection)（DFS の後退辺によるサイクル検出）
+- [グラフのサイクル検出 (閉路検出) by DFS - けんちょんの競プロ精進記録](https://drken1215.hatenablog.com/entry/2023/05/20/200517)（`seen` / `finished` による頂点の 3 状態と、`history` によるサイクルの復元. 3.3 節の図の描き方）
+- [maspypy/library graph/find_cycle.hpp](https://github.com/maspypy/library/blob/main/graph/find_cycle.hpp)（`nxt` を使って弦で短絡し、極小なサイクルを求める方法）

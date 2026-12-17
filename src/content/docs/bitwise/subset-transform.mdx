@@ -152,6 +152,8 @@ $$
 
 [主張 3.2](#claim-3-2) の再帰を展開してループにすると、bit $i = 0, 1, \dots, n - 1$ の順に「$i$ bit 目が立っている各 $T$ について `a[T] += a[T ^ (1 << i)]`」を行う形になる（[コード](#5-コード)の `subset_zeta`）.
 
+実装では $b = 2^i$ とし、長さ $2b$ のブロックごとに $i$ bit 目だけが異なる添字を組にする. ブロックの先頭を $l$ とすると、$l \le j < l+b$ で $j$ の $i$ bit 目は $0$、$j+b$ では $1$ である. よって `a[j + bit] += a[j]` と書けば、更新対象を判定する分岐を省ける.
+
 :::tip[bit を処理する順番は自由]
 $L$ と $D$ は可換である（$LD$ も $DL$ も $\begin{pmatrix} Z_{n-1} & O \\ Z_{n-1} & Z_{n-1} \end{pmatrix}$ になる）. $D$ の中の $Z_{n-1}$ にも同じ分解を繰り返し使うと、bit $i$ についての `a[T] += a[T ^ (1 << i)]` を表す行列を $P_i$ として $Z_n = P_{n-1} \cdots P_0$ と書け、$P_0, \dots, P_{n-1}$ は互いに可換である. よって bit は任意の順番で処理してよい.
 :::
@@ -274,8 +276,9 @@ void subset_zeta(vector<T>& a) {
   int n = (int)a.size();
   assert((n & (n - 1)) == 0);
   for (int bit = 1; bit < n; bit <<= 1)
-    for (int s = 0; s < n; s++)
-      if (s & bit) a[s] += a[s ^ bit];
+    for (int i = 0; i < n; i += 2 * bit)
+      for (int j = i; j < i + bit; j++)
+        a[j + bit] += a[j];
 }
 
 // subset_zeta の逆変換. O(n 2^n)
@@ -284,8 +287,9 @@ void subset_mobius(vector<T>& a) {
   int n = (int)a.size();
   assert((n & (n - 1)) == 0);
   for (int bit = 1; bit < n; bit <<= 1)
-    for (int s = 0; s < n; s++)
-      if (s & bit) a[s] -= a[s ^ bit];
+    for (int i = 0; i < n; i += 2 * bit)
+      for (int j = i; j < i + bit; j++)
+        a[j + bit] -= a[j];
 }
 
 // a[T] <- sum_{S ⊇ T} a[S]. O(n 2^n)
@@ -294,8 +298,9 @@ void superset_zeta(vector<T>& a) {
   int n = (int)a.size();
   assert((n & (n - 1)) == 0);
   for (int bit = 1; bit < n; bit <<= 1)
-    for (int s = 0; s < n; s++)
-      if (!(s & bit)) a[s] += a[s | bit];
+    for (int i = 0; i < n; i += 2 * bit)
+      for (int j = i; j < i + bit; j++)
+        a[j] += a[j + bit];
 }
 
 // superset_zeta の逆変換. O(n 2^n)
@@ -304,8 +309,9 @@ void superset_mobius(vector<T>& a) {
   int n = (int)a.size();
   assert((n & (n - 1)) == 0);
   for (int bit = 1; bit < n; bit <<= 1)
-    for (int s = 0; s < n; s++)
-      if (!(s & bit)) a[s] -= a[s | bit];
+    for (int i = 0; i < n; i += 2 * bit)
+      for (int j = i; j < i + bit; j++)
+        a[j] -= a[j + bit];
 }
 
 // c[U] = sum_{S | T = U} a[S] b[T]. O(n 2^n)

@@ -48,6 +48,8 @@ sidebar:
 
 2 の「偶奇で向きを変える」工夫により、ブロックが変わるたびに右端が $N$ から $0$ へ戻る無駄がなくなる.
 
+実装では、ブロック番号 $b = \lfloor l/B \rfloor$ と、偶数ブロックなら $r$、奇数ブロックなら $N-r$ を組にしてソートする. 2 つの値を 32 bit ずつ整数 `key` に格納すると、比較のたびに $l/B$ を計算せずに済む.
+
 各クエリでは、区間を広げる移動を先に、狭める移動を後に行う. こうすると途中で $l > r$ にならない.
 
 ### 3.3. 計算量
@@ -116,15 +118,15 @@ auto mo = [&](int n, const vector<pii>& query) {
   int q = query.size();
   int B = max(1, (int)(n / sqrt(max(1, q))));  // ブロック幅 N / √Q
 
+  vector<uint64_t> key(q);
   vector<int> order(q);
   ranges::iota(order, 0);
-  ranges::sort(order, [&](int a, int b) {
-    int ba = query[a].first / B, bb = query[b].first / B;
-    if (ba != bb) return ba < bb;
-    // 偶数ブロックは r の昇順、奇数ブロックは r の降順
-    if (ba % 2 == 0) return query[a].second < query[b].second;
-    return query[a].second > query[b].second;
-  });
+  for (int i = 0; i < q; i++) {
+    auto [l, r] = query[i];
+    uint64_t b = l / B;
+    key[i] = (b << 32) | (b % 2 == 0 ? r : n - r);
+  }
+  ranges::sort(order, [&](int a, int b) { return key[a] < key[b]; });
 
   vector<ll> ans(q);
   int l = 0, r = 0;
@@ -138,7 +140,7 @@ auto mo = [&](int n, const vector<pii>& query) {
     ans[i] = get(i);
   }
   return ans;
-}
+};
 ```
 
 
@@ -216,15 +218,15 @@ auto mo_tree = [&](const vector<vector<int>>& G, const vector<pii>& path) {
   int n = tour.size();
   int B = max(1, (int)(n / sqrt(max(1, q))));  // ブロック幅 N / √Q
 
+  vector<uint64_t> key(q);
   vector<int> order(q);
   ranges::iota(order, 0);
-  ranges::sort(order, [&](int a, int b) {
-    int ba = query[a].first / B, bb = query[b].first / B;
-    if (ba != bb) return ba < bb;
-    // 偶数ブロックは r の昇順、奇数ブロックは r の降順
-    if (ba % 2 == 0) return query[a].second < query[b].second;
-    return query[a].second > query[b].second;
-  });
+  for (int i = 0; i < q; i++) {
+    auto [l, r] = query[i];
+    uint64_t b = l / B;
+    key[i] = (b << 32) | (b % 2 == 0 ? r : n - r);
+  }
+  ranges::sort(order, [&](int a, int b) { return key[a] < key[b]; });
 
   // 区間内にちょうど 1 回現れる頂点だけを含める
   vector<bool> active(V, false);
@@ -247,7 +249,7 @@ auto mo_tree = [&](const vector<vector<int>>& G, const vector<pii>& path) {
     if (extra[i] != -1) remove(extra[i]);
   }
   return ans;
-}
+};
 ```
 
 ## 5. 参考資料

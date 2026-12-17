@@ -1,7 +1,7 @@
 ---
 title: "合同方程式"
 sidebar:
-  order: 6
+  order: 5
 ---
 :::note[問題]
 整数 $a, b$ と正整数 $M$ が与えられる。$an \equiv b \pmod {M}$ を満たす整数 $n$ が存在するかを判定せよ。

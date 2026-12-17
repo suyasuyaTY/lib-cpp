@@ -43,6 +43,30 @@ $$
 
 </details>
 
+### 3.1. コード
+
+グラフ `G`（隣接リスト）・頂点数 `N`・頂点の色 `color` は入力済みとし、根を $0$ とする. 例はどれも、各頂点の部分木に含まれる色の種類数を求める.
+
+- `G[v][0]` が $v$ の heavy child になるように並べ替える（$v$ が葉でなければ）. 4.3 節・5.3 節の前に実行する.
+
+```cpp title="heavy_child.cpp"
+{
+  vector<int> subtree_size(N);
+  auto dfs = [&](auto& dfs, int v, int p) -> void {
+    subtree_size[v] = 1;
+    // 先頭に親が来ていたら一番後ろに置く
+    if (!G[v].empty() && G[v][0] == p) swap(G[v][0], G[v].back());
+    for (int& w : G[v]) {
+      if (w == p) continue;
+      dfs(dfs, w, v);
+      subtree_size[v] += subtree_size[w];
+      if (subtree_size[w] > subtree_size[G[v][0]]) swap(G[v][0], w);
+    }
+  };
+  dfs(dfs, 0, -1);
+}
+```
+
 ## 4. マージテク
 
 ### 4.1. アルゴリズム
@@ -71,66 +95,9 @@ $$
 
 平衡な木で色がすべて異なる場合はマージ量が多い. 実測には最大サイズのこの入力を使う. 鎖状の木や同じ色が多い入力は、厳しいケースの目安にならない.
 
-## 5. DSU on Tree
+### 4.3. コード
 
-### 5.1. アルゴリズム
-
-全体で 1 つのデータ構造 $D$ を使い回す. 関数 $\mathrm{dfs}(v, \mathrm{keep})$ は、呼び出し前に $D$ が空であるとして、$v$ の部分木の各頂点の答えを求め、終了時に「$\mathrm{keep}$ が真なら $D$ に $v$ の部分木の情報が入った状態、偽なら空の状態」にする.
-
-1. 各 light child $w$ について $\mathrm{dfs}(w, \text{偽})$ を呼ぶ.
-2. heavy child $h$ について $\mathrm{dfs}(h, \text{真})$ を呼ぶ. $D$ には $h$ の部分木の情報が残る.
-3. 各 light child $w$ の部分木の頂点を、オイラーツアーの区間 $[\mathrm{in}_w, \mathrm{out}_w)$ を使って $D$ に追加する.
-4. $v$ を $D$ に追加し、$v$ の答えを $D$ から求める.
-5. $\mathrm{keep}$ が偽なら、$v$ の部分木の頂点をすべて $D$ から削除する.
-
-### 5.2. 計算量
-
-頂点 $x$ が 3 で追加し直されるのと 5 で削除されるのは、$x$ を含む light child の部分木を処理するときである. 補題 3.1 より各 $O(\log N)$ 回なので、追加・削除の回数は全体で $O(N \log N)$ である.
-
-- 追加・削除が $O(1)$: 全体で $O(N\log N)$
-- 追加・削除が $O(\log N)$: 全体で $O(N\log^2 N)$
-
-前処理は $O(N)$. 5.2 節の計算量は、各頂点の答えを $D$ から $O(1)$ で取り出せる場合であり、答えの取り出しに別の処理が必要なら、その計算量を加える.
-
-各頂点の情報が $O(1)$ 個で $D$ が $O(N)$ 領域に収まる場合、木・$D$・再帰スタックを含めた空間計算量は $O(N)$ である.
-
-## 6. 使い分け
-
-- **マージテク**: 部分木ごとに `map` や `set`、部分木 DP の状態を持ち、子のデータ構造を親のデータ構造へ直接マージできる場合に使いやすい. 情報の削除操作は不要.
-- **DSU on Tree**: 頂点単位の追加・削除と、現在の $D$ からの答えの取り出しを効率よく行える場合に使いやすい. 共通の頻度配列などを使い回せる.
-
-## 7. 参考資料
-
-- [Small-To-Large Merging · USACO Guide](https://usaco.guide/plat/merging)（マージテクと $O(N \log^2 N)$ の評価）
-- [重軽分解（HLD） - AtCoderInfo](https://info.atcoder.jp/entry/algorithm_lectures/heavy_light_decomposition)（light edge の本数の評価）
-
-## 8. コード
-
-グラフ `G`（隣接リスト）・頂点数 `N`・頂点の色 `color` は入力済みとし、根を $0$ とする. 例はどれも、各頂点の部分木に含まれる色の種類数を求める.
-
-### 8.1. heavy child を先頭に置く（3 章）
-
-- `G[v][0]` が $v$ の heavy child になるように並べ替える（$v$ が葉でなければ）. 8.2 節・8.3 節の前に実行する.
-
-```cpp title="heavy_child.cpp"
-{
-  vector<int> subtree_size(N);
-  auto dfs = [&](auto& dfs, int v, int p) -> void {
-    subtree_size[v] = 1;
-    // 先頭に親が来ていたら一番後ろに置く
-    if (!G[v].empty() && G[v][0] == p) swap(G[v][0], G[v].back());
-    for (int& w : G[v]) {
-      if (w == p) continue;
-      dfs(dfs, w, v);
-      subtree_size[v] += subtree_size[w];
-      if (subtree_size[w] > subtree_size[G[v][0]]) swap(G[v][0], w);
-    }
-  };
-  dfs(dfs, 0, -1);
-}
-```
-
-### 8.2. マージテク（4 章）
+3.1 節の前処理で、各頂点の heavy child を隣接リストの先頭に置いておく.
 
 - `dfs(v, p)`: $v$ の部分木の「色 → 出現回数」を返す.
 - `dp[v]`: $v$ の部分木の色の種類数.
@@ -159,7 +126,32 @@ vector<int> dp(N);
 }
 ```
 
-### 8.3. DSU on Tree（5 章）
+## 5. DSU on Tree
+
+### 5.1. アルゴリズム
+
+全体で 1 つのデータ構造 $D$ を使い回す. 関数 $\mathrm{dfs}(v, \mathrm{keep})$ は、呼び出し前に $D$ が空であるとして、$v$ の部分木の各頂点の答えを求め、終了時に「$\mathrm{keep}$ が真なら $D$ に $v$ の部分木の情報が入った状態、偽なら空の状態」にする.
+
+1. 各 light child $w$ について $\mathrm{dfs}(w, \text{偽})$ を呼ぶ.
+2. heavy child $h$ について $\mathrm{dfs}(h, \text{真})$ を呼ぶ. $D$ には $h$ の部分木の情報が残る.
+3. 各 light child $w$ の部分木の頂点を、オイラーツアーの区間 $[\mathrm{in}_w, \mathrm{out}_w)$ を使って $D$ に追加する.
+4. $v$ を $D$ に追加し、$v$ の答えを $D$ から求める.
+5. $\mathrm{keep}$ が偽なら、$v$ の部分木の頂点をすべて $D$ から削除する.
+
+### 5.2. 計算量
+
+頂点 $x$ が 3 で追加し直されるのと 5 で削除されるのは、$x$ を含む light child の部分木を処理するときである. 補題 3.1 より各 $O(\log N)$ 回なので、追加・削除の回数は全体で $O(N \log N)$ である.
+
+- 追加・削除が $O(1)$: 全体で $O(N\log N)$
+- 追加・削除が $O(\log N)$: 全体で $O(N\log^2 N)$
+
+前処理は $O(N)$. 5.2 節の計算量は、各頂点の答えを $D$ から $O(1)$ で取り出せる場合であり、答えの取り出しに別の処理が必要なら、その計算量を加える.
+
+各頂点の情報が $O(1)$ 個で $D$ が $O(N)$ 領域に収まる場合、木・$D$・再帰スタックを含めた空間計算量は $O(N)$ である.
+
+### 5.3. コード
+
+3.1 節の前処理で、各頂点の heavy child を隣接リストの先頭に置いておく.
 
 - $0 \le \mathrm{color}_v < N$ とする.
 - `add(v)`, `remove(v)`: $D$ に頂点 $v$ を追加・削除する. 問題に合わせて書き換える.
@@ -212,3 +204,13 @@ auto remove = [&](int v) -> void {
   dfs(dfs, 0, -1, true);
 }
 ```
+
+## 6. 使い分け
+
+- **マージテク**: 部分木ごとに `map` や `set`、部分木 DP の状態を持ち、子のデータ構造を親のデータ構造へ直接マージできる場合に使いやすい. 情報の削除操作は不要.
+- **DSU on Tree**: 頂点単位の追加・削除と、現在の $D$ からの答えの取り出しを効率よく行える場合に使いやすい. 共通の頻度配列などを使い回せる.
+
+## 7. 参考資料
+
+- [Small-To-Large Merging · USACO Guide](https://usaco.guide/plat/merging)（マージテクと $O(N \log^2 N)$ の評価）
+- [重軽分解（HLD） - AtCoderInfo](https://info.atcoder.jp/entry/algorithm_lectures/heavy_light_decomposition)（light edge の本数の評価）

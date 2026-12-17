@@ -172,39 +172,7 @@ $$
 
 線形漸化式の第 $N$ 項は 3.1 節の $P, Q$ を作って $[x^N] P / Q$ を求めればよい. 漸化式に限らず、$[x^N] \dfrac{1}{(1 - x)(1 - x^2)(1 - x^5)}$（1, 2, 5 円玉で $N$ 円を払う方法の数）のような有理式の係数も同じように求まる.
 
-## 6. 漸化式の復元（Berlekamp–Massey）
-
-:::note[問題]
-数列の先頭 $n$ 項 $a_0, \dots, a_{n-1}$ が与えられる（$\bmod p$、$p$ は素数）. $a_0, \dots, a_{n-1}$ を満たす最短の線形漸化式（$d$ が最小で、$d \le k < n$ の全ての $k$ で $a_k = \sum_j c_j a_{k-j}$ となるもの）を求めよ.
-:::
-
-問題を $O(n^2)$ で解くアルゴリズムが Berlekamp–Massey である. mod が素数である必要がある.
-
-アルゴリズムは先頭から 1 項ずつ見ていき、現在の漸化式の $Q(x)$ を持つ.
-
-- $a_i$ が現在の漸化式を満たせば、何もしない.
-- 満たさないとき、ずれを $\delta = [x^i] A(x) Q(x)$ とする. 漸化式の長さが最後に伸びた時点 $i'$ の直前の $Q$ を $B$、時点 $i'$ でのずれを $\beta = [x^{i'}] A(x) B(x)$、$m = i - i'$ として、$Q \leftarrow Q - (\delta / \beta) \, x^m B$ と直す. $[x^i] A(x) x^m B(x) = [x^{i'}] A(x) B(x) = \beta$ なので、直した後の $[x^i] A Q$ は $0$ になる. 漸化式の長さ $L$ は、$2L \le i$ なら $i + 1 - L$ に伸ばす.
-
-最短であることなどの証明は参考資料に任せる.
-
-$a$ が $d$ 項間の線形漸化的数列なら、先頭 $2d$ 項を Berlekamp–Massey に渡すと、数列全体で成り立つ漸化式が得られる.
-
-<details><summary>証明</summary>
-
-数列全体で成り立つ漸化式から $A = P / Q$（$\deg P < d$、$\deg Q \le d$）とする. Berlekamp–Massey が返す漸化式の長さを $L$ とすると、最短なので $L \le d$ である. 返す漸化式から作った $Q'$（$\deg Q' \le L$）について、先頭 $2d$ 項で漸化式が成り立つので、ある $L - 1$ 次以下の多項式 $P'$ を使って $A Q' \equiv P' \pmod{x^{2d}}$ と書ける. 両辺に $Q$ を掛けると $P Q' \equiv P' Q \pmod{x^{2d}}$ である. $\deg (P Q') < d + L \le 2d$、$\deg (P' Q) < L + d \le 2d$ なので、両辺は多項式として等しい. よって $A = P / Q = P' / Q'$ となり、$AQ' = P'$ は $L - 1$ 次以下である. 3.1 節より、返した漸化式は数列全体で成り立つ.
-
-</details>
-
-## 7. 参考資料
-
-- [A. Bostan, R. Mori, "A Simple and Fast Algorithm for Computing the N-th Term of a Linearly Recurrent Sequence"](https://arxiv.org/abs/2008.08822)（5 章のアルゴリズム）
-- [線形漸化的数列のN項目の計算 - Qiita](https://qiita.com/ryuhe1/items/da5acbcce4ac1911f47a)（線形漸化式と有理式の対応、Bostan–Mori のアルゴリズム）
-- [Berlekamp–Massey algorithm - Wikipedia](https://en.wikipedia.org/wiki/Berlekamp%E2%80%93Massey_algorithm)（6 章のアルゴリズム）
-- [ケイリー・ハミルトンの定理 - Wikipedia](https://ja.wikipedia.org/wiki/%E3%82%B1%E3%82%A4%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%8F%E3%83%9F%E3%83%AB%E3%83%88%E3%83%B3%E3%81%AE%E5%AE%9A%E7%90%86)（4.2 節）
-
-## 8. コード
-
-### 8.1. 第 N 項の計算（5 章）
+### 5.1. コード
 
 - `bostan_mori<mint>(P, Q, N)`：$[x^N] P(x) / Q(x)$. $q_0 \ne 0$. $d = \max(\deg P, \deg Q)$ として $O(d \log d \log N)$.
 - `linear_recurrence_kth<mint>(a, c, N)`：$a_n = \sum_{j=1}^{d} c_{j-1} a_{n-j}$ の第 $N$ 項. `a` は先頭 $d$ 項、`c` は係数（`c[j-1]` が $c_j$）. $O(d \log d \log N)$.
@@ -259,7 +227,30 @@ vector<mint> Q = convolution(convolution(vector<mint>{1, -1}, vector<mint>{1, 0,
 mint y = bostan_mori(vector<mint>{1}, Q, N);
 ```
 
-### 8.2. 漸化式の復元（6 章）
+## 6. 漸化式の復元（Berlekamp–Massey）
+
+:::note[問題]
+数列の先頭 $n$ 項 $a_0, \dots, a_{n-1}$ が与えられる（$\bmod p$、$p$ は素数）. $a_0, \dots, a_{n-1}$ を満たす最短の線形漸化式（$d$ が最小で、$d \le k < n$ の全ての $k$ で $a_k = \sum_j c_j a_{k-j}$ となるもの）を求めよ.
+:::
+
+問題を $O(n^2)$ で解くアルゴリズムが Berlekamp–Massey である. mod が素数である必要がある.
+
+アルゴリズムは先頭から 1 項ずつ見ていき、現在の漸化式の $Q(x)$ を持つ.
+
+- $a_i$ が現在の漸化式を満たせば、何もしない.
+- 満たさないとき、ずれを $\delta = [x^i] A(x) Q(x)$ とする. 漸化式の長さが最後に伸びた時点 $i'$ の直前の $Q$ を $B$、時点 $i'$ でのずれを $\beta = [x^{i'}] A(x) B(x)$、$m = i - i'$ として、$Q \leftarrow Q - (\delta / \beta) \, x^m B$ と直す. $[x^i] A(x) x^m B(x) = [x^{i'}] A(x) B(x) = \beta$ なので、直した後の $[x^i] A Q$ は $0$ になる. 漸化式の長さ $L$ は、$2L \le i$ なら $i + 1 - L$ に伸ばす.
+
+最短であることなどの証明は参考資料に任せる.
+
+$a$ が $d$ 項間の線形漸化的数列なら、先頭 $2d$ 項を Berlekamp–Massey に渡すと、数列全体で成り立つ漸化式が得られる.
+
+<details><summary>証明</summary>
+
+数列全体で成り立つ漸化式から $A = P / Q$（$\deg P < d$、$\deg Q \le d$）とする. Berlekamp–Massey が返す漸化式の長さを $L$ とすると、最短なので $L \le d$ である. 返す漸化式から作った $Q'$（$\deg Q' \le L$）について、先頭 $2d$ 項で漸化式が成り立つので、ある $L - 1$ 次以下の多項式 $P'$ を使って $A Q' \equiv P' \pmod{x^{2d}}$ と書ける. 両辺に $Q$ を掛けると $P Q' \equiv P' Q \pmod{x^{2d}}$ である. $\deg (P Q') < d + L \le 2d$、$\deg (P' Q) < L + d \le 2d$ なので、両辺は多項式として等しい. よって $A = P / Q = P' / Q'$ となり、$AQ' = P'$ は $L - 1$ 次以下である. 3.1 節より、返した漸化式は数列全体で成り立つ.
+
+</details>
+
+### 6.1. コード
 
 - `berlekamp_massey<mint>(a)`：$a$ を満たす最短の漸化式の係数 `c` を返す（`c[j-1]` が $c_j$）. mod は素数. $O(n^2)$.
 
@@ -307,3 +298,10 @@ vector<mint> berlekamp_massey(const vector<mint>& a) {
 vector<mint> c = berlekamp_massey(dp);
 mint ans = linear_recurrence_kth(vector<mint>(dp.begin(), dp.begin() + c.size()), c, N);
 ```
+
+## 7. 参考資料
+
+- [A. Bostan, R. Mori, "A Simple and Fast Algorithm for Computing the N-th Term of a Linearly Recurrent Sequence"](https://arxiv.org/abs/2008.08822)（5 章のアルゴリズム）
+- [線形漸化的数列のN項目の計算 - Qiita](https://qiita.com/ryuhe1/items/da5acbcce4ac1911f47a)（線形漸化式と有理式の対応、Bostan–Mori のアルゴリズム）
+- [Berlekamp–Massey algorithm - Wikipedia](https://en.wikipedia.org/wiki/Berlekamp%E2%80%93Massey_algorithm)（6 章のアルゴリズム）
+- [ケイリー・ハミルトンの定理 - Wikipedia](https://ja.wikipedia.org/wiki/%E3%82%B1%E3%82%A4%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%8F%E3%83%9F%E3%83%AB%E3%83%88%E3%83%B3%E3%81%AE%E5%AE%9A%E7%90%86)（4.2 節）

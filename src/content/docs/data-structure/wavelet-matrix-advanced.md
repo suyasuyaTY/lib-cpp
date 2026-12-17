@@ -1,14 +1,14 @@
 ---
 title: "Wavelet Matrix（発展）"
-status: verified
+status: unverified
 sidebar:
-  order: 7
+  order: 8
 ---
 ## 1. 概要
 
 [Wavelet Matrix（基礎）](../../data-structure/wavelet-matrix/) の探索に、各段の列に沿って載せた別のデータ構造を組み合わせ、個数以外の情報も扱えるようにする.
 
-| 関数 | 4・5 章（静的） | 7 章（一点更新） |
+| 関数 | 4.1 節・5 章（静的） | 7 章（一点更新） |
 | --- | --- | --- |
 | （コンストラクタ） | $O(NH)$ | $O(M \log M)$ |
 | `set` | — | $O(\log^2 M)$ |
@@ -17,7 +17,7 @@ sidebar:
 | `range_sum` | $O(H)$ | $O(\log^2 M)$ |
 | `min_largest_count` | $O(H)$ | $O(\log^2 M)$ |
 
-7 章の構造は、更新クエリをすべて先読みできるときに、値の一点更新 $A_c \leftarrow x$ に対応する. $M$ は初期値と更新で現れる（値, 添字）の組の個数で、更新の回数を $Q$ とすると $M \le N + Q$ である.
+4.2 節では値 $A_i$ を固定して重み $X_i$ を更新する. 7 章の構造は、更新クエリをすべて先読みできるときに、値の一点更新 $A_c \leftarrow x$ に対応する. $M$ は初期値と更新で現れる（値, 添字）の組の個数で、更新の回数を $Q$ とすると $M \le N + Q$ である.
 
 ## 2. 前提知識
 
@@ -216,87 +216,238 @@ $6 = 110_{(2)}$ なので、高さ $3$ と高さ $2$ の段では左の子の区
   </g>
 </svg>
 
-コードでは、構築で各段の列ができるたびに累積和 `acc[k]` を作り、基礎の `range_freq` の `res += r0 - l0` を `res += level_sum(d, l0, r0)` に置きかえる.
+#### コード
 
-```cpp
-// 構築: 高さ k の段の列 a ができるたびに累積和をとる
-acc[k] = prefix_sum(a);
+[Wavelet Matrix（基礎）](../../data-structure/wavelet-matrix/) のコードの `bit_vector` を使う.
 
-// acc[k][i]: 高さ k の段の列の先頭 i 個の総和
-U level_sum(int k, int l, int r) const { return acc[k][r] - acc[k][l]; }
+基礎の `wavelet_matrix` に次の変更を加えたクラスを示す.
 
-// l <= i < r かつ a[i] < upper を満たす a[i] の総和. O(h)
-U range_sum(int l, int r, T upper) const {
-  if (upper <= 0) return 0;
-  if (h < numeric_limits<T>::digits && upper >> h) return level_sum(h, l, r);  // upper >= 2^h
-  U res = 0;
-  for (int d = h - 1; d >= 0; d--) {
-    auto [l0, r0, l1, r1] = child(d, l, r);
-    if (upper >> d & 1) {
-      res += level_sum(d, l0, r0);  // 左の子の区間の和を足す
-      l = l1, r = r1;
-    } else {
-      l = l0, r = r0;
+- **`private`** に各段の累積和 `acc`、累積和を作る `prefix_sum`、段内の区間和を返す `level_sum` を置く.
+- **コンストラクタ** で `acc` を $H+1$ 段分確保する. 並べ替える前に `acc[h] = prefix_sum(a)`、各段の並べ替え直後に `acc[k] = prefix_sum(a)` を実行する.
+- **`public`** に `range_sum` を置く. 基礎の `range_freq` で個数 `r0 - l0` を足す箇所で、区間和 `level_sum(d, l0, r0)` を足す.
+
+**API**
+
+- `wavelet_matrix_sum<T, U = long long>`: $0$ 以上 $2^h$ 未満の整数（型 `T`）の列を管理する. 総和は型 `U` で計算する.
+- `wavelet_matrix_sum(a, h)`: 列 `a` で構築する. $O(nh)$.
+- `range_sum(l, r, upper)`: $l \le i < r$ かつ $A_i < \mathrm{upper}$ となる $A_i$ の総和を返す. $O(h)$.
+- `range_sum(l, r, lower, upper)`: $l \le i < r$ かつ $\mathrm{lower} \le A_i < \mathrm{upper}$ となる $A_i$ の総和を返す. $O(h)$.
+
+```cpp title="wavelet_matrix_sum.cpp"
+// 各段に値の累積和を載せた Wavelet Matrix. 0 以上 2^h 未満の整数の列を管理する
+template <class T, class U = long long>
+struct wavelet_matrix_sum {
+ public:
+  // 列 a で構築する. O(nh)
+  wavelet_matrix_sum(vector<T> a, int h) : n(a.size()), h(h), dat(h), zeros(h), acc(h + 1) {
+    acc[h] = prefix_sum(a);
+    for (int k = h - 1; k >= 0; k--) {
+      bit_vector bv(n);
+      vector<T> left, right;
+      for (int i = 0; i < n; i++) {
+        assert(0 <= a[i] && (h >= numeric_limits<T>::digits || a[i] >> h == 0));
+        if (a[i] >> k & 1) {
+          bv.set(i);
+          right.push_back(a[i]);
+        } else {
+          left.push_back(a[i]);
+        }
+      }
+      bv.build();
+      dat[k] = bv;
+      zeros[k] = left.size();
+      ranges::copy(right, ranges::copy(left, a.begin()).out);
+      acc[k] = prefix_sum(a);  // 高さ k の段の列の累積和
     }
   }
-  return res;
-}
+
+  // l <= i < r かつ a[i] < upper を満たす a[i] の総和. O(h)
+  U range_sum(int l, int r, T upper) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (upper <= 0) return 0;
+    if (h < numeric_limits<T>::digits && upper >> h) return level_sum(h, l, r);  // upper >= 2^h
+    U res = 0;
+    for (int d = h - 1; d >= 0; d--) {
+      auto [l0, r0, l1, r1] = child(d, l, r);
+      if (upper >> d & 1) {
+        res += level_sum(d, l0, r0);  // ビット d が 0 の要素はすべて upper 未満
+        l = l1, r = r1;
+      } else {
+        l = l0, r = r0;
+      }
+    }
+    return res;
+  }
+
+  // l <= i < r かつ lower <= a[i] < upper を満たす a[i] の総和. O(h)
+  U range_sum(int l, int r, T lower, T upper) const {
+    if (lower >= upper) return 0;
+    return range_sum(l, r, upper) - range_sum(l, r, lower);
+  }
+
+ private:
+  int n, h;
+  vector<bit_vector> dat;  // dat[k]: 高さ k + 1 の段の各要素のビット k
+  vector<int> zeros;       // zeros[k]: dat[k] の 0 の個数
+  vector<vector<U>> acc;   // acc[k][i]: 高さ k の段の列の先頭 i 個の総和
+
+  static vector<U> prefix_sum(const vector<T>& a) {
+    vector<U> s(a.size() + 1);
+    for (size_t i = 0; i < a.size(); i++) s[i + 1] = s[i] + a[i];
+    return s;
+  }
+
+  U level_sum(int k, int l, int r) const { return acc[k][r] - acc[k][l]; }
+
+  tuple<int, int, int, int> child(int d, int l, int r) const {
+    int a1 = dat[d].rank(l), b1 = dat[d].rank(r);
+    return {l - a1, r - b1, zeros[d] + a1, zeros[d] + b1};
+  }
+};
 ```
 
-### 4.2. セグメント木を載せる（最大値・重みの一点更新）
+### 4.2. セグメント木を載せる（重みの一点更新）
 
 :::note[問題]
-$l, r, a$ が与えられる. $A_l, \dots, A_{r-1}$ のうち、値が $a$ 未満のものの最大値（一般にはモノイドの積）を求めよ.
+非負整数列 $A$ と、可換モノイドの元からなる重みの列 $X$ が与えられる. $A$ は変化しない. 次のクエリをオンラインで処理せよ.
+
+- $i,v$ が与えられる. $X_i \leftarrow v$ とせよ.
+- $l,r,a,b$ が与えられる. $l \le i < r$ かつ $a \le A_i < b$ を満たす $i$ について、$X_i$ の積を求めよ.
 :::
 
-4.1 節の探索で値の和を足した区間は、各段に $1$ 個以下で、全部で $H$ 個以下である（図 1 の塗った区間）.
-最大値のように差を取れない演算は、累積和の代わりに各段の列にセグメント木を載せ、$H$ 個以下の区間でそれぞれセグメント木の区間積を取って合わせればよい. $O(H \log N)$ 時間である（静的ならスパーステーブルなどでもよい）.
+**条件の判定には $A_i$ を使い、区間積には $X_i$ を使う.**
+例えば $A=(3,1,3,2)$、$X=(10,20,30,40)$ とする. $1 \le A_i < 3$ を満たす添字は $1,3$ なので、重みの和は $20+40=60$ である.
+$X_1$ を $7$ に更新すると、選ぶ添字は変わらず、和は $7+40=47$ になる.
 
-```cpp
-// seg[k]: 高さ k の段の列の上のセグメント木（ACL の segtree<S, op, e>）
-// 構築: 高さ k の段の列 a ができるたびに
-seg[k] = segtree<S, op, e>(vector<S>(a.begin(), a.end()));
+#### 構築
 
-// l <= i < r かつ a[i] < upper を満たす a[i] の集約値. O(h log n)
-S prod_less(int l, int r, T upper) const {
-  if (upper <= 0) return e();
-  if (h < numeric_limits<T>::digits && upper >> h) return seg[h].prod(l, r);  // upper >= 2^h
-  S res = e();
-  for (int d = h - 1; d >= 0; d--) {
-    auto [l0, r0, l1, r1] = child(d, l, r);
-    if (upper >> d & 1) {
-      res = op(res, seg[d].prod(l0, r0));  // 左の子の区間の集約値を合わせる
-      l = l1, r = r1;
-    } else {
-      l = l0, r = r0;
+4.1 節の累積和の代わりに、各段に重みのセグメント木を持つ.
+高さ $H$ では入力順の $X$ から構築する. 高さ $k+1$ から高さ $k$ に降りるときは、**$A_i$ のビット $k$ で $A_i$ と $X_i$ を一緒に振り分ける**.
+例えば最上位ビットで分けると、$A=(1,3,3,2)$、$X=(20,10,30,40)$ の順になる.
+各段で $O(N)$ 時間かかるので、構築時間とメモリは $O(NH)$ である.
+
+#### 値域を指定した取得
+
+`range_prod(l, r, a, b)` では、値域 $[a,b)$ に入る要素の重みを集約する.
+最大値などは $b$ 未満の集約値から $a$ 未満の集約値を引けないので、**値域 $[a,b)$ をセグメント木の区間取得と同じように分解する**.
+
+根の値域は $[0,2^H)$ である. 高さ $k$ のノードの値域を $[x,y)$、元の添字区間 $[l,r)$ に対応する段内の区間を $[p,q)$ とする.
+
+- $[x,y)$ が $[a,b)$ と交わらないか、$p=q$ なら単位元を返す.
+- $[x,y)$ が $[a,b)$ に含まれるなら、`seg[k].prod(p, q)` を返す.
+- 一部だけ重なるなら、$m=(x+y)/2$ として値域を $[x,m)$ と $[m,y)$ に分ける. `child(k - 1, p, q)` で各子の段内の区間を求め、両方の子の答えを `op` で合わせる.
+
+例えば $H=2$ で $[1,3)$ を指定すると、$[0,2)$ と $[2,4)$ の両方に降り、$[1,2)$ と $[2,3)$ の積を合わせる.
+各段でさらに分割するのは $a,b$ をまたぐ高々 $2$ ノードなので、取得は $O(H\log N)$ 時間である.
+
+#### 重みの一点更新
+
+`set_weight(i, v)` では、まず高さ $H$ の位置 $i$ を更新する.
+高さ $k+1$ での位置を $p$、位置 $p$ より前の $1$ の個数を $c$ とする.
+$A_i$ のビット $k$ が $0$ なら次の位置は $p-c$、$1$ なら $0$ の総数を $z_k$ として $z_k+c$ である.
+高さ $0$ まで位置をたどり、各段で `seg[k].set(p, v)` を呼ぶ.
+
+各段でセグメント木を $1$ 回更新するので、更新は $O(H\log N)$ 時間である.
+
+#### コード
+
+[Wavelet Matrix（基礎）](../../data-structure/wavelet-matrix/) の `bit_vector` と ACL の `segtree` を使う. 4.1 節のクラスとは独立に使える.
+
+- **`private`** に入力順の値 `original` と各段のセグメント木 `seg` を置く. 値域を分割する再帰関数 `range_prod_impl` も `private` に置く.
+- **コンストラクタ** は値と重みを `vector<T> a` と `vector<S> x` で受け取る. 並べ替えには引数のコピーを使い、更新時に参照する `original` は入力順に保つ.
+- **`public`** に取得用の `range_prod` と更新用の `set_weight` を置く.
+
+**API**
+
+- `weighted_wavelet_matrix<T, S, op, e> wm(A, X, h)` は $0 \le A_i < 2^h$ の値と同じ長さの重みから構築する. `S, op, e` は重みの可換モノイドを表す.
+- `wm.range_prod(l, r, lower, upper)` は $l \le i < r$ かつ $\mathrm{lower} \le A_i < \mathrm{upper}$ を満たす重みの積を返す. 該当する要素がなければ `e()` を返す.
+- `wm.set_weight(i, v)` は $X_i$ を $v$ に変更する.
+
+```cpp title="weighted_wavelet_matrix.cpp"
+template <class T, class S, S (*op)(S, S), S (*e)()>
+struct weighted_wavelet_matrix {
+ public:
+  weighted_wavelet_matrix(vector<T> a, vector<S> x, int h)
+      : n(a.size()), h(h), original(a), dat(h), zeros(h), seg(h + 1) {
+    assert(x.size() == a.size());
+    seg[h] = atcoder::segtree<S, op, e>(x);
+    for (int k = h - 1; k >= 0; k--) {
+      bit_vector bv(n);
+      vector<T> left, right;
+      vector<S> xl, xr;
+      for (int i = 0; i < n; i++) {
+        if (a[i] >> k & 1) {
+          bv.set(i);
+          right.push_back(a[i]);
+          xr.push_back(x[i]);
+        } else {
+          left.push_back(a[i]);
+          xl.push_back(x[i]);
+        }
+      }
+      bv.build();
+      dat[k] = bv;
+      zeros[k] = left.size();
+      ranges::copy(right, ranges::copy(left, a.begin()).out);
+      ranges::copy(xr, ranges::copy(xl, x.begin()).out);
+      seg[k] = atcoder::segtree<S, op, e>(x);
     }
   }
-  return res;
-}
+
+  S range_prod(int l, int r, T lower, T upper) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (lower >= upper) return e();
+    // h = 64 でも値域の右端 2^h を表せるようにする
+    return range_prod_impl(h, l, r, 0, (__int128)1 << h, lower, upper);
+  }
+
+  void set_weight(int i, S v) {
+    assert(0 <= i && i < n);
+    int p = i;
+    seg[h].set(p, v);
+    for (int k = h - 1; k >= 0; k--) {
+      int c = dat[k].rank(p);
+      p = (original[i] >> k & 1) ? zeros[k] + c : p - c;
+      seg[k].set(p, v);
+    }
+  }
+
+ private:
+  int n, h;
+  vector<T> original;
+  vector<bit_vector> dat;
+  vector<int> zeros;
+  vector<atcoder::segtree<S, op, e>> seg;
+
+  S range_prod_impl(int k, int p, int q, __int128 x, __int128 y, T lower, T upper) const {
+    if (p == q || y <= lower || upper <= x) return e();
+    if (lower <= x && y <= upper) return seg[k].prod(p, q);
+    __int128 m = (x + y) / 2;
+    auto [p0, q0, p1, q1] = child(k - 1, p, q);
+    return op(range_prod_impl(k - 1, p0, q0, x, m, lower, upper),
+              range_prod_impl(k - 1, p1, q1, m, y, lower, upper));
+  }
+
+  tuple<int, int, int, int> child(int d, int l, int r) const {
+    int a1 = dat[d].rank(l), b1 = dat[d].rank(r);
+    return {l - a1, r - b1, zeros[d] + a1, zeros[d] + b1};
+  }
+};
 ```
 
-:::note[問題]
-各添字 $i$ に重み $X_i$（モノイドの元）が付いている. $A$ は変化しない. 次のクエリに答えよ.
+使用例（重みの和）
 
-- $i, v$ が与えられる. $X_i \leftarrow v$ とせよ.
-- $l, r, a$ が与えられる. $l \le i < r$ かつ $A_i < a$ を満たす $i$ についての $X_i$ の積を求めよ.
-:::
+```cpp title="weighted_example.cpp"
+ll op(ll a, ll b) { return a + b; }
+ll e() { return 0; }
 
-セグメント木に値ではなく重み $X_i$ を載せれば、重み $X_i$ の一点更新もできる.
-主張 5.1 の証明のとおり、高さ $h+1$ の段で位置 $p$ にある要素は、$b^{(h)}_p = 0$ なら高さ $h$ の段の位置 $p - \mathrm{rank}^{(h)}(p)$ に、$b^{(h)}_p = 1$ なら位置 $z_h + \mathrm{rank}^{(h)}(p)$ に移る.
-そこで、高さ $H$ の段の位置 $i$ から順に各段での位置をたどり、各段のセグメント木（和なら Fenwick Tree）を更新すれば、$O(H \log N)$ 時間である.
-$b^{(h)}_p$ は $A_i$ のビット $h$ なので、$A_i$ を覚えておけば分かる.
-
-```cpp
-// 重み X[i] を v にする. a[i] は元の列の値. O(h log n)
-void set_weight(int i, S v) {
-  int p = i;  // 高さ k の段での位置
-  for (int k = h;; k--) {
-    seg[k].set(p, v);
-    if (k == 0) break;
-    int r = dat[k - 1].rank(p);
-    p = (a[i] >> (k - 1) & 1) ? zeros[k - 1] + r : p - r;  // 高さ k - 1 の段での位置
-  }
+int main() {
+  vector<int> A = {3, 1, 3, 2};
+  vector<ll> X = {10, 20, 30, 40};
+  weighted_wavelet_matrix<int, ll, op, e> wm(A, X, 2);
+  assert(wm.range_prod(0, 4, 1, 3) == 60);
+  wm.set_weight(1, 7);
+  assert(wm.range_prod(0, 4, 1, 3) == 47);
 }
 ```
 
@@ -316,30 +467,38 @@ $s \le 0$ なら $m = 0$ なので、$s > 0$ とする. $[l, r)$ の総和が $s
 
 高さ $0$ の段に着いたとき、今の区間の要素はすべて同じ値 $v$ で、総和が $s > 0$ 以上なので $v > 0$ である. 答えは $m + \lceil s / v \rceil$ で、全体で $O(H)$ 時間である.
 
-コードでは、4.1 節の累積和 `level_sum` で右の子の区間の総和 $t$ を求め、`res` に $m$ を持つ.
-
-```cpp
-// a[l, r) から大きい順に取っていき、総和が s 以上になる最小の個数. 全部取っても s 未満なら -1. O(h)
-int min_largest_count(int l, int r, U s) const {
-  if (s <= 0) return 0;
-  if (level_sum(h, l, r) < s) return -1;
-  int res = 0;
-  for (int d = h - 1; d >= 0; d--) {
-    auto [l0, r0, l1, r1] = child(d, l, r);
-    U t = level_sum(d, l1, r1);  // 右の子の区間の総和
-    if (t >= s) {
-      l = l1, r = r1;
-    } else {
-      s -= t, res += r1 - l1;  // 右の子の要素をすべて取る
-      l = l0, r = r0;
-    }
-  }
-  U v = level_sum(0, l, l + 1);  // 高さ 0 の区間の要素はすべて同じ値 v > 0
-  return res + (s + v - 1) / v;
-}
-```
-
 同じように根から降りれば、「$[l, r)$ で値が $x$ 未満の要素の総和が $S$ 以下となる最大の $x$」なども $O(H)$ 時間で求まる.
+
+### 5.1. コード
+
+4.1 節の `wavelet_matrix_sum` の **`public`** に次の関数を追加する. `level_sum` と `child` は 4.1 節の実装を使う.
+
+- `min_largest_count(l, r, s)`: $A_l, \dots, A_{r-1}$ から大きい順に取っていき、総和が $s$ 以上になる最小の個数を返す. 全部取っても $s$ 未満なら $-1$. $O(h)$.
+
+```cpp title="min_largest_count.cpp"
+  // a[l, r) から大きい順に取っていき、総和が s 以上になる最小の個数. 全部取っても s 未満なら -1. O(h)
+  int min_largest_count(int l, int r, U s) const {
+    assert(0 <= l && l <= r && r <= n);
+    if (s <= 0) return 0;
+    if (level_sum(h, l, r) < s) return -1;
+    int res = 0;
+    // 今の区間の総和が s 以上, s > 0 を保つ
+    for (int d = h - 1; d >= 0; d--) {
+      auto [l0, r0, l1, r1] = child(d, l, r);
+      U t = level_sum(d, l1, r1);
+      if (t >= s) {
+        l = l1, r = r1;
+      } else {
+        s -= t;
+        res += r1 - l1;
+        l = l0, r = r0;
+      }
+    }
+    // 高さ 0 の区間 [l, r) の要素はすべて同じ値 v > 0
+    U v = level_sum(0, l, l + 1);
+    return res + (s + v - 1) / v;
+  }
+```
 
 ## 6. 二次元の矩形クエリ
 
@@ -660,119 +819,9 @@ pair<int, U> count_sum(int l, int r, T upper) const {
 }
 ```
 
-## 8. 参考資料
+### 7.4. コード
 
-- [Wavelet Matrix（発展） - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_advanced)（章立て. XOR した列、総和・最大値などの集約値、重みの一点更新、総和に関する二分探索、二次元の矩形処理とクエリ先読み）
-- [Fenwick Tree - AtCoder Library](https://atcoder.github.io/ac-library/production/document_ja/fenwicktree.html)（Fenwick Tree の操作と計算量）
-
-## 9. コード
-
-どちらも [Wavelet Matrix（基礎）](../../data-structure/wavelet-matrix/) のコードの `bit_vector` を使う.
-
-### 9.1. 総和（4.1 節・5 章）
-
-- `wavelet_matrix_sum<T, U = long long>`: $0$ 以上 $2^h$ 未満の整数（型 `T`）の列を管理する. 総和は型 `U` で計算する.
-- `wavelet_matrix_sum(a, h)`: 列 `a` で構築する. $O(nh)$.
-- `range_sum(l, r, upper)`: $l \le i < r$ かつ $A_i < \mathrm{upper}$ となる $A_i$ の総和を返す. $O(h)$.
-- `range_sum(l, r, lower, upper)`: $l \le i < r$ かつ $\mathrm{lower} \le A_i < \mathrm{upper}$ となる $A_i$ の総和を返す. $O(h)$.
-- `min_largest_count(l, r, s)`: $A_l, \dots, A_{r-1}$ から大きい順に取っていき、総和が $s$ 以上になる最小の個数を返す. 全部取っても $s$ 未満なら $-1$. $O(h)$.
-
-```cpp title="wavelet_matrix_sum.cpp"
-// 各段に値の累積和を載せた Wavelet Matrix. 0 以上 2^h 未満の整数の列を管理する
-template <class T, class U = long long>
-struct wavelet_matrix_sum {
-  // 列 a で構築する. O(nh)
-  wavelet_matrix_sum(vector<T> a, int h) : n(a.size()), h(h), dat(h), zeros(h), acc(h + 1) {
-    acc[h] = prefix_sum(a);
-    for (int k = h - 1; k >= 0; k--) {
-      bit_vector bv(n);
-      vector<T> left, right;
-      for (int i = 0; i < n; i++) {
-        assert(0 <= a[i] && (h >= numeric_limits<T>::digits || a[i] >> h == 0));
-        if (a[i] >> k & 1) {
-          bv.set(i);
-          right.push_back(a[i]);
-        } else {
-          left.push_back(a[i]);
-        }
-      }
-      bv.build();
-      dat[k] = bv;
-      zeros[k] = left.size();
-      ranges::copy(right, ranges::copy(left, a.begin()).out);
-      acc[k] = prefix_sum(a);  // 高さ k の段の列の累積和
-    }
-  }
-
-  // l <= i < r かつ a[i] < upper を満たす a[i] の総和. O(h)
-  U range_sum(int l, int r, T upper) const {
-    assert(0 <= l && l <= r && r <= n);
-    if (upper <= 0) return 0;
-    if (h < numeric_limits<T>::digits && upper >> h) return level_sum(h, l, r);  // upper >= 2^h
-    U res = 0;
-    for (int d = h - 1; d >= 0; d--) {
-      auto [l0, r0, l1, r1] = child(d, l, r);
-      if (upper >> d & 1) {
-        res += level_sum(d, l0, r0);  // ビット d が 0 の要素はすべて upper 未満
-        l = l1, r = r1;
-      } else {
-        l = l0, r = r0;
-      }
-    }
-    return res;
-  }
-
-  // l <= i < r かつ lower <= a[i] < upper を満たす a[i] の総和. O(h)
-  U range_sum(int l, int r, T lower, T upper) const {
-    if (lower >= upper) return 0;
-    return range_sum(l, r, upper) - range_sum(l, r, lower);
-  }
-
-  // a[l, r) から大きい順に取っていき、総和が s 以上になる最小の個数. 全部取っても s 未満なら -1. O(h)
-  int min_largest_count(int l, int r, U s) const {
-    assert(0 <= l && l <= r && r <= n);
-    if (s <= 0) return 0;
-    if (level_sum(h, l, r) < s) return -1;
-    int res = 0;
-    // 今の区間の総和が s 以上, s > 0 を保つ
-    for (int d = h - 1; d >= 0; d--) {
-      auto [l0, r0, l1, r1] = child(d, l, r);
-      U t = level_sum(d, l1, r1);
-      if (t >= s) {
-        l = l1, r = r1;
-      } else {
-        s -= t;
-        res += r1 - l1;
-        l = l0, r = r0;
-      }
-    }
-    // 高さ 0 の区間 [l, r) の要素はすべて同じ値 v > 0
-    U v = level_sum(0, l, l + 1);
-    return res + (s + v - 1) / v;
-  }
-
- private:
-  int n, h;
-  vector<bit_vector> dat;  // dat[k]: 高さ k + 1 の段の各要素のビット k
-  vector<int> zeros;       // zeros[k]: dat[k] の 0 の個数
-  vector<vector<U>> acc;   // acc[k][i]: 高さ k の段の列の先頭 i 個の総和
-
-  static vector<U> prefix_sum(const vector<T>& a) {
-    vector<U> s(a.size() + 1);
-    for (size_t i = 0; i < a.size(); i++) s[i + 1] = s[i] + a[i];
-    return s;
-  }
-
-  U level_sum(int k, int l, int r) const { return acc[k][r] - acc[k][l]; }
-
-  tuple<int, int, int, int> child(int d, int l, int r) const {
-    int a1 = dat[d].rank(l), b1 = dat[d].rank(r);
-    return {l - a1, r - b1, zeros[d] + a1, zeros[d] + b1};
-  }
-};
-```
-
-### 9.2. 一点更新（7 章）
+[Wavelet Matrix（基礎）](../../data-structure/wavelet-matrix/) のコードの `bit_vector` を使う.
 
 - `updatable_wavelet_matrix<T, U = long long>`: 型 `T` の列を管理する. 総和は型 `U` で計算する. 以下 $m = n + |\mathrm{upd}|$.
 - `updatable_wavelet_matrix(a, upd)`: 列 `a` で構築する. `upd` には、後で `set(i, x)` で使う組 `(i, x)` をすべて入れる. $O(m \log m)$.
@@ -781,7 +830,7 @@ struct wavelet_matrix_sum {
 - `range_freq(l, r, upper)` / `range_freq(l, r, lower, upper)`: $l \le i < r$ かつ $A_i < \mathrm{upper}$（$\mathrm{lower} \le A_i < \mathrm{upper}$）となる $i$ の個数を返す. $O(\log^2 m)$.
 - `range_sum(l, r, upper)` / `range_sum(l, r, lower, upper)`: 同じ条件の $A_i$ の総和を返す. $O(\log^2 m)$.
 - `kth_smallest(l, r, k)`: $A_l, \dots, A_{r-1}$ のうち $k$ 番目（0-indexed）に小さい値を返す. $0 \le k < r - l$. $O(\log^2 m)$.
-- `min_largest_count(l, r, s)`: 9.1 節と同じ. $A$ の値はすべて非負であること. $O(\log^2 m)$.
+- `min_largest_count(l, r, s)`: 5.1 節と同じ. $A$ の値はすべて非負であること. $O(\log^2 m)$.
 
 ```cpp title="updatable_wavelet_matrix.cpp"
 // クエリ先読みで値の一点更新に対応した Wavelet Matrix. set で使う (i, x) は構築時にすべて渡す
@@ -971,3 +1020,9 @@ struct updatable_wavelet_matrix {
   }
 };
 ```
+
+## 8. 参考資料
+
+- [Wavelet Matrix（発展） - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_advanced)（章立て. XOR した列、総和・最大値などの集約値、重みの一点更新、総和に関する二分探索、二次元の矩形処理とクエリ先読み）
+- [Fenwick Tree - AtCoder Library](https://atcoder.github.io/ac-library/production/document_ja/fenwicktree.html)（Fenwick Tree の操作と計算量）
+- [Segtree - AtCoder Library](https://atcoder.github.io/ac-library/production/document_ja/segtree.html)（4.2 節の重みの区間積と一点更新）

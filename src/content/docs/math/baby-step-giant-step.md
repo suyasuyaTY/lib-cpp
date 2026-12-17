@@ -1,7 +1,7 @@
 ---
 title: "Baby-step giant-step"
 sidebar:
-  order: 9
+  order: 8
 ---
 ## 1. 概要
 

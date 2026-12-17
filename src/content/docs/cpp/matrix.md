@@ -1,7 +1,7 @@
 ---
 title: "行列"
 sidebar:
-  order: 5
+  order: 6
 ---
 ## コード
 
@@ -50,7 +50,7 @@ struct matrix {
     for (int i = 0; i < h; i++)
       for (int k = 0; k < w; k++)
         for (int j = 0; j < b.w; j++) res[i][j] += a[i][k] * b[k][j];
-    return *this = res;
+    return *this = std::move(res);
   }
   // スカラー倍. O(hw)
   matrix& operator*=(const T& x) {
@@ -60,11 +60,11 @@ struct matrix {
   }
 
   // 計算量は対応する複合代入と同じ
-  friend matrix operator+(matrix l, const matrix& r) { return l += r; }
-  friend matrix operator-(matrix l, const matrix& r) { return l -= r; }
-  friend matrix operator*(matrix l, const matrix& r) { return l *= r; }
-  friend matrix operator*(matrix l, const T& x) { return l *= x; }
-  friend matrix operator*(const T& x, matrix r) { return r *= x; }
+  friend matrix operator+(matrix l, const matrix& r) { l += r; return l; }
+  friend matrix operator-(matrix l, const matrix& r) { l -= r; return l; }
+  friend matrix operator*(matrix l, const matrix& r) { l *= r; return l; }
+  friend matrix operator*(matrix l, const T& x) { l *= x; return l; }
+  friend matrix operator*(const T& x, matrix r) { r *= x; return r; }
 
   // 行列 × ベクトル. O(hw)
   friend vector<T> operator*(const matrix& m, const vector<T>& v) {
@@ -81,8 +81,8 @@ struct matrix {
     matrix res = identity(h), b = *this;
     while (k > 0) {
       if (k & 1) res *= b;
-      b *= b;
       k >>= 1;
+      if (k) b *= b;
     }
     return res;
   }

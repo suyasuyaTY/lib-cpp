@@ -59,6 +59,29 @@ DFS は $v$ を訪れてから $v$ の探索を終えるまでに、$v$ の部�
 
 頂点 $v$ の値を $\mathrm{tour}$ の位置 $\mathrm{in}_v$ に置けば、部分木の値の和（モノイドの積）は区間 $[\mathrm{in}_v, \mathrm{out}_v)$ の積として求まり、頂点の値の更新は一点更新になる.
 
+### 3.3. コード
+
+グラフ `G`（隣接リスト）と頂点数 `N` は入力済みとし、根を $0$ とする.
+
+- `tour`: 行きがけ順の頂点列（長さ $N$）.
+- `in[v]`, `out[v]`: $v$ の部分木が `tour` の `[in[v], out[v])` に対応する.
+
+```cpp title="euler_tour_vertex.cpp"
+vector<int> in(N), out(N), tour;
+{
+  auto dfs = [&](auto &dfs, int v, int p) -> void {
+    in[v] = ssize(tour);
+    tour.push_back(v);
+    for (int w : G[v]) {
+      if (w == p) continue;
+      dfs(dfs, w, v);
+    }
+    out[v] = ssize(tour);
+  };
+  dfs(dfs, 0, -1);
+}
+```
+
 ## 4. パスクエリ
 
 :::note[問題]
@@ -96,36 +119,9 @@ $u$ と $v$ の LCA を $c$ とすると、$u$-$v$ パスの辺の重みの和�
 
 頂点の重みでパスクエリを解きたいときは、頂点 $v$ の重みを辺 $e_v$ の重みとみなせばよい.
 
-## 5. 参考資料
-
-- [オイラーツアーテクニック - AtCoderInfo](https://info.atcoder.jp/entry/algorithm_lectures/euler_tour_technique)（部分木クエリ・パスクエリ・LCA）
-
-## 6. コード
+### 4.3. コード
 
 グラフ `G`（隣接リスト）と頂点数 `N` は入力済みとし、根を $0$ とする.
-
-### 6.1. 部分木クエリ（3 章）
-
-- `tour`: 行きがけ順の頂点列（長さ $N$）.
-- `in[v]`, `out[v]`: $v$ の部分木が `tour` の `[in[v], out[v])` に対応する.
-
-```cpp title="euler_tour_vertex.cpp"
-vector<int> in(N), out(N), tour;
-{
-  auto dfs = [&](auto &dfs, int v, int p) -> void {
-    in[v] = ssize(tour);
-    tour.push_back(v);
-    for (int w : G[v]) {
-      if (w == p) continue;
-      dfs(dfs, w, v);
-    }
-    out[v] = ssize(tour);
-  };
-  dfs(dfs, 0, -1);
-}
-```
-
-### 6.2. パスクエリ（4 章）
 
 - `G[v]` は `{行き先, 辺 ID}` の列. 辺 ID は $1$ 以上とし、$0$ は根から仮想の親へ伸びる辺とする.
 - `tour`: 下るとき `v + 1`、上るとき `-(v + 1)` を並べた列（長さ $2N$）. 頂点 $v$ の辺 $e_v$ の正負を表す.
@@ -155,3 +151,7 @@ vector<int> e_child(N);  // e_child[0] = 0（根）
   dfs(dfs, 0, -1);
 }
 ```
+
+## 5. 参考資料
+
+- [オイラーツアーテクニック - AtCoderInfo](https://info.atcoder.jp/entry/algorithm_lectures/euler_tour_technique)（部分木クエリ・パスクエリ・LCA）

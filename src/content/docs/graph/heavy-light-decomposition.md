@@ -64,68 +64,9 @@ DFS で各頂点の子のうち $\mathrm{heavy}_v$ を最初に訪れ、行き�
 1. 1 回目: $\mathrm{size}_v$、深さ $\mathrm{depth}_v$、親 $\mathrm{parent}_v$ を求め、隣接リストの先頭に $\mathrm{heavy}_v$ を置く.
 2. 2 回目: 隣接リストの先頭から訪れて $\mathrm{id}_v$ を振り、$\mathrm{head}_w$ を「$w = \mathrm{heavy}_v$ なら $\mathrm{head}_v$、そうでなければ $w$」で決める.
 
-## 4. LCA と Level Ancestor
+### 3.3. コード
 
-### 4.1. LCA
-
-:::note[問題]
-根付き木 $T$ と 2 頂点 $u, v$ が与えられる. $u$ と $v$ の LCA を求めよ.
-:::
-
-$\mathrm{head}_u \ne \mathrm{head}_v$ の間、$\mathrm{head}$ の深い方（$u$ とする）を $\mathrm{parent}_{\mathrm{head}_u}$ に移す. $\mathrm{head}_u = \mathrm{head}_v$ になったら、$u$ と $v$ のうち浅い方が LCA である.
-
-$\mathrm{head}$ の深い方の heavy path は LCA を含まない（LCA を含むなら、LCA の heavy path の $\mathrm{head}$ はもう一方の $\mathrm{head}$ 以下の深さになる）ので、移動しても LCA を飛び越えない. 移動のたびに light edge を 1 本上るので、系 3.2 より $O(\log N)$ 回で終わる.
-
-### 4.2. Level Ancestor
-
-:::note[問題]
-根付き木 $T$、頂点 $v$、整数 $d$（$0 \le d \le \mathrm{depth}_v$）が与えられる. $v$ の祖先で深さ $d$ の頂点を求めよ.
-:::
-
-$\mathrm{depth}_{\mathrm{head}_v} > d$ の間 $v \gets \mathrm{parent}_{\mathrm{head}_v}$ とすると、求める頂点は $v$ と同じ heavy path 上にある. heavy path は連続して並んでいるので、答えは位置 $\mathrm{id}_v - (\mathrm{depth}_v - d)$ の頂点である.
-
-## 5. パスクエリ
-
-### 5.1. 頂点に値を置く場合
-
-:::note[問題]
-根付き木 $T$ と、各頂点の値（モノイドの元）が与えられる. 頂点 $u, v$ を結ぶパス上の頂点の値の積を求めよ. 演算は可換とする.
-:::
-
-頂点 $v$ の値を列の位置 $\mathrm{id}_v$ に置き、セグメント木を作る. $u$-$v$ パスの値の積は、4.1 節と同じように $\mathrm{head}$ の深い方を上りながら、通った heavy path の区間 $[\mathrm{id}_{\mathrm{head}_u}, \mathrm{id}_u]$ の積を掛けていけば求まる. 最後に同じ heavy path に入ったら、$u, v$ のうち浅い方を $u$ として区間 $[\mathrm{id}_u, \mathrm{id}_v]$ を掛ける. 系 3.2 より区間クエリは $O(\log N)$ 回である.
-
-### 5.2. 辺に値を置く場合
-
-:::note[問題]
-根付き木 $T$ と、各辺の値（モノイドの元）が与えられる. 頂点 $u, v$ を結ぶパス上の辺の値の積を求めよ. 演算は可換とする.
-:::
-
-根以外の頂点 $v$ について、辺 $(\mathrm{parent}_v, v)$ の値を位置 $\mathrm{id}_v$ に置く.
-
-- 異なる heavy path を上るときの区間 $[\mathrm{id}_{\mathrm{head}_u}, \mathrm{id}_u]$ には、$\mathrm{head}_u$ と $\mathrm{parent}_{\mathrm{head}_u}$ を結ぶ light edge が含まれる. $u$-$v$ パスはこの light edge を通るので、処理は 5.1 節と変わらない.
-- 最後に同じ heavy path に入ったとき、浅い方の頂点 $u$ は LCA であり、位置 $\mathrm{id}_u$ の辺（LCA とその親を結ぶ辺）はパスに含まれない. よって区間 $[\mathrm{id}_u + 1, \mathrm{id}_v]$ を掛ける.
-
-### 5.3. 非可換な演算
-
-:::note[問題]
-根付き木 $T$ と、各頂点の値（モノイドの元）が与えられる. 演算は可換とは限らない. 頂点 $u$ から頂点 $v$ へ向かうパス上の頂点の値を、$u$ 側から順に掛けた積を求めよ.
-:::
-
-文字列の連結、行列積、関数の合成のような非可換な演算では、パスを進む向きに沿って値を掛ける必要がある.
-
-- セグメント木の各要素に、区間を左から右へ掛けた積 $\mathrm{forward}$ と右から左へ掛けた積 $\mathrm{reverse}$ を持たせる.
-- 列は各 heavy path を浅い順に並べているので、$u$ 側から LCA へ上る区間では $\mathrm{reverse}$、LCA から $v$ 側へ下る区間では $\mathrm{forward}$ を使う.
-- $u$ から LCA までの積 $L$ と LCA から $v$ までの積 $R$ を別々に持ち、最後に $L \cdot R$ を返す. LCA の値は $L$ と $R$ のどちらか一方にだけ含める.
-
-## 6. 参考資料
-
-- [重軽分解（HLD） - AtCoderInfo](https://info.atcoder.jp/entry/algorithm_lectures/heavy_light_decomposition)（light edge の本数の評価、LCA、Level Ancestor、頂点・辺のパスクエリ、非可換な演算）
-
-## 7. コード
-
-グラフ `G`（隣接リスト）と頂点数 `N` は入力済みとし、根を $0$ とする. 7.2 節以降は 7.1 節の変数を使う.
-
-### 7.1. 分解（3 章）
+グラフ `G`（隣接リスト）と頂点数 `N` は入力済みとし、根を $0$ とする.
 
 - `parent[v]`, `depth[v]`, `subtree_size[v]`: 親（根は $-1$）・深さ・部分木の頂点数.
 - `id[v]`: 3.2 節の並びでの $v$ の位置. `vertex[i]` はその逆写像.
@@ -171,7 +112,29 @@ vector<int> vertex(N), id(N), head(N);
 }
 ```
 
-### 7.2. LCA と Level Ancestor（4 章）
+## 4. LCA と Level Ancestor
+
+### 4.1. LCA
+
+:::note[問題]
+根付き木 $T$ と 2 頂点 $u, v$ が与えられる. $u$ と $v$ の LCA を求めよ.
+:::
+
+$\mathrm{head}_u \ne \mathrm{head}_v$ の間、$\mathrm{head}$ の深い方（$u$ とする）を $\mathrm{parent}_{\mathrm{head}_u}$ に移す. $\mathrm{head}_u = \mathrm{head}_v$ になったら、$u$ と $v$ のうち浅い方が LCA である.
+
+$\mathrm{head}$ の深い方の heavy path は LCA を含まない（LCA を含むなら、LCA の heavy path の $\mathrm{head}$ はもう一方の $\mathrm{head}$ 以下の深さになる）ので、移動しても LCA を飛び越えない. 移動のたびに light edge を 1 本上るので、系 3.2 より $O(\log N)$ 回で終わる.
+
+### 4.2. Level Ancestor
+
+:::note[問題]
+根付き木 $T$、頂点 $v$、整数 $d$（$0 \le d \le \mathrm{depth}_v$）が与えられる. $v$ の祖先で深さ $d$ の頂点を求めよ.
+:::
+
+$\mathrm{depth}_{\mathrm{head}_v} > d$ の間 $v \gets \mathrm{parent}_{\mathrm{head}_v}$ とすると、求める頂点は $v$ と同じ heavy path 上にある. heavy path は連続して並んでいるので、答えは位置 $\mathrm{id}_v - (\mathrm{depth}_v - d)$ の頂点である.
+
+### 4.3. コード
+
+3.3 節の分解で求めた配列を使う.
 
 - `lca(u, v)`: $u$ と $v$ の LCA.
 - `level_ancestor(v, d)`: $v$ の祖先で深さ $d$ の頂点（$d \le \mathrm{depth}_v$）.
@@ -192,7 +155,19 @@ auto level_ancestor = [&](int v, int d) -> int {
 };
 ```
 
-### 7.3. 頂点のパスクエリ（5.1 節）
+## 5. パスクエリ
+
+### 5.1. 頂点に値を置く場合
+
+:::note[問題]
+根付き木 $T$ と、各頂点の値（モノイドの元）が与えられる. 頂点 $u, v$ を結ぶパス上の頂点の値の積を求めよ. 演算は可換とする.
+:::
+
+頂点 $v$ の値を列の位置 $\mathrm{id}_v$ に置き、セグメント木を作る. $u$-$v$ パスの値の積は、4.1 節と同じように $\mathrm{head}$ の深い方を上りながら、通った heavy path の区間 $[\mathrm{id}_{\mathrm{head}_u}, \mathrm{id}_u]$ の積を掛けていけば求まる. 最後に同じ heavy path に入ったら、$u, v$ のうち浅い方を $u$ として区間 $[\mathrm{id}_u, \mathrm{id}_v]$ を掛ける. 系 3.2 より区間クエリは $O(\log N)$ 回である.
+
+#### コード
+
+3.3 節の分解で求めた配列を使う.
 
 - `path_query(u, v)`: $u$-$v$ パス上の頂点の値の積. 演算は可換であること.
 - 例は頂点の値の和. 頂点 `v` の値の更新は `seg.set(id[v], x)`.
@@ -225,7 +200,20 @@ auto path_query = [&](int u, int v) -> S {
 };
 ```
 
-### 7.4. 辺のパスクエリ（5.2 節）
+### 5.2. 辺に値を置く場合
+
+:::note[問題]
+根付き木 $T$ と、各辺の値（モノイドの元）が与えられる. 頂点 $u, v$ を結ぶパス上の辺の値の積を求めよ. 演算は可換とする.
+:::
+
+根以外の頂点 $v$ について、辺 $(\mathrm{parent}_v, v)$ の値を位置 $\mathrm{id}_v$ に置く.
+
+- 異なる heavy path を上るときの区間 $[\mathrm{id}_{\mathrm{head}_u}, \mathrm{id}_u]$ には、$\mathrm{head}_u$ と $\mathrm{parent}_{\mathrm{head}_u}$ を結ぶ light edge が含まれる. $u$-$v$ パスはこの light edge を通るので、処理は 5.1 節と変わらない.
+- 最後に同じ heavy path に入ったとき、浅い方の頂点 $u$ は LCA であり、位置 $\mathrm{id}_u$ の辺（LCA とその親を結ぶ辺）はパスに含まれない. よって区間 $[\mathrm{id}_u + 1, \mathrm{id}_v]$ を掛ける.
+
+#### コード
+
+3.3 節の分解で求めた配列を使う.
 
 - `edge_value[v]`: 辺 $(\mathrm{parent}_v, v)$ の値. 根の値は使わない.
 - `path_query(u, v)`: $u$-$v$ パス上の辺の値の積. $u = v$ なら単位元.
@@ -258,7 +246,21 @@ auto path_query = [&](int u, int v) -> S {
 };
 ```
 
-### 7.5. 非可換な演算のパスクエリ（5.3 節）
+### 5.3. 非可換な演算
+
+:::note[問題]
+根付き木 $T$ と、各頂点の値（モノイドの元）が与えられる. 演算は可換とは限らない. 頂点 $u$ から頂点 $v$ へ向かうパス上の頂点の値を、$u$ 側から順に掛けた積を求めよ.
+:::
+
+文字列の連結、行列積、関数の合成のような非可換な演算では、パスを進む向きに沿って値を掛ける必要がある.
+
+- セグメント木の各要素に、区間を左から右へ掛けた積 $\mathrm{forward}$ と右から左へ掛けた積 $\mathrm{reverse}$ を持たせる.
+- 列は各 heavy path を浅い順に並べているので、$u$ 側から LCA へ上る区間では $\mathrm{reverse}$、LCA から $v$ 側へ下る区間では $\mathrm{forward}$ を使う.
+- $u$ から LCA までの積 $L$ と LCA から $v$ までの積 $R$ を別々に持ち、最後に $L \cdot R$ を返す. LCA の値は $L$ と $R$ のどちらか一方にだけ含める.
+
+#### コード
+
+3.3 節の分解で求めた配列を使う.
 
 - `T`, `combine`, `identity`: 頂点に持たせる値の型・結合的な演算・単位元を問題に合わせて書く.
 - `path_query(u, v)`: $u$ から $v$ へ進む順に頂点の値を掛けた積.
@@ -314,3 +316,7 @@ auto path_query = [&](int u, int v) -> T {
 
 auto set_vertex = [&](int v, T x) -> void { seg.set(id[v], {x, x}); };
 ```
+
+## 6. 参考資料
+
+- [重軽分解（HLD） - AtCoderInfo](https://info.atcoder.jp/entry/algorithm_lectures/heavy_light_decomposition)（light edge の本数の評価、LCA、Level Ancestor、頂点・辺のパスクエリ、非可換な演算）

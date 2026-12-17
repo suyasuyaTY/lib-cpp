@@ -2,7 +2,7 @@
 title: "Disjoint Sparse Table"
 status: verified
 sidebar:
-  order: 10
+  order: 11
 ---
 ## 1. 概要
 
@@ -170,28 +170,7 @@ $N$ を超えない範囲だけテーブルを作ればよい. 段 $k$ のブロ
 中央が $N$ 以上のブロックでは、$[l, r-1]$ が左半分に収まるので、そのブロックで答えることはない.
 段数は $l \oplus (r - 1) < 2^{\lceil \log_2 N \rceil}$ より $\lceil \log_2 N \rceil$ 段で足りる.
 
-### 3.4. オフライン版（分割統治）
-
-:::note[問題]
-$Q$ 個の区間 $[l_1, r_1), \dots, [l_Q, r_Q)$（各 $l_j < r_j$）がまとめて与えられる. 各 $j$ について $a[l_j:r_j)$ を求めよ.
-:::
-
-クエリがすべて先に分かっているので、テーブルを全段保存しなくてよい.
-区間 $[l, r)$ を中央 $m$ で分け、作業配列に $m$ から左右へ伸ばした累積を作って、$m$ をまたぐクエリ（$q_l < m < q_r$）にその場で答える.
-左半分 $[l, m)$ に収まるクエリ・右半分 $[m, r)$ に収まるクエリは、それぞれ再帰先に渡す.
-
-各クエリはちょうど 1 回答えられ、再帰の深さは $O(\log N)$ なので、クエリ数を $Q$ として時間計算量は $O((N + Q) \log N)$ である.
-作業配列は再帰のたびに上書きしてよいので、区間の情報を保持する空間は $O(N)$ で済む.
-
-## 4. 参考資料
-
-- [Disjoint Sparse Table - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/disjoint_sparse_table)（段とブロックの切り方、XOR の最上位ビットによる段の決め方、$N$ が $2$ のべきでないときの扱い、オフラインクエリへの分割統治の応用）
-- [静的な列の区間積クエリ - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/static_range_product)（DST・Sqrt Tree などの前計算量とクエリの演算回数のトレードオフ）
-- [Segtree - AtCoder Library](https://atcoder.github.io/ac-library/production/document_ja/segtree.html)（テンプレート引数 `op`, `e` と `prod` のインターフェース）
-
-## 5. コード
-
-### 5.1. オンライン
+#### コード（オンライン）
 
 モノイドの形をしていない区間クエリ用のひな形. 区間の情報を表す `S` と、左右への要素の追加・クエリへの回答を用途に応じて定義する.
 長さ 1 の区間は `query_single` で個別に扱う. 計算量は、これらの操作と `S` のコピーを $O(1)$ で行える場合、構築 $O(N \log N)$、クエリ $O(1)$ である.
@@ -256,9 +235,22 @@ for (const query_t &q : queries) {
 }
 ```
 
-### 5.2. オフライン
+### 3.4. オフライン版（分割統治）
 
-3.4 節の分割統治. `S`・`query_t`・`make_single`・`merge_left`・`merge_right`・`query`・`query_single` は 5.1 節と同じものを定義し、クエリを `queries` に入れておく.
+:::note[問題]
+$Q$ 個の区間 $[l_1, r_1), \dots, [l_Q, r_Q)$（各 $l_j < r_j$）がまとめて与えられる. 各 $j$ について $a[l_j:r_j)$ を求めよ.
+:::
+
+クエリがすべて先に分かっているので、テーブルを全段保存しなくてよい.
+区間 $[l, r)$ を中央 $m$ で分け、作業配列に $m$ から左右へ伸ばした累積を作って、$m$ をまたぐクエリ（$q_l < m < q_r$）にその場で答える.
+左半分 $[l, m)$ に収まるクエリ・右半分 $[m, r)$ に収まるクエリは、それぞれ再帰先に渡す.
+
+各クエリはちょうど 1 回答えられ、再帰の深さは $O(\log N)$ なので、クエリ数を $Q$ として時間計算量は $O((N + Q) \log N)$ である.
+作業配列は再帰のたびに上書きしてよいので、区間の情報を保持する空間は $O(N)$ で済む.
+
+#### コード（オフライン）
+
+3.4 節の分割統治. `S`・`query_t`・`make_single`・`merge_left`・`merge_right`・`query`・`query_single` は 3.3 節と同じものを定義し、クエリを `queries` に入れておく.
 時間計算量は $O((N + Q) \log N)$、区間の情報を保持する作業配列は $O(N)$ 個である.
 
 ```cpp title="disjoint_sparse_table_offline.cpp"
@@ -301,3 +293,9 @@ vector<int> all(queries.size());
 ranges::iota(all, 0);
 solve(solve, 0, N, all);
 ```
+
+## 4. 参考資料
+
+- [Disjoint Sparse Table - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/disjoint_sparse_table)（段とブロックの切り方、XOR の最上位ビットによる段の決め方、$N$ が $2$ のべきでないときの扱い、オフラインクエリへの分割統治の応用）
+- [静的な列の区間積クエリ - AtCoder Algorithm Lectures](https://info.atcoder.jp/entry/algorithm_lectures/static_range_product)（DST・Sqrt Tree などの前計算量とクエリの演算回数のトレードオフ）
+- [Segtree - AtCoder Library](https://atcoder.github.io/ac-library/production/document_ja/segtree.html)（テンプレート引数 `op`, `e` と `prod` のインターフェース）

@@ -2,7 +2,7 @@
 title: "多次元累積和"
 status: verified
 sidebar:
-  order: 8
+  order: 9
 ---
 ## 1. 概要
 
@@ -90,13 +90,13 @@ $$
 - $\mathrm{offset} = \sum_{j > k} x_j B^{d-1-j}$: 下位の桁 $x_{k+1}, \dots, x_{d-1}$ の分の添字. $0 \le \mathrm{offset} < \mathrm{step}$ である.
 
 このとき $\mathrm{idx}(x) = \mathrm{block} + x_k \cdot \mathrm{step} + \mathrm{offset}$ である.
-第 $k$ 次元の処理では、$\mathrm{block}$ と $\mathrm{offset}$ の組ごとに、$x_k = 1, \dots, B-1$ の順に
+第 $k$ 次元の処理では、各 $\mathrm{block}$ で $x_k = 1, \dots, B-1$ の順に進み、各 $x_k$ について $\mathrm{offset} = 0, \dots, \mathrm{step}-1$ の順に
 
 $$
 g[\mathrm{block} + x_k \cdot \mathrm{step} + \mathrm{offset}] \mathrel{+}= g[\mathrm{block} + (x_k - 1) \cdot \mathrm{step} + \mathrm{offset}]
 $$
 
-とする. コードの `digit` は $x_k$ である.
+とする. コードの `digit` は $x_k$ である. `offset` を最内ループで増やすと、読み出し元も書き込み先も連続する.
 
 ### 3.3. 直方体領域の和
 
@@ -206,8 +206,8 @@ struct prefix_sum {
       const size_t step = pow_base[dim - 1 - k];  // x[k] を 1 増やしたときの添字の差
       const size_t block_size = step * base;      // x[k] が 0 から base - 1 まで一周する長さ
       for (size_t block = 0; block < size; block += block_size) {
-        for (size_t offset = 0; offset < step; offset++) {
-          for (int digit = 1; digit < base; digit++) {
+        for (int digit = 1; digit < base; digit++) {
+          for (size_t offset = 0; offset < step; offset++) {
             const size_t idx = block + digit * step + offset;
             data[idx] += data[idx - step];
           }

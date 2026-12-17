@@ -182,6 +182,59 @@ $$
 NFA で同じ DP をすると、1 つの文字列を複数の遷移の列で重複して数えてしまう. NFA の状態で数えたいときは、先に DFA に変換する（6 章）.
 :::
 
+### 4.1. コード
+
+文字は $0$ 以上 $\sigma$ 未満の整数で表す（`'a'` 始まりの文字列なら `c - 'a'` に変換して渡す）.
+
+- `dfa d(sigma)`: 文字の種類数 `sigma` の空の DFA を作る.
+- `add_state(is_accept)`: 状態を追加して番号を返す. 遷移先は $-1$（未設定）で初期化される.
+- `set_next(q, c, r)`: $\delta(q, c) = r$ とする.
+- `start`: 初期状態（既定は $0$）. `next[q][c]`: 遷移先. `accept[q]`: 受理状態か.
+- `run(w)`: $\hat{\delta}(q_0, w)$ を返す. `accepts(w)`: $w \in L(M)$ か. どちらも $O(|w|)$.
+
+```cpp title="dfa.cpp"
+struct dfa {
+  int sigma;                 // 文字の種類数. 文字は 0 以上 sigma 未満の整数
+  int start = 0;             // 初期状態
+  vector<vector<int>> next;  // next[q][c]: 状態 q で文字 c を読んだときの遷移先
+  vector<bool> accept;       // accept[q]: q が受理状態か
+
+  explicit dfa(int sigma) : sigma(sigma) {}
+
+  // 状態を追加して番号を返す. 遷移先は -1（未設定）で初期化する
+  int add_state(bool is_accept = false) {
+    next.emplace_back(sigma, -1);
+    accept.push_back(is_accept);
+    return (int)next.size() - 1;
+  }
+
+  // δ(q, c) = r とする
+  void set_next(int q, int c, int r) {
+    next[q][c] = r;
+  }
+
+  // 状態数
+  int size() const {
+    return (int)next.size();
+  }
+
+  // 初期状態から文字列 w を読んだ後の状態 δ^(q0, w) を返す. O(|w|)
+  int run(const vector<int>& w) const {
+    int q = start;
+    for (int c : w) {
+      q = next[q][c];
+      assert(q != -1);
+    }
+    return q;
+  }
+
+  // w を受理するか. O(|w|)
+  bool accepts(const vector<int>& w) const {
+    return accept[run(w)];
+  }
+};
+```
+
 ## 5. NFA（非決定性有限オートマトン）
 
 ### 5.1. 定義
@@ -370,71 +423,9 @@ $n$ が大きくても到達できる部分集合が少なければ使え、64 �
 
 DFA の各状態は、読み終えた部分の末尾 2 文字で決まる. $\lbrace 0, 1 \rbrace$ は末尾 $ba$（または $a$ 1 文字）、$\lbrace 0, 1, 2 \rbrace$ は末尾 $aa$、$\lbrace 0, 2 \rbrace$ は末尾 $ab$、$\lbrace 0 \rbrace$ は末尾 $bb$（または $a$ を含まない長さ 1 以下の文字列）に対応する.
 
-## 7. 参考資料
+### 6.4. コード
 
-- [M. O. Rabin, D. Scott, *Finite Automata and Their Decision Problems*, IBM Journal of Research and Development 3(2), 1959](https://doi.org/10.1147/rd.32.0114)（NFA の導入と部分集合構成法の原論文）
-- [J. E. Hopcroft, R. Motwani, J. D. Ullman, *Introduction to Automata Theory, Languages, and Computation*, 3rd ed., Pearson, 2006](https://www.pearson.com/en-us/subject-catalog/p/introduction-to-automata-theory-languages-and-computation/P200000003517)（5 つ組による定義、拡張遷移関数、部分集合構成法と状態数の下界の例）
-- [M. Sipser, *Introduction to the Theory of Computation*, 3rd ed., Cengage, 2012](https://math.mit.edu/~sipser/book.html)（DFA・NFA・ε 遷移の定義と NFA から DFA への変換）
-- [Powerset construction - Wikipedia](https://en.wikipedia.org/wiki/Powerset_construction)（到達可能な部分集合だけを作る構成と状態数の指数的増加の例）
-
-## 8. コード
-
-文字は $0$ 以上 $\sigma$ 未満の整数で表す（`'a'` 始まりの文字列なら `c - 'a'` に変換して渡す）.
-
-### 8.1. DFA（4 章）
-
-- `dfa d(sigma)`: 文字の種類数 `sigma` の空の DFA を作る.
-- `add_state(is_accept)`: 状態を追加して番号を返す. 遷移先は $-1$（未設定）で初期化される.
-- `set_next(q, c, r)`: $\delta(q, c) = r$ とする.
-- `start`: 初期状態（既定は $0$）. `next[q][c]`: 遷移先. `accept[q]`: 受理状態か.
-- `run(w)`: $\hat{\delta}(q_0, w)$ を返す. `accepts(w)`: $w \in L(M)$ か. どちらも $O(|w|)$.
-
-```cpp title="dfa.cpp"
-struct dfa {
-  int sigma;                 // 文字の種類数. 文字は 0 以上 sigma 未満の整数
-  int start = 0;             // 初期状態
-  vector<vector<int>> next;  // next[q][c]: 状態 q で文字 c を読んだときの遷移先
-  vector<bool> accept;       // accept[q]: q が受理状態か
-
-  explicit dfa(int sigma) : sigma(sigma) {}
-
-  // 状態を追加して番号を返す. 遷移先は -1（未設定）で初期化する
-  int add_state(bool is_accept = false) {
-    next.emplace_back(sigma, -1);
-    accept.push_back(is_accept);
-    return (int)next.size() - 1;
-  }
-
-  // δ(q, c) = r とする
-  void set_next(int q, int c, int r) {
-    next[q][c] = r;
-  }
-
-  // 状態数
-  int size() const {
-    return (int)next.size();
-  }
-
-  // 初期状態から文字列 w を読んだ後の状態 δ^(q0, w) を返す. O(|w|)
-  int run(const vector<int>& w) const {
-    int q = start;
-    for (int c : w) {
-      q = next[q][c];
-      assert(q != -1);
-    }
-    return q;
-  }
-
-  // w を受理するか. O(|w|)
-  bool accepts(const vector<int>& w) const {
-    return accept[run(w)];
-  }
-};
-```
-
-### 8.2. NFA と部分集合構成法（5 章・6 章）
-
-8.1 節の `dfa` を使う.
+4.1 節の `dfa` を使う.
 
 - `nfa N(n, sigma)`: 状態数 `n`（$64$ 以下）、文字の種類数 `sigma` の NFA を作る. 遷移はない状態で始まる.
 - `add_edge(q, c, r)`: $r$ を $\delta(q, c)$ に加える.
@@ -576,3 +567,10 @@ struct nfa {
   }
 };
 ```
+
+## 7. 参考資料
+
+- [M. O. Rabin, D. Scott, *Finite Automata and Their Decision Problems*, IBM Journal of Research and Development 3(2), 1959](https://doi.org/10.1147/rd.32.0114)（NFA の導入と部分集合構成法の原論文）
+- [J. E. Hopcroft, R. Motwani, J. D. Ullman, *Introduction to Automata Theory, Languages, and Computation*, 3rd ed., Pearson, 2006](https://www.pearson.com/en-us/subject-catalog/p/introduction-to-automata-theory-languages-and-computation/P200000003517)（5 つ組による定義、拡張遷移関数、部分集合構成法と状態数の下界の例）
+- [M. Sipser, *Introduction to the Theory of Computation*, 3rd ed., Cengage, 2012](https://math.mit.edu/~sipser/book.html)（DFA・NFA・ε 遷移の定義と NFA から DFA への変換）
+- [Powerset construction - Wikipedia](https://en.wikipedia.org/wiki/Powerset_construction)（到達可能な部分集合だけを作る構成と状態数の指数的増加の例）

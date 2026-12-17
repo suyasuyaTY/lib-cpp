@@ -35,6 +35,22 @@ $S$ との AND を取ると $b$ より上は $T$ と一致し, $b$ より下は 
 
 </details>
 
+### 3.1. コード
+
+- `enumerate(n, visit)` は空集合も含めて各組に対し `visit(s, t)` を 1 回呼ぶ.
+
+```cpp title="enumerate.cpp"
+template<class F>
+void enumerate(int n, F visit) {
+    for (int s = 0; s < (1 << n); ++s) {
+        for (int t = s; ; t = (t - 1) & s) {
+            visit(s, t);
+            if (t == 0) break;
+        }
+    }
+}
+```
+
 ## 4. 連結成分を分解する DP
 
 :::note[問題]
@@ -60,29 +76,7 @@ $T$ 上の連結グラフの選び方は $g(T)$ 通り, $S\setminus T$ 上のグ
 グラフ以外でも, $f(S)$ が集合分割ごとの成分の重みの積を合計した値なら同じ式が使える.
 真部分集合 $T$ は整数として $S$ より小さいので, $S$ の昇順に計算できる. 時間計算量は $O(3^N)$, 空間計算量は $O(2^N)$.
 
-## 5. 参考資料
-
-- [ABC213 G 公式解説](https://atcoder.jp/contests/abc213/editorial/2392)（部分集合の列挙と連結グラフの数え上げ）
-
-## 6. コード
-
-### 6.1. 部分集合の部分集合の列挙（3 章）
-
-- `enumerate(n, visit)` は空集合も含めて各組に対し `visit(s, t)` を 1 回呼ぶ.
-
-```cpp title="enumerate.cpp"
-template<class F>
-void enumerate(int n, F visit) {
-    for (int s = 0; s < (1 << n); ++s) {
-        for (int t = s; ; t = (t - 1) & s) {
-            visit(s, t);
-            if (t == 0) break;
-        }
-    }
-}
-```
-
-### 6.2. 連結成分を分解する DP（4 章）
+### 4.1. コード
 
 - `connected(f)` は長さ $2^N$ の配列 $f$ から $g$ を返す. $g(\varnothing)=0$ とする.
 
@@ -102,3 +96,7 @@ vector<T> connected(const vector<T>& f) {
     return g;
 }
 ```
+
+## 5. 参考資料
+
+- [ABC213 G 公式解説](https://atcoder.jp/contests/abc213/editorial/2392)（部分集合の列挙と連結グラフの数え上げ）

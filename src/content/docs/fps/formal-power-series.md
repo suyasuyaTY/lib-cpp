@@ -136,6 +136,14 @@ $$
 \end{aligned}
 $$
 
+法を素数 $p$ とし、積分する係数の個数を $m < p$ とする. $1, \dots, m$ の逆元を $u_i = i^{-1}$ とおく. $p = \lfloor p/i \rfloor i + (p \bmod i)$ より
+
+$$
+u_1 = 1, \qquad u_i = -\lfloor p/i \rfloor u_{p \bmod i} \pmod p \quad (2 \le i \le m)
+$$
+
+が成り立つ. $1 \le p \bmod i < i$ なので、$i$ の昇順に出力配列に $u_i$ を書き込み、最後に各 $u_i$ に $a_{i-1}$ を掛ければ $O(m)$ 時間で積分できる.
+
 定数項が $1$ の $A$ に対して、$\log A$ を
 
 $$
@@ -242,38 +250,7 @@ $$
 
 で $Q$ の $n - m + 1$ 個の係数が求まる. $R = F - QG$ で余りも求まる.
 
-## 9. 多くの多項式の積
-
-:::note[問題]
-$K$ 個の多項式 $F_0, \dots, F_{K-1}$ が与えられる. 各 $F_i$ の次数は $1$ 以上で、次数の和を $D$ とする. 積 $F_0 F_1 \cdots F_{K-1}$ を求めよ.
-:::
-
-左から順に掛けると途中の積の次数が大きくなり、例えば次数 $1$ の多項式 $K$ 個では長さ $K$ 程度の畳み込みを $K$ 回することになる. 分割統治で
-
-$$
-F_0 \cdots F_{K-1} = (F_0 \cdots F_{m-1}) (F_m \cdots F_{K-1}) \quad \left(m = \lfloor K / 2 \rfloor\right)
-$$
-
-と半分ずつ掛けると、$O(D \log D \log K)$ で求まる（`prod_all`）.
-
-<details><summary>計算量</summary>
-
-長さ $p$ と $q$ の列の畳み込みは、ある定数 $C$ を使って $C (p + q) \log (p + q)$ 以下の時間で計算できる. 再帰の同じ深さで掛ける 2 つの多項式の組は、もとの多項式の互いに交わらない範囲の積どうしなので、同じ深さの畳み込みの長さの和は $\sum_i (\deg F_i + 1) \le 2D$ 以下である. よって 1 つの深さの時間の合計は $C \cdot 2D \log 2D$ 以下である. 深さは $\lceil \log_2 K \rceil$ 段以下なので、全体の時間は $2 C D \log 2D \cdot \lceil \log_2 K \rceil$ 以下、つまり $O(D \log D \log K)$ である.
-
-</details>
-
-例えば $\prod_{i=1}^{N} (1 + c_i x)$ の $x^k$ の係数は「$c$ から $k$ 個選んだ積の和」なので、全ての $k$ について $O(N \log^2 N)$ で求まる.
-
-## 10. 参考資料
-
-- [[多項式・形式的べき級数] （補足）定義や式変形の正当性の確認 | maspyのHP](https://maspypy.com/%e5%a4%9a%e9%a0%85%e5%bc%8f%e3%83%bb%e5%bd%a2%e5%bc%8f%e7%9a%84%e3%81%b9%e3%81%8d%e7%b4%9a%e6%95%b0-%ef%bc%88%e8%a3%9c%e8%b6%b3%ef%bc%89%e5%ae%9a%e7%be%a9%e3%82%84%e5%bc%8f%e5%a4%89%e5%bd%a2)（逆元の存在と式変形の正当性）
-- [AtCoder Beginner Contest 260 Ex 解説](https://atcoder.jp/contests/abc260/editorial/4434)（逆元の漸化式と Newton 法）
-- [Formal Power Series（形式的冪級数） | Luzhiled's Library](https://ei1333.github.io/library/math/fps/formal-power-series.hpp)（`fps` 型の設計と inv・log・exp・pow の実装）
-- [AC Library ドキュメント: Convolution](https://atcoder.github.io/ac-library/production/document_ja/convolution.html)（積に使う `convolution`）
-
-## 11. コード
-
-### 11.1. FPS 型（3〜8 章）
+### 8.1. コード（FPS 型）
 
 `fps f = {1, 2, 3};` は $1 + 2x + 3x^2$ を表す. `f[i]` が $[x^i] f$ である.
 
@@ -325,18 +302,39 @@ struct formal_power_series : vector<mint> {
   // f *= g
   // 形式的べき級数の積。多項式の畳み込みと同じ
   fps &operator*=(const fps &r) {
-    vector<mint> res = convolution(vector<mint>(*this), vector<mint>(r));
-    this->assign(res.begin(), res.end());
+    vector<mint> rhs(r);  // f *= f の場合も、移動前に係数を保存する
+    vector<mint>& lhs = *this;
+    lhs = convolution(std::move(lhs), std::move(rhs));
     return *this;
   }
 
-  fps operator+(const fps &r) const { return fps(*this) += r; }
-  fps operator-(const fps &r) const { return fps(*this) -= r; }
-  fps operator*(const fps &r) const { return fps(*this) *= r; }
+  fps operator+(const fps &r) const {
+    fps res = *this;
+    res += r;
+    return res;
+  }
+  fps operator-(const fps &r) const {
+    fps res = *this;
+    res -= r;
+    return res;
+  }
+  fps operator*(const fps &r) const {
+    fps res = *this;
+    res *= r;
+    return res;
+  }
   fps operator/(const fps &g) const { return divmod(g).first; }
   fps operator%(const fps &g) const { return divmod(g).second; }
-  fps operator*(const mint &v) const { return fps(*this) *= v; }
-  fps operator/(const mint &v) const { return fps(*this) /= v; }
+  fps operator*(const mint &v) const {
+    fps res = *this;
+    res *= v;
+    return res;
+  }
+  fps operator/(const mint &v) const {
+    fps res = *this;
+    res /= v;
+    return res;
+  }
 
   void shrink() {
     while (!this->empty() && this->back() == mint(0)) this->pop_back();
@@ -387,9 +385,13 @@ struct formal_power_series : vector<mint> {
 
   // 積分: 積分定数は 0
   fps integral() const {
-    fps res(this->size() + 1);
-    res[0] = mint(0);
-    for (int i = 0; i < (int)this->size(); i++) res[i + 1] = (*this)[i] / mint(i + 1);
+    const int n = this->size(), p = mint::mod();
+    assert(n < p);
+    fps res(n + 1);
+    if (n == 0) return res;
+    res[1] = 1;
+    for (int i = 2; i <= n; i++) res[i] = -mint(p / i) * res[p % i];
+    for (int i = 1; i <= n; i++) res[i] *= (*this)[i - 1];
     return res;
   }
 
@@ -504,9 +506,31 @@ using mint = modint998244353;
 using fps = formal_power_series<mint>;
 ```
 
-### 11.2. 多くの多項式の積（9 章）
+## 9. 多くの多項式の積
 
-11.1 節の `fps` を使う.
+:::note[問題]
+$K$ 個の多項式 $F_0, \dots, F_{K-1}$ が与えられる. 各 $F_i$ の次数は $1$ 以上で、次数の和を $D$ とする. 積 $F_0 F_1 \cdots F_{K-1}$ を求めよ.
+:::
+
+左から順に掛けると途中の積の次数が大きくなり、例えば次数 $1$ の多項式 $K$ 個では長さ $K$ 程度の畳み込みを $K$ 回することになる. 分割統治で
+
+$$
+F_0 \cdots F_{K-1} = (F_0 \cdots F_{m-1}) (F_m \cdots F_{K-1}) \quad \left(m = \lfloor K / 2 \rfloor\right)
+$$
+
+と半分ずつ掛けると、$O(D \log D \log K)$ で求まる（`prod_all`）.
+
+<details><summary>計算量</summary>
+
+長さ $p$ と $q$ の列の畳み込みは、ある定数 $C$ を使って $C (p + q) \log (p + q)$ 以下の時間で計算できる. 再帰の同じ深さで掛ける 2 つの多項式の組は、もとの多項式の互いに交わらない範囲の積どうしなので、同じ深さの畳み込みの長さの和は $\sum_i (\deg F_i + 1) \le 2D$ 以下である. よって 1 つの深さの時間の合計は $C \cdot 2D \log 2D$ 以下である. 深さは $\lceil \log_2 K \rceil$ 段以下なので、全体の時間は $2 C D \log 2D \cdot \lceil \log_2 K \rceil$ 以下、つまり $O(D \log D \log K)$ である.
+
+</details>
+
+例えば $\prod_{i=1}^{N} (1 + c_i x)$ の $x^k$ の係数は「$c$ から $k$ 個選んだ積の和」なので、全ての $k$ について $O(N \log^2 N)$ で求まる.
+
+### 9.1. コード
+
+8.1 節の `fps` を使う.
 
 - `prod_all(prod_all, l, r)`：$F_l F_{l+1} \cdots F_{r-1}$ を返す再帰ラムダ式. $l < r$. $F_l$ を作る処理は `l + 1 == r` の分岐に書く. 次数の和を $D$、個数を $K$ として $O(D \log D \log K)$.
 
@@ -521,3 +545,11 @@ auto prod_all = [&](auto&& self, int l, int r) -> fps {
 };
 fps P = prod_all(prod_all, 0, N);  // N >= 1
 ```
+
+## 10. 参考資料
+
+- [Modular Multiplicative Inverse - cp-algorithms](https://cp-algorithms.com/algebra/module-inverse.html)（積分に使う逆元の漸化式）
+- [[多項式・形式的べき級数] （補足）定義や式変形の正当性の確認 | maspyのHP](https://maspypy.com/%e5%a4%9a%e9%a0%85%e5%bc%8f%e3%83%bb%e5%bd%a2%e5%bc%8f%e7%9a%84%e3%81%b9%e3%81%8d%e7%b4%9a%e6%95%b0-%ef%bc%88%e8%a3%9c%e8%b6%b3%ef%bc%89%e5%ae%9a%e7%be%a9%e3%82%84%e5%bc%8f%e5%a4%89%e5%bd%a2)（逆元の存在と式変形の正当性）
+- [AtCoder Beginner Contest 260 Ex 解説](https://atcoder.jp/contests/abc260/editorial/4434)（逆元の漸化式と Newton 法）
+- [Formal Power Series（形式的冪級数） | Luzhiled's Library](https://ei1333.github.io/library/math/fps/formal-power-series.hpp)（`fps` 型の設計と inv・log・exp・pow の実装）
+- [AC Library ドキュメント: Convolution](https://atcoder.github.io/ac-library/production/document_ja/convolution.html)（積に使う `convolution`）

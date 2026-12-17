@@ -78,6 +78,45 @@ for (int a : A) {
 // D[K] が答え
 ```
 
+### 4.1. コード
+
+[形式的冪級数](../../fps/formal-power-series/) の `fps` 型を使う.
+
+- `mul_sparse(f, P, n)`：$f \cdot P \bmod x^n$. $P$ は（次数, 係数）の組の列. $O(n |P|)$.
+- `div_sparse(f, Q, n)`：$f / Q \bmod x^n$. $Q$ は（次数, 係数）の組の列で、定数項が $0$ でないこと. $O(n |Q|)$.
+
+```cpp title="FPS_sparse.cpp"
+// f * P mod x^n。P は (次数, 係数) の組で表した疎な多項式。O(n |P|)
+fps mul_sparse(const fps& f, const vector<pair<int, mint>>& P, int n) {
+  fps g(n, mint(0));
+  for (int k = 0; k < min<int>(n, f.size()); k++) {
+    if (f[k] == mint(0)) continue;
+    for (auto [e, c] : P) {
+      if (k + e < n) g[k + e] += f[k] * c;
+    }
+  }
+  return g;
+}
+
+// f / Q mod x^n。Q は (次数, 係数) の組で表した疎な多項式で、定数項が 0 でないこと。O(n |Q|)
+fps div_sparse(const fps& f, const vector<pair<int, mint>>& Q, int n) {
+  mint q0 = 0;
+  for (auto [e, c] : Q) {
+    if (e == 0) q0 += c;
+  }
+  assert(q0 != mint(0));
+  mint q0_inv = q0.inv();
+  fps g = f.pre(n);
+  for (int k = 0; k < n; k++) {
+    for (auto [e, c] : Q) {
+      if (e > 0 && k >= e) g[k] -= c * g[k - e];
+    }
+    g[k] *= q0_inv;
+  }
+  return g;
+}
+```
+
 ## 5. 戻す DP
 
 :::note[問題]
@@ -129,44 +168,3 @@ fps D = L.exp(M + 1);  // D[k]: 大きさの合計が k になる選び方の数
 
 - [多項式・形式的べき級数（１）数え上げとの対応付け | maspyのHP](https://maspypy.com/%e5%a4%9a%e9%a0%85%e5%bc%8f%e3%83%bb%e5%bd%a2%e5%bc%8f%e7%9a%84%e3%81%b9%e3%81%8d%e7%b4%9a%e6%95%b0%e6%95%b0%e3%81%88%e4%b8%8a%e3%81%92%e3%81%a8%e3%81%ae%e5%af%be%e5%bf%9c%e4%bb%98%e3%81%91)（DP と FPS の積の対応）
 - [多項式・形式的べき級数（２）式変形による解法の導出 | maspyのHP](https://maspypy.com/%e5%a4%9a%e9%a0%85%e5%bc%8f%e3%83%bb%e5%bd%a2%e5%bc%8f%e7%9a%84%e3%81%b9%e3%81%8d%e7%b4%9a%e6%95%b0%ef%bc%88%ef%bc%92%ef%bc%89%e5%bc%8f%e5%a4%89%e5%bd%a2%e3%81%ab%e3%82%88%e3%82%8b%e8%a7%a3%e6%b3%95)（累積和や戻す DP を FPS の積・商で導く方法）
-
-## 8. コード
-
-### 8.1. 項の少ない多項式との積・商（4 章）
-
-[形式的冪級数](../../fps/formal-power-series/) の `fps` 型を使う.
-
-- `mul_sparse(f, P, n)`：$f \cdot P \bmod x^n$. $P$ は（次数, 係数）の組の列. $O(n |P|)$.
-- `div_sparse(f, Q, n)`：$f / Q \bmod x^n$. $Q$ は（次数, 係数）の組の列で、定数項が $0$ でないこと. $O(n |Q|)$.
-
-```cpp title="FPS_sparse.cpp"
-// f * P mod x^n。P は (次数, 係数) の組で表した疎な多項式。O(n |P|)
-fps mul_sparse(const fps& f, const vector<pair<int, mint>>& P, int n) {
-  fps g(n, mint(0));
-  for (int k = 0; k < min<int>(n, f.size()); k++) {
-    if (f[k] == mint(0)) continue;
-    for (auto [e, c] : P) {
-      if (k + e < n) g[k + e] += f[k] * c;
-    }
-  }
-  return g;
-}
-
-// f / Q mod x^n。Q は (次数, 係数) の組で表した疎な多項式で、定数項が 0 でないこと。O(n |Q|)
-fps div_sparse(const fps& f, const vector<pair<int, mint>>& Q, int n) {
-  mint q0 = 0;
-  for (auto [e, c] : Q) {
-    if (e == 0) q0 += c;
-  }
-  assert(q0 != mint(0));
-  mint q0_inv = q0.inv();
-  fps g = f.pre(n);
-  for (int k = 0; k < n; k++) {
-    for (auto [e, c] : Q) {
-      if (e > 0 && k >= e) g[k] -= c * g[k - e];
-    }
-    g[k] *= q0_inv;
-  }
-  return g;
-}
-```

@@ -1,7 +1,7 @@
 ---
 title: "約数に関するライブラリ"
 sidebar:
-  order: 4
+  order: 2
 ---
 ## 約数列挙
 
@@ -131,11 +131,20 @@ $$
 F(n) = \sum_{n|i} \mu(\frac{i}{n}) f(i)
 $$
 
-## 実装
+## 線形篩
+
+:::note[問題]
+正整数 $N$ が与えられる. $1$ 以上 $N$ 以下の各整数について、素数かどうか、最小素因数、メビウス関数の値を求めよ. $1$ の最小素因数は便宜上 $1$ とする.
+:::
+
+$x = 2, \dots, N$ の順に、$x$ の最小素因数以下の素数 $p$ について $q = xp \le N$ を生成する. 合成数 $q$ は、$p$ を $q$ の最小素因数、$x = q/p$ としたときに一度だけ生成される. $p$ が $x$ の最小素因数なら $p^2 \mid q$ なので $\mu(q) = 0$、それ以外なら $\mu(q) = -\mu(x)$ である.
+
+### コード
+
+- `eratosthenes(N)` は $O(N)$ 時間・空間で素数列 `primes`、素数判定表 `isprime`、最小素因数表 `minfactor`、メビウス関数表 `mu` を構築する.
+- `factorize(n)` は素因数と指数の組、`factorize_flat(n)` は重複を含む素因数の列、`divsors(n)` は約数の列を返す. $1 \le n \le N$ とする.
 
 ```cpp title="eratosthenes.cpp"
-using pii = std::pair<int, int>;
-
 struct eratosthenes {
   std::vector<bool> isprime;
   std::vector<int> primes;     // 素数リスト
@@ -143,23 +152,26 @@ struct eratosthenes {
   std::vector<int> mu;         // メビウス関数
 
   eratosthenes(int N) : isprime(N + 1, true), minfactor(N + 1, -1), mu(N + 1, 1) {
-    isprime[1] = false;
+    assert(N >= 1);
+    isprime[0] = isprime[1] = false;
     minfactor[1] = 1;
 
-    for (int p = 2; p <= N; p++) {
-      if (!isprime[p]) continue;
-
-      primes.push_back(p);
-      minfactor[p] = p;
-      mu[p] = -1;
-
-      for (int q = 2 * p; q <= N; q += p) {
+    for (int x = 2; x <= N; x++) {
+      if (minfactor[x] == -1) {
+        primes.push_back(x);
+        minfactor[x] = x;
+        mu[x] = -1;
+      }
+      for (int p : primes) {
+        if (1LL * x * p > N) break;
+        int q = x * p;
         isprime[q] = false;
-        if (minfactor[q] == -1) minfactor[q] = p;
-        if ((q / p) % p == 0)
+        minfactor[q] = p;
+        if (p == minfactor[x]) {
           mu[q] = 0;
-        else
-          mu[q] = -mu[q];
+          break;
+        }
+        mu[q] = -mu[x];
       }
     }
   }
@@ -210,7 +222,9 @@ struct eratosthenes {
 };
 ```
 
-## 参考文献
-[けんちょんさん-素因数分解](https://qiita.com/drken/items/a14e9af0ca2d857dad23)
-[オイラー関数の証明](https://manabitimes.jp/math/667)
-[区間における素因数分解](https://atcoder.jp/contests/abc227/editorial/2909)
+## 参考資料
+
+- [Linear Sieve - cp-algorithms](https://cp-algorithms.com/algebra/prime-sieve-linear.html)（最小素因数を使った線形篩）
+- [けんちょんさん-素因数分解](https://qiita.com/drken/items/a14e9af0ca2d857dad23)
+- [オイラー関数の証明](https://manabitimes.jp/math/667)
+- [区間における素因数分解](https://atcoder.jp/contests/abc227/editorial/2909)

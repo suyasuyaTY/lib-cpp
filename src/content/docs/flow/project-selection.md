@@ -63,6 +63,28 @@ $m$ を定数 $K$ に加え、$\begin{pmatrix}B-m&A-m\end{pmatrix}$ を非負容
 
 例えば「選ぶと利益 $5$」は $(B,A)=(0,-5)$ というコストになる。$K$ に $-5$ を加え、$s\to v$ に容量 $5$ を張れば、選んだときは $-5$、選ばないときは $-5+5=0$ を再現できる。
 
+### 4.1. コード
+
+以下のラムダ式は `main` などの関数内の同じスコープに、`add_unary`、`add_pairwise` の順に定義して使う. 引数の順序は常に「選ばないとき、選ぶとき」とする. `offset` は定数 $K$ を保持する.
+
+C++20 のテンプレートラムダを使い、グラフの容量・コスト・`offset` の型を `T` に統一する. `T` は `int` または `long long` とし、計算途中の値も含めて収まる型を選ぶ. コストの引数も同じ型で渡す（`mf_graph<long long>` なら `0LL` など）.
+
+最小コストは `offset + g.flow(s, t)` で求める.
+
+```cpp title="add_unary.cpp"
+auto add_unary = []<class T>(mf_graph<T> &g, int s, int t, int v, T cost0, T cost1, T &offset) {
+    if (cost0 <= cost1) {
+        offset += cost0;
+        g.add_edge(v, t, cost1 - cost0);
+    } else {
+        offset += cost1;
+        g.add_edge(s, v, cost0 - cost1);
+    }
+};
+```
+
+- `add_unary(g, s, t, v, cost0, cost1, offset)`: 要素 $v$ を選ばないときのコスト `cost0`、選ぶときのコスト `cost1` を、定数（`offset` に加算）と 1 本の辺で表す.
+
 ## 5. 最大化を最小化に変換する
 
 :::note[問題]
@@ -192,36 +214,9 @@ $$
 
 元の表の4成分がすべて再現される。
 
-## 7. 参考資料
+### 6.4. コード
 
-- [燃やす埋める問題（最小カット問題）の考え方を総整理！ 前編 〜 カットの定義から現実への応用例まで 〜](https://qiita.com/drken/items/52aafd8c073b37749539)
-- [AtCoder Library：MaxFlow](https://atcoder.github.io/ac-library/production/document_ja/maxflow.html)
-
-## 8. コード
-
-以下のラムダ式は `main` などの関数内の同じスコープに、`add_unary`、`add_pairwise` の順に定義して使う. 引数の順序は常に「選ばないとき、選ぶとき」とする. `offset` は定数 $K$ を保持する.
-
-C++20 のテンプレートラムダを使い、グラフの容量・コスト・`offset` の型を `T` に統一する. `T` は `int` または `long long` とし、計算途中の値も含めて収まる型を選ぶ. コストの引数も同じ型で渡す（`mf_graph<long long>` なら `0LL` など）.
-
-最小コストは `offset + g.flow(s, t)` で求める.
-
-### 8.1. 1 変数のコスト（4 章）
-
-```cpp title="add_unary.cpp"
-auto add_unary = []<class T>(mf_graph<T> &g, int s, int t, int v, T cost0, T cost1, T &offset) {
-    if (cost0 <= cost1) {
-        offset += cost0;
-        g.add_edge(v, t, cost1 - cost0);
-    } else {
-        offset += cost1;
-        g.add_edge(s, v, cost0 - cost1);
-    }
-};
-```
-
-- `add_unary(g, s, t, v, cost0, cost1, offset)`: 要素 $v$ を選ばないときのコスト `cost0`、選ぶときのコスト `cost1` を、定数（`offset` に加算）と 1 本の辺で表す.
-
-### 8.2. 2 変数のコスト（6 章）
+4.1 節の `add_unary` と同じスコープに定義する.
 
 ```cpp title="add_pairwise.cpp"
 auto add_pairwise = [&add_unary]<class T>(mf_graph<T> &g, int s, int t, int u, int v, T c00, T c01, T c10, T c11, T &offset) {
@@ -236,3 +231,8 @@ auto add_pairwise = [&add_unary]<class T>(mf_graph<T> &g, int s, int t, int u, i
 ```
 
 - `add_pairwise(g, s, t, u, v, c00, c01, c10, c11, offset)`: $(x_u, x_v)$ に応じたコスト $C_{x_u x_v}$ を 6.2 節の分解で辺にする. 劣モジュラ条件 $C_{00}+C_{11}\le C_{01}+C_{10}$ を満たさないと `assert` で止まる.
+
+## 7. 参考資料
+
+- [燃やす埋める問題（最小カット問題）の考え方を総整理！ 前編 〜 カットの定義から現実への応用例まで 〜](https://qiita.com/drken/items/52aafd8c073b37749539)
+- [AtCoder Library：MaxFlow](https://atcoder.github.io/ac-library/production/document_ja/maxflow.html)

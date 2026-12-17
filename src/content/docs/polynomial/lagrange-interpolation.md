@@ -28,7 +28,7 @@ $f(x)$ が $n$ 次以下の多項式であるとき、$x$ 座標が相異なる 
 実装例：[実装](#実装)
 
 - `lagrange_interpolation(y, t)`：連続整数の点から 1 点の値を求める（4 章）。等間隔の点での呼び出し例付き。
-- `interpolation(x).interpolate(y)`, `interpolation_iota(y)`：係数を復元する（5 章）。多項式の積・剰余・微分は [形式的冪級数の実装](../../fps/formal-power-series/#11-コード) を使うので、先に貼っておく。
+- `interpolation(x).interpolate(y)`, `interpolation_iota(y)`：係数を復元する（5 章）。多項式の積・剰余・微分は [形式的冪級数の実装](../../fps/formal-power-series/#81-コードfps-型) を使うので、先に貼っておく。
 
 ## 2. 前提知識
 
@@ -209,6 +209,8 @@ $$
 と剰余をとりながら木を下れば、葉で $g_{\lbrace i \rbrace} = g(x_i)$ が得られる。
 多項式の剰余は逆元を使って $O(d \log d)$ でできるので、全体 $O(n \log^2 n)$ である。
 
+$d_i = Q'(x_i)$、$P_i = \prod_{j=0}^{i-1} d_j$ とおく。各 $d_i$ は補間点が相異なるので $0$ にならない。累積積 $P_i$ を求めて $P_{n+1}$ の逆元を 1 回だけ計算する。$i = n, \dots, 0$ の順に $w_i = y_i P_i P_{i+1}^{-1}$ を求め、$P_i^{-1} = d_i P_{i+1}^{-1}$ と更新する。
+
 **Step 3（和をまとめる）**: 葉は $N_{\lbrace i \rbrace} = w_i$。内部ノードでは、$i$ が左にあれば右の点の因子 $Q_{\text{右}}$ がすべて掛かり、右にあれば $Q_{\text{左}}$ が掛かるので
 
 $$
@@ -299,7 +301,15 @@ struct interpolation {
         assert((int)y.size() == m);
         std::vector<mint> w(m);
         evaluate(1, 0, m, tree[1].diff(), w);
-        for (int i = 0; i < m; ++i) w[i] = y[i] / w[i];
+        // w[i] = Q'(x[i])。累積積を使って除算を 1 回にまとめる。
+        std::vector<mint> prod(m + 1, 1);
+        for (int i = 0; i < m; ++i) prod[i + 1] = prod[i] * w[i];
+        mint inv = prod[m].inv();
+        for (int i = m - 1; i >= 0; --i) {
+            mint d = w[i];
+            w[i] = y[i] * prod[i] * inv;
+            inv *= d;
+        }
         return combine(1, 0, m, w);
     }
 
@@ -380,3 +390,7 @@ fps interpolation_iota(const std::vector<mint>& y) {
 ## 6. 関連問題
 
 - [ABC208 - F Cumulative Sum](https://atcoder.jp/contests/abc208/tasks/abc208_f)（1 点の値）
+
+## 7. 参考資料
+
+- [Modular Multiplicative Inverse - cp-algorithms](https://cp-algorithms.com/algebra/module-inverse.html)（累積積を使い、複数の逆元をまとめて求める方法）

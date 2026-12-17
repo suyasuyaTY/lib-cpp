@@ -1,7 +1,7 @@
 ---
 title: "多角数定理"
 sidebar:
-  order: 19
+  order: 18
 ---
 ## 概要
 

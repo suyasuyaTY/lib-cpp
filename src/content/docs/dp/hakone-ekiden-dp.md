@@ -180,6 +180,44 @@ $$
 $p_i\ne i+1$ のように、相手の添字まで指定する条件には注意が必要である. 列 $i+1$ に ● を置くとき、行 $i$ が空いているかは $j$ だけでは分からない.
 :::
 
+### 4.4. コード
+
+- `hakone_ekiden_dp(maskL, maskR)[0]` は条件を満たす順列の個数を $998244353$ で割った余りを返す.
+- `maskL[k]` は行 $k$ の条件（$p_k$ と $k$ の比較）、`maskR[k]` は列 $k$ の条件（$p^{-1}_k$ と $k$ の比較）を表す.
+- 小さい場合は `LT`、等しい場合は `EQ`、大きい場合は `GT` を使い、許す条件をビット OR で結ぶ. 制約がない場合は `LT | EQ | GT` を指定する.
+
+```cpp title="hakone-ekiden-dp.cpp"
+using mint = modint998244353;
+constexpr int LT = 1, EQ = 2, GT = 4;
+
+vector<mint> hakone_ekiden_dp(const vector<int>& maskL, const vector<int>& maskR) {
+    int n = maskL.size();
+    vector<mint> dp(n + 1);
+    dp[0] = 1;
+    for (int k = 0; k < n; ++k) {
+        int L = maskL[k], R = maskR[k];
+        vector<mint> nx(n + 1);
+        for (int j = 0; j <= k; ++j) {
+            mint v = dp[j];
+            if ((L & EQ) && (R & EQ)) nx[j] += v;                     // 交点
+            if ((L & LT) && (R & GT)) nx[j] += v * j;                 // 行だけ
+            if ((L & GT) && (R & LT)) nx[j] += v * j;                 // 列だけ
+            if ((L & LT) && (R & LT) && j > 0) nx[j - 1] += v * j * j; // 別々に 2 個
+            if ((L & GT) && (R & GT)) nx[j + 1] += v;                 // 置かない
+        }
+        dp.swap(nx);
+    }
+    return dp;
+}
+```
+
+例えば、全ての $k$ で $p_k\ne k$ を課す場合は次のように書ける.
+
+```cpp title="derangement.cpp"
+vector<int> L(n, LT | GT), R(n, LT | GT);
+mint ans = hakone_ekiden_dp(L, R)[0];
+```
+
 ## 5. 位置と値の差を境界ごとに数える
 
 :::note[問題]
@@ -221,56 +259,10 @@ $$
 
 と更新する. 正方形を広げた後の空きを数えるので、加算量は $2j'$ である. 和が $S$ 以下の範囲を求める場合、$O(n^2(S+1))$ 時間、$O(n(S+1))$ 空間で済む.
 
-## 6. 参考資料
-
-- [けんちょんの競プロ精進記録 — AOJ 2439 箱根駅伝](https://drken1215.hatenablog.com/entry/2019/10/05/173700)（名前の由来、完全マッチングと遷移）
-- [けんちょんの競プロ精進記録 — 箱根駅伝 DP の記事一覧](https://drken1215.hatenablog.com/archive/category/%E7%AE%B1%E6%A0%B9%E9%A7%85%E4%BC%9DDP)
-- [ARMERIA — ABC134 F - Permutation Oddness](https://betrue12.hateblo.jp/entry/2019/07/24/015109)（状態の圧縮と位置の差の加算）
-
-## 7. コード
-
-### 7.1. 大小関係を指定した順列の個数（4 章）
-
-- `hakone_ekiden_dp(maskL, maskR)[0]` は条件を満たす順列の個数を $998244353$ で割った余りを返す.
-- `maskL[k]` は行 $k$ の条件（$p_k$ と $k$ の比較）、`maskR[k]` は列 $k$ の条件（$p^{-1}_k$ と $k$ の比較）を表す.
-- 小さい場合は `LT`、等しい場合は `EQ`、大きい場合は `GT` を使い、許す条件をビット OR で結ぶ. 制約がない場合は `LT | EQ | GT` を指定する.
-
-```cpp title="hakone-ekiden-dp.cpp"
-using mint = modint998244353;
-constexpr int LT = 1, EQ = 2, GT = 4;
-
-vector<mint> hakone_ekiden_dp(const vector<int>& maskL, const vector<int>& maskR) {
-    int n = maskL.size();
-    vector<mint> dp(n + 1);
-    dp[0] = 1;
-    for (int k = 0; k < n; ++k) {
-        int L = maskL[k], R = maskR[k];
-        vector<mint> nx(n + 1);
-        for (int j = 0; j <= k; ++j) {
-            mint v = dp[j];
-            if ((L & EQ) && (R & EQ)) nx[j] += v;                     // 交点
-            if ((L & LT) && (R & GT)) nx[j] += v * j;                 // 行だけ
-            if ((L & GT) && (R & LT)) nx[j] += v * j;                 // 列だけ
-            if ((L & LT) && (R & LT) && j > 0) nx[j - 1] += v * j * j; // 別々に 2 個
-            if ((L & GT) && (R & GT)) nx[j + 1] += v;                 // 置かない
-        }
-        dp.swap(nx);
-    }
-    return dp;
-}
-```
-
-例えば、全ての $k$ で $p_k\ne k$ を課す場合は次のように書ける.
-
-```cpp title="derangement.cpp"
-vector<int> L(n, LT | GT), R(n, LT | GT);
-mint ans = hakone_ekiden_dp(L, R)[0];
-```
-
-### 7.2. 位置と値の差の合計ごとの個数（5 章）
+### 5.1. コード
 
 - `hakone_by_sum(maskL, maskR, S)` は和 $s=0,\ldots,S$ ごとの個数を $998244353$ で割った余りの配列を返す.
-- `mint`、`LT`、`EQ`、`GT` は 7.1 節の定義を使う. `add(to, ways)` の `to` は遷移先の空き行数 $j'$、`ways` は通り数 $c$ である.
+- `mint`、`LT`、`EQ`、`GT` は 4.4 節の定義を使う. `add(to, ways)` の `to` は遷移先の空き行数 $j'$、`ways` は通り数 $c$ である.
 
 ```cpp title="hakone-by-sum.cpp"
 vector<mint> hakone_by_sum(const vector<int>& maskL, const vector<int>& maskR, int S) {
@@ -297,3 +289,9 @@ vector<mint> hakone_by_sum(const vector<int>& maskL, const vector<int>& maskR, i
     return dp[0];
 }
 ```
+
+## 6. 参考資料
+
+- [けんちょんの競プロ精進記録 — AOJ 2439 箱根駅伝](https://drken1215.hatenablog.com/entry/2019/10/05/173700)（名前の由来、完全マッチングと遷移）
+- [けんちょんの競プロ精進記録 — 箱根駅伝 DP の記事一覧](https://drken1215.hatenablog.com/archive/category/%E7%AE%B1%E6%A0%B9%E9%A7%85%E4%BC%9DDP)
+- [ARMERIA — ABC134 F - Permutation Oddness](https://betrue12.hateblo.jp/entry/2019/07/24/015109)（状態の圧縮と位置の差の加算）

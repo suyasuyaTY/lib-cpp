@@ -237,7 +237,7 @@ $$
 変換・各点の積は加減算と乗算だけなので、どの環でも計算できる. 割り算が必要なのは逆変換の $2^n$ だけである.
 
 - 整数（`long long` など）: 正しい答え $c$ は整数で、逆変換の直前の値はちょうど $2^n c$ になるので、整数の割り算で割り切れる. ただし途中の値は答えの $2^n$ 倍になるので、オーバーフローに注意する.
-- $\bmod p$（$p$ は奇素数、例えば ACL の `modint998244353`）: $2^n$ は逆元をもつので、`T` を modint にすればそのまま使える.
+- $\bmod p$（$p$ は奇素数、例えば ACL の `modint998244353`）: $2^n$ は逆元をもつので、逆元を 1 回だけ計算し、全要素に掛ける.
 :::
 
 :::caution[$2^n$ で割れない場合]
@@ -257,6 +257,7 @@ $\bmod 2^{64}$ や偶数の $\bmod m$、標数 $2$ の体では $2^n$ の逆元�
 
 ## 4. 参考資料
 
+- [AC Library の modint](https://github.com/atcoder/ac-library/blob/master/atcoder/modint.hpp)（除算と `inv()` の実装）
 - [AtCoder Algorithm Lectures「XOR 畳み込み（除算なし）」](https://info.atcoder.jp/entry/algorithm_lectures/division_free_xor_convolution)（逆変換で $2^n$ の除算が必要になること、整数で計算する方法、除算を使わない $O(n^2 2^n)$ の方法）
 - [Hadamard transform - Wikipedia](https://en.wikipedia.org/wiki/Hadamard_transform)（アダマール行列の再帰的な定義、$(-1)^{s \cdot x}$ による成分の表示、$H_n H_n = 2^n I$）
 - [Bitwise Xor Convolution - Library Checker](https://judge.yosupo.jp/problem/bitwise_xor_convolution)（XOR 畳み込みの検証用問題）
@@ -291,7 +292,12 @@ template <class T>
 void inverse_hadamard_transform(vector<T>& a) {
   hadamard_transform(a);
   T n = T((int)a.size());
-  for (auto& x : a) x /= n;
+  if constexpr (requires(T x) { x *= n.inv(); }) {
+    const T inv_n = n.inv();
+    for (auto& x : a) x *= inv_n;
+  } else {
+    for (auto& x : a) x /= n;
+  }
 }
 
 // c[k] = sum_{i xor j = k} a[i] b[j]. a, b は同じ長さ 2^n. O(n 2^n)

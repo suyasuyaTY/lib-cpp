@@ -1,7 +1,7 @@
 ---
 title: "母関数を使った式変形"
 sidebar:
-  order: 16
+  order: 15
 ---
 ## 1. 概要
 

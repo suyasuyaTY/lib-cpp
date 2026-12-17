@@ -206,7 +206,7 @@ $x$ 座標が同じ点が複数あると、凸包の左端・右端に $y$ 軸�
 - `convex_hull`: 凸包を最も左下の点から反時計回りで返す.
 - `erase_collinear = false` にすると辺上の点も残す.
 
-[直線・線分・円](../../geometry/line-segment-circle/) の `point<T>`（6.1 節）を使う. 2.1 節の $\operatorname{cross}(A,B,C)$ は `cross(A, B, C)` である.
+[直線・線分・円](../../geometry/line-segment-circle/) の `point<T>`（3.2 節）を使う. 2.1 節の $\operatorname{cross}(A,B,C)$ は `cross(A, B, C)` である.
 
 ```cpp title="convex_hull.cpp"
 // 下側凸包 (x 昇順, 同じ x では y 昇順に並ぶ)

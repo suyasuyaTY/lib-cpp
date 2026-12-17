@@ -1,7 +1,7 @@
 ---
 title: "包除原理"
 sidebar:
-  order: 15
+  order: 14
 ---
 ## **包除原理**
 

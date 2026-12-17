@@ -2,7 +2,7 @@
 title: "Wavelet Matrix（基礎）"
 status: verified
 sidebar:
-  order: 6
+  order: 7
 ---
 ## 1. 概要
 

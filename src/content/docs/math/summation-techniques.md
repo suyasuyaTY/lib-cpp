@@ -2,7 +2,7 @@
 title: "和の高速化"
 status: verified
 sidebar:
-  order: 13
+  order: 12
 ---
 ## 1. 概要
 
@@ -62,6 +62,24 @@ $$
 $$
 
 と床関数の和に帰着できる（$k = N$ の項は $\lfloor (N-1)/N \rfloor = 0$）.
+
+#### コード
+
+- `floor_quotient_sum(N)` は $\sum_{k=1}^N\lfloor N/k\rfloor$ を返す.
+
+```cpp title="floor-quotient-sum.cpp"
+auto floor_quotient_sum = [](long long N) -> long long {
+  long long M = sqrtl(N);
+  while (M * M > N) M--;
+  while ((M + 1) * (M + 1) <= N) M++;  // M = floor(√N)
+
+  long long res = 0;
+  for (long long k = 1; k <= M; k++) {
+    res += N / k;
+  }
+  return 2 * res - M * M;
+};
+```
 
 ### 3.2. 一次式の床関数の和（floor_sum）
 
@@ -200,34 +218,7 @@ $q=3$ は列 $i=5$ まで延長して求めた商である. 行 $j=3$ では $i<
 主張 3.3 で分母と係数を交換し、主張 3.2 で係数の余りを取ると、$(m,a)$ は $(a,m\bmod a)$ に変わる.
 ユークリッドの互除法と同じ更新なので、時間計算量は $O(\log(m+1))$、ループで実装したときの追加空間は $O(1)$ である.
 
-## 4. 参考資料
-
-- [Dirichlet hyperbola method - Wikipedia](https://en.wikipedia.org/wiki/Dirichlet_hyperbola_method)（双曲線 $ij = N$ の下の格子点を対称性で数える方法）
-- [AtCoder Library Practice Contest C - Floor Sum 公式解説](https://atcoder.jp/contests/practice2/editorial/579)（分母と係数を交換する漸化式）
-- [AtCoder Library 数学](https://atcoder.github.io/ac-library/production/document_ja/math.html)（`floor_sum` の仕様）
-- [AtCoder Library internal_math.hpp](https://github.com/atcoder/ac-library/blob/master/atcoder/internal_math.hpp)（`floor_sum_unsigned` の反復処理）
-
-## 5. コード
-
-### 5.1. 双曲線法（3.1 節）
-
-- `floor_quotient_sum(N)` は $\sum_{k=1}^N\lfloor N/k\rfloor$ を返す.
-
-```cpp title="floor-quotient-sum.cpp"
-auto floor_quotient_sum = [](long long N) -> long long {
-  long long M = sqrtl(N);
-  while (M * M > N) M--;
-  while ((M + 1) * (M + 1) <= N) M++;  // M = floor(√N)
-
-  long long res = 0;
-  for (long long k = 1; k <= M; k++) {
-    res += N / k;
-  }
-  return 2 * res - M * M;
-};
-```
-
-### 5.2. floor_sum（3.2 節）
+#### コード
 
 - `atcoder::floor_sum(n, m, a, b)` は $F(n,m,a,b)$ を返す. $0\le n<2^{32}$、$1\le m<2^{32}$ で使える. $a,b$ は負でもよい. 答えが `ll` に収まらないときは $2^{64}$ を法として等しい値を返す.
 - `floor_sum_nonnegative(n, m, a, b)` は 3.2 節の計算手順を実装したもの. $0\le n,a,b\le10^9$、$1\le m\le10^9$ で、答えが `ll` に収まる場合を想定する.
@@ -250,3 +241,10 @@ ll floor_sum_nonnegative(ll n, ll m, ll a, ll b) {
     }
 }
 ```
+
+## 4. 参考資料
+
+- [Dirichlet hyperbola method - Wikipedia](https://en.wikipedia.org/wiki/Dirichlet_hyperbola_method)（双曲線 $ij = N$ の下の格子点を対称性で数える方法）
+- [AtCoder Library Practice Contest C - Floor Sum 公式解説](https://atcoder.jp/contests/practice2/editorial/579)（分母と係数を交換する漸化式）
+- [AtCoder Library 数学](https://atcoder.github.io/ac-library/production/document_ja/math.html)（`floor_sum` の仕様）
+- [AtCoder Library internal_math.hpp](https://github.com/atcoder/ac-library/blob/master/atcoder/internal_math.hpp)（`floor_sum_unsigned` の反復処理）
