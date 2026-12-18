@@ -2,7 +2,7 @@
 title: ABC333 G - Nearest Fraction
 description: 分母が N 以下の分数のうち与えられた小数に最も近いものを求める
 problem: https://atcoder.jp/contests/abc333/tasks/abc333_g
-problemCategory: math
+problemCategory: stern-brocot-tree
 uses: [math/stern-brocot-tree]
 ---
 

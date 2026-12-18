@@ -96,6 +96,9 @@ $$
 
 ### 4.2. 期待値の線形性
 
+<span id="property-1"></span>
+
+:::note[性質 1]
 任意の確率変数 $X, Y$ と定数 $a, b$ について
 
 $$
@@ -103,6 +106,9 @@ $$
 $$
 
 が成り立つ. **$X$ と $Y$ が独立でなくても成り立つ**のが重要である.
+:::
+
+<details><summary>証明</summary>
 
 証明は、同時分布で書いて周辺化するだけである.
 
@@ -115,6 +121,8 @@ $$
 &= \mathbb{E}[X] + \mathbb{E}[Y]
 \end{aligned}
 $$
+
+</details>
 
 :::tip[指示変数で分解する]
 「条件を満たすものの個数」の期待値は、各対象 $i$ について条件を満たせば $1$、満たさなければ $0$ をとる変数 $I_i$ を使って
@@ -129,13 +137,21 @@ $$
 
 ### 4.3. 独立なときの積
 
+<span id="property-2"></span>
+
+:::note[性質 2]
 $X$ と $Y$ が独立なら
 
 $$
 \mathbb{E}[XY] = \mathbb{E}[X] \, \mathbb{E}[Y]
 $$
 
-が成り立つ. 同時分布が積に分かれるので、和も積に分かれる.
+が成り立つ.
+:::
+
+<details><summary>証明</summary>
+
+同時分布が積に分かれるので、和も積に分かれる.
 
 $$
 \begin{aligned}
@@ -146,7 +162,9 @@ $$
 \end{aligned}
 $$
 
-線形性と違い、独立でないと一般には成り立たない（例: $X = Y$ が $\pm 1$ を等確率でとるとき、$\mathbb{E}[XY] = 1$ だが $\mathbb{E}[X]\mathbb{E}[Y] = 0$）.
+</details>
+
+[性質 1](#property-1) と違い、独立でないと一般には成り立たない（例: $X = Y$ が $\pm 1$ を等確率でとるとき、$\mathbb{E}[XY] = 1$ だが $\mathbb{E}[X]\mathbb{E}[Y] = 0$）.
 
 ## 5. 全期待値の法則
 
@@ -162,7 +180,11 @@ $$
 
 ### 5.2. 全期待値の法則
 
-:::note[全期待値の法則（Law of Total Expectation）]
+<span id="property-3"></span>
+
+:::note[性質 3]
+全期待値の法則（Law of Total Expectation）は次の等式である.
+
 $$
 \mathbb{E}[X] = \sum_y P(Y = y) \, \mathbb{E}[X \mid Y = y]
 $$

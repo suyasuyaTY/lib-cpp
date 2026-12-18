@@ -20,7 +20,7 @@ $1\le N\le 2\times 10^5$、$1\le A_k,B_k\le 2N$.
 - $p_i$: $i$ が出る確率 $\Pr(X_i=1)$
 - $q_i$: $i$ が出ない確率 $\Pr(X_i=0)=1-p_i$
 
-と書く. $X=\sum_i X_i$ なので、[期待値の線形性](../../math/probability/) より
+と書く. $X=\sum_i X_i$ なので、[確率と期待値 性質 1](../../math/probability/#property-1)（期待値の線形性） より
 
 $$
 \mathrm{E}[X^2]=\sum_i\sum_j\mathrm{E}[X_iX_j]=\sum_i\mathrm{E}[X_i^2]+\sum_{i\ne j}\mathrm{E}[X_iX_j]
