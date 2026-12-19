@@ -1,6 +1,6 @@
 ---
 problemCategory: binary-trie
-description: 全要素に同じ値を XOR して数列の最大値を最小化する
+description: 上位ビットからの分割統治（XOR の最大値の最小化）
 title: ABC281 F - Xor Minimization
 problem: https://atcoder.jp/contests/abc281/tasks/abc281_f
 uses: [bitwise/xor-min-max]

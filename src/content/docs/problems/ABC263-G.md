@@ -1,6 +1,6 @@
 ---
-problemCategory: max-flow
-description: 和が素数になる整数のペアを最大何組消せるか求める
+problemCategory: flow
+description: 最大流、二部マッチング、最小カット
 title: ABC263 G - Erasing Prime Pairs
 problem: https://atcoder.jp/contests/abc263/tasks/abc263_g
 status: verified

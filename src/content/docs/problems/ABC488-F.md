@@ -1,7 +1,7 @@
 ---
 title: ABC488 F - Visible Numbers
-description: 種類数の 2 乗を値の組に分解し、2 つの値が同じカードに書かれているかで場合分けする
-problemCategory: expected-value-linearity
+description: 期待値の線形性、指示変数、包除原理
+problemCategory: probability
 problem: https://atcoder.jp/contests/abc488/tasks/abc488_f
 uses: [math/probability]
 status: verified

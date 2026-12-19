@@ -1,8 +1,8 @@
 ---
 title: ABC306 G - Return to 1
-description: DFS 木の深さから閉歩道の長さの最大公約数を求め、フロベニウスの硬貨問題の定理で指定歩数の実現可能性を示す
+description: 閉歩道の長さの最大公約数、DFS 木、フロベニウスの硬貨問題
 problem: https://atcoder.jp/contests/abc306/tasks/abc306_g
-problemCategory: cycle-gcd
+problemCategory: closed-walk
 uses: [math/linear-diophantine-equation]
 status: verified
 ---

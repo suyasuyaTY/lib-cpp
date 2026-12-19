@@ -1,6 +1,6 @@
 ---
-problemCategory: bounded-flow
-description: マスごとの制約を守って正方形とドミノで盤面を覆えるか判定する
+problemCategory: flow
+description: 最小流量制限付きフロー、ドミノ配置の二部マッチングへの帰着
 title: ABC285 G - Tatami
 problem: https://atcoder.jp/contests/abc285/tasks/abc285_g
 uses: [flow/max-flow, flow/bipartite-matching]

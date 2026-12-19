@@ -1,7 +1,7 @@
 ---
 title: ABC180 F - Unbranched
 status: verified
-description: 次数が 2 以下で最大連結成分のサイズが L の多重グラフを数える
+description: 連結成分ごとに頂点数と辺数を増やす DP
 problem: https://atcoder.jp/contests/abc180/tasks/abc180_f
 problemCategory: graph-counting
 ---

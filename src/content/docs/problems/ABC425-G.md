@@ -1,6 +1,6 @@
 ---
 problemCategory: binary-trie
-description: 0 以上 M 未満の各整数と数列の要素との XOR の最小値を合計する
+description: 上位ビットからの分割統治（XOR の最小値の総和）
 title: ABC425 G - Sum of Min of XOR
 problem: https://atcoder.jp/contests/abc425/tasks/abc425_g
 uses: [bitwise/xor-min-max]

@@ -1,6 +1,6 @@
 ---
-problemCategory: z-algorithm
-description: 巡回シフトと一律の XOR で数列を一致させる方法を列挙する
+problemCategory: pattern-matching
+description: Z アルゴリズム、隣接項の XOR による不変量
 title: ABC150 F - Xor Shift
 status: verified
 problem: https://atcoder.jp/contests/abc150/tasks/abc150_f

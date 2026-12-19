@@ -1,6 +1,6 @@
 ---
-problemCategory: dual-segment-tree
-description: 区間 chmax と更新の取り消しを処理し、指定位置の値を答える
+problemCategory: segment-tree
+description: 双対セグメント木、削除可能な優先度付きキュー
 title: ABC342 G - Retroactive Range Chmax
 problem: https://atcoder.jp/contests/abc342/tasks/abc342_g
 uses: [data-structure/dual-segment-tree]

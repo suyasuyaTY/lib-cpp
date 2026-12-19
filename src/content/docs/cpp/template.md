@@ -9,7 +9,7 @@ sidebar:
 
 | 名前 | 内容 |
 | --- | --- |
-| `ll`, `ld`, `ull`, `uint` | `long long`, `long double`, `unsigned long long`, `unsigned` |
+| `ll`, `i128`, `ld`, `ull`, `uint` | `long long`, `__int128`, `long double`, `unsigned long long`, `unsigned` |
 | `pii`, `pll`, `pcc`, `pdd` | `pair<int, int>`, `pair<ll, ll>`, `pair<char, char>`, `pair<ld, ld>` |
 | `tuplis` | `array<ll, 3>` |
 | `pq<T>` | 小さい順に取り出す優先度付きキュー `priority_queue<T, vector<T>, greater<T>>` |
@@ -32,6 +32,7 @@ using namespace atcoder;
 
 // 短縮表記
 using ll = long long;
+using i128 = __int128;
 using ld = long double;
 using ull = unsigned long long;
 using uint = unsigned;

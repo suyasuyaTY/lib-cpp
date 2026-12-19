@@ -1,30 +1,49 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORY_LABELS, PROBLEM_LABELS, docHref, getDocIndex } from '../lib/docs';
+import { CATEGORY_LABELS, PROBLEM_CATEGORIES, docHref, getDocIndex } from '../lib/docs';
 import { STATUS_INFO, hasStatus } from '../lib/status';
 
 type Doc = CollectionEntry<'docs'>;
 interface Props { problems?: boolean }
 const { problems = false } = Astro.props;
 const { byId } = await getDocIndex();
-const labels = problems ? PROBLEM_LABELS : CATEGORY_LABELS;
-const groups = new Map<string, Doc[]>(Object.keys(labels).map((c) => [c, []]));
+const categories = problems ? PROBLEM_CATEGORIES : { library: CATEGORY_LABELS };
+const groups = new Map<string, Doc[]>();
+const fields = Object.entries(categories).map(([field, labels]) => ({
+	name: problems ? CATEGORY_LABELS[field] : '',
+	topics: Object.entries(labels).map(([key, label]) => {
+		const list: Doc[] = [];
+		groups.set(key, list);
+		return { label, list };
+	}),
+}));
+const uncategorized: Doc[] = [];
+groups.set('uncategorized', uncategorized);
+fields.push({ name: '', topics: [{ label: '未分類', list: uncategorized }] });
 for (const d of byId.values()) {
 	if (!hasStatus(d) || d.id.startsWith('problems/') !== problems) continue;
 	const category = problems ? d.data.problemCategory : d.id.split('/')[0];
-	const key = category && groups.has(category) ? category : 'uncategorized';
-	if (!groups.has(key)) groups.set(key, []);
-	groups.get(key)!.push(d);
+	(groups.get(category ?? '') ?? uncategorized).push(d);
 }
 const orderOf = (d: Doc) => d.data.sidebar.order ?? Infinity;
 for (const list of groups.values()) {
-	list.sort((a, b) => orderOf(a) - orderOf(b) || a.data.title.localeCompare(b.data.title, 'ja'));
+	if (problems) {
+		list.sort((a, b) =>
+			(a.data.description ?? '').localeCompare(b.data.description ?? '', 'ja') || a.id.localeCompare(b.id)
+		);
+	} else {
+		list.sort((a, b) => orderOf(a) - orderOf(b) || a.data.title.localeCompare(b.data.title, 'ja'));
+	}
 }
 
 function keywords(d: Doc) {
 	const headings = d.body?.match(/^##+ .+$/gm) ?? [];
 	const functions = d.body?.match(/\b[a-zA-Z_]\w*(?=\()/g) ?? [];
-	return [d.id, d.data.description, ...headings, ...new Set(functions),
+	// 解法名に加え、問題ボックスや「## 問題」にある問題文でも検索できるようにする。
+	const statement = problems
+		? d.body?.match(/^(?:## 問題|:::\w+\[問題\])\s+([\s\S]*?)(?=^:::|^## )/m)?.[1]
+		: '';
+	return [d.id, d.data.description, statement, ...headings, ...new Set(functions),
 		...d.data.uses.map(ref => byId.get(ref.id)?.data.title)].join(' ');
 }
 const name = problems ? '問題' : 'ライブラリ';
@@ -33,37 +52,46 @@ const name = problems ? '問題' : 'ライブラリ';
 <div class="page-index">
 	<label for="page-filter">{name}を検索</label>
 	<input id="page-filter" type="search" autocomplete="off"
-		placeholder={problems ? '問題 ID・問題名・概要・解法で検索' : '記事名・分野・関数名で検索'} />
+		placeholder={problems ? '問題 ID・問題名・分野・解法・問題文で検索' : '記事名・分野・関数名で検索'} />
 	<p role="status"></p>
-	{[...groups].filter(([, list]) => list.length).map(([category, list]) => (
-		<section>
-			<h3><span>{labels[category] ?? '未分類'}</span> <small>{list.length} 件</small></h3>
-			<ul>
-				{list.map(d => (
-					<li data-status={d.data.status} data-keywords={keywords(d)}>
-						<span title={STATUS_INFO[d.data.status].label}>{STATUS_INFO[d.data.status].icon}</span>
-						<a href={docHref(d.id)}>
-							{d.data.title}
-							{problems && d.data.description && <span class="description" title={d.data.description}>{d.data.description}</span>}
-						</a>
-					</li>
-				))}
-			</ul>
-		</section>
+	{fields.map(({ name, topics }) => topics.some(t => t.list.length) && (
+		<div class="field">
+			{name && <h2>{name}</h2>}
+			{topics.map(({ label, list }) => list.length > 0 && (
+				<section>
+					<h3><span>{label}</span> <small>{list.length} 件</small></h3>
+					<ul>
+						{list.map(d => (
+							<li data-status={d.data.status} data-keywords={keywords(d)}>
+								<span title={STATUS_INFO[d.data.status].label}>{STATUS_INFO[d.data.status].icon}</span>
+								<a href={docHref(d.id)}>
+									{d.data.title}
+									{problems && d.data.description && <span class="description" title={d.data.description}>{d.data.description}</span>}
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			))}
+		</div>
 	))}
 </div>
 
 <script>
 	const input = document.querySelector<HTMLInputElement>('#page-filter')!;
 	const normalize = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[\s_-]/g, '');
-	const groups = [...document.querySelectorAll<HTMLElement>('.page-index section')].map(section => ({
-		section,
-		count: section.querySelector('small')!,
-		rows: [...section.querySelectorAll('li')].map(row => ({
-			row,
-			text: normalize(section.querySelector('h3 span')!.textContent + '|' + row.textContent + '|' + row.dataset.keywords),
-		})),
-	}));
+	const groups = [...document.querySelectorAll<HTMLElement>('.page-index section')].map(section => {
+		const field = section.closest('.field')?.querySelector('h2')?.textContent ?? '';
+		const topic = section.querySelector('h3 span')!.textContent;
+		return {
+			section,
+			count: section.querySelector('small')!,
+			rows: [...section.querySelectorAll('li')].map(row => ({
+				row,
+				text: normalize([field, topic, row.textContent, row.dataset.keywords].join('|')),
+			})),
+		};
+	});
 	function filter() {
 		const terms = input.value.trim().split(/\s+/).map(normalize);
 		let total = 0;
@@ -108,8 +136,11 @@ const name = problems ? '問題' : 'ライブラリ';
 		font-weight: normal;
 		color: var(--sl-color-gray-2);
 	}
+	.field:not(:has(section:not([hidden]))) { display: none; }
+	.field + .field { margin-top: 3rem; }
 	h3 { border-bottom: 1px solid var(--sl-color-hairline); padding-bottom: .4rem; }
 	section { margin-top: 2rem; }
+	h2 ~ section { margin-top: 1.25rem; }
 	ul { padding: 0; }
 	li:not([hidden]) { display: flex; gap: .6rem; align-items: baseline; }
 	li a { min-width: 0; margin: 0; text-decoration: none; }
@@ -117,8 +148,6 @@ const name = problems ? '問題' : 'ライブラリ';
 	.description {
 		display: block;
 		margin: 0;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		overflow-wrap: anywhere;
 	}
 </style>

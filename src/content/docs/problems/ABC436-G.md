@@ -1,6 +1,6 @@
 ---
 title: ABC436 G - Linear Inequation
-description: 下位桁からの桁 DP の k 桁目から k+1 桁目への遷移を畳み込みでまとめる
+description: 下位桁からの桁 DP、畳み込みによる遷移の高速化
 problemCategory: digit-dp
 problem: https://atcoder.jp/contests/abc436/tasks/abc436_g
 uses: [dp/lsb-first-digit-dp, fps/convolution]

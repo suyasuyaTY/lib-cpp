@@ -1,6 +1,6 @@
 ---
 title: ABC213 G - Connectivity 2
-description: 頂点 1 と各頂点が連結になる辺の選び方を数える
+description: 連結成分を固定する bit DP
 problem: https://atcoder.jp/contests/abc213/tasks/abc213_g
 problemCategory: graph-counting
 uses: [bitwise/connected-components-dp]

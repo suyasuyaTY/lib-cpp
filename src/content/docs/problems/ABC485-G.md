@@ -1,6 +1,6 @@
 ---
 title: ABC485 G - Similar Adjacent Subarrays
-description: 開始位置を d 個ずつまとめ、ブロック境界から両方向に LCE で不一致を探す
+description: LCE でブロック境界から左右の不一致を探索
 problem: https://atcoder.jp/contests/abc485/tasks/abc485_g
 problemCategory: lce
 uses: [string/longest-common-extension, data-structure/sparse-table]

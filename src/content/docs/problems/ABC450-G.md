@@ -1,8 +1,8 @@
 ---
 title: ABC450 G - Random Subtraction
-description: 最終値を符号付き和に展開し、期待値の線形性と対称性から任意の 2 要素の符号の積の期待値を求める
+description: 期待値の線形性、対称性、漸化式
 problem: https://atcoder.jp/contests/abc450/tasks/abc450_g
-problemCategory: expected-value-linearity
+problemCategory: probability
 uses: [math/probability]
 status: unverified
 ---

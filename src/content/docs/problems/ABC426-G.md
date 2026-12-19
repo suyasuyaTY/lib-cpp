@@ -1,6 +1,6 @@
 ---
-problemCategory: disjoint-sparse-table
-description: 品物の区間と容量を指定するナップサック問題のクエリに答える
+problemCategory: sparse-table
+description: Disjoint Sparse Table、ナップサック DP
 title: ABC426 G - Range Knapsack Query
 problem: https://atcoder.jp/contests/abc426/tasks/abc426_g
 uses: [data-structure/disjoint-sparse-table]

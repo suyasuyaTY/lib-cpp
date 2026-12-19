@@ -1,6 +1,6 @@
 ---
 problemCategory: segment-tree
-description: 指定区間内の全ての部分区間について最小値を合計する
+description: 遅延セグメント木（履歴和）、単調スタック
 title: AALC001 O - 最小値
 problem: https://atcoder.jp/contests/aalc001/tasks/aalc001_o
 uses: [data-structure/segment-tree]

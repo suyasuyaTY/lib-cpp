@@ -1,9 +1,10 @@
 ---
 title: ABC164 F - I hate Matrix Construction
-description: 各行・各列の AND または OR が指定値になる行列を構築する
+description: AND・OR の条件をビットごとに分解し、市松模様で構築
 problem: https://atcoder.jp/contests/abc164/tasks/abc164_f
 problemCategory: bitwise
 uses: [bitwise/basics]
+status: verified
 ---
 
 :::info[問題]

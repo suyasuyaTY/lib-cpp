@@ -1,5 +1,6 @@
 ---
 title: "文字列の辞書順と連結の並べ方"
+status: verified
 sidebar:
   order: 7
 ---
@@ -145,52 +146,39 @@ Z 配列を使った比較関数でマージソート（`stable_sort`）を使�
 
 ## 6. コード
 
-AtCoder Library の `z_algorithm` を使う.
+- `concat_order(S)` は、連結が辞書順最小になるように `S` を直接並べ替える. 空文字列は先頭にまとめる. 計算量は空文字列の処理を含めて $O(N+L\log(N+1))$.
 
-- `concat_order(S)`: 文字列の列 `S` から構築する. 各文字列の Z 配列を $O(L)$ で求める.
-- `compare(i, j)`: `S[i] + S[j]` と `S[j] + S[i]` を比較し、小さければ負、等しければ $0$、大きければ正を返す. $O(\min(|S_i|,|S_j|))$.
-- `sorted()`: 連結が辞書順最小になる添字の並び（$v$ の昇順）. $O(L\log N)$. 空文字列を含んでもよい（空文字列は先頭に集まる）.
+AtCoder Library の `z_algorithm` で各文字列の Z 配列を求める. 比較関数 `less_concat(i, j)` では、長い方を $X$ として 4.3 節の手順で比較する. $X$ が `S[j]` の場合は大小の判定を反転し、連結が等しい場合は常に `false` を返す.
 
 ```cpp title="concat_order.cpp"
-struct concat_order {
-  vector<string> S;
-  vector<vector<int>> Z;
-
-  explicit concat_order(const vector<string> &S) : S(S) {
-    for (const auto &s : S) Z.push_back(z_algorithm(s));
+void concat_order(vector<string> &S) {
+  int N = S.size();
+  vector<vector<int>> Z(N);
+  vector<int> ids;
+  for (int i = 0; i < N; i++) {
+    if (S[i].empty()) continue;
+    ids.push_back(i);
+    Z[i] = z_algorithm(S[i]);
   }
 
-  // S[i] + S[j] と S[j] + S[i] の比較. 負: <, 0: =, 正: >
-  int compare(int i, int j) const {
-    if (S[i].size() < S[j].size()) return -compare(j, i);
+  auto less_concat = [&](int i, int j) {
+    bool rev = S[i].size() < S[j].size();
+    if (rev) swap(i, j);
     const string &X = S[i], &Y = S[j];
     int n = X.size(), m = Y.size();
-    // X + Y = X[0, m) + X[m, n) + Y
-    // Y + X = Y + X[0, n - m) + X[n - m, n)
-    for (int k = 0; k < m; k++) {
-      if (X[k] != Y[k]) return X[k] < Y[k] ? -1 : 1;
-    }
-    if (m < n) {
+    int cmp = X.compare(0, m, Y);
+    if (cmp == 0 && m < n) {
       int z = Z[i][m];
-      if (z < n - m) return X[m + z] < X[z] ? -1 : 1;
+      if (z < n - m) cmp = X.compare(m + z, 1, X, z, 1);
     }
-    for (int k = 0; k < m; k++) {
-      if (Y[k] != X[n - m + k]) return Y[k] < X[n - m + k] ? -1 : 1;
-    }
-    return 0;
-  }
+    if (cmp == 0) cmp = Y.compare(0, m, X, n - m, m);
+    return rev ? cmp > 0 : cmp < 0;
+  };
 
-  vector<int> sorted() const {
-    vector<int> ord;
-    for (int i = 0; i < (int)S.size(); i++) {
-      if (S[i].empty()) ord.push_back(i);
-    }
-    int e = ord.size();
-    for (int i = 0; i < (int)S.size(); i++) {
-      if (!S[i].empty()) ord.push_back(i);
-    }
-    ranges::stable_sort(ord.begin() + e, ord.end(), [&](int i, int j) { return compare(i, j) < 0; });
-    return ord;
-  }
-};
+  ranges::stable_sort(ids, less_concat);
+  vector<string> sorted(N - ids.size());
+  sorted.reserve(N);
+  for (int i : ids) sorted.push_back(move(S[i]));
+  S.swap(sorted);
+}
 ```

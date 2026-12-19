@@ -1,6 +1,6 @@
 ---
 title: ABC485 F - Big Bridge
-description: 割引回数を逆順にたどり、選んだ個数ごとに料金の更新を遅延する
+description: 逆順処理と選んだ個数ごとの料金の遅延更新
 problemCategory: knapsack
 problem: https://atcoder.jp/contests/abc485/tasks/abc485_f
 ---

@@ -1,6 +1,6 @@
 ---
 title: NDPC J - 個数と総和
-description: 個数と重み付き総和の繰り上がりを同時に持つ桁 DP
+description: 下位桁からの桁 DP、2 つの繰り上がりとナップサック DP
 problemCategory: digit-dp
 problem: https://atcoder.jp/contests/ndpc/tasks/ndpc2026_j
 uses: [dp/lsb-first-digit-dp]

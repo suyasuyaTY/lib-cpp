@@ -1,6 +1,6 @@
 ---
 problemCategory: two-sat
-description: カードの表裏を選んで全ての数をどの 2 つも互いに素にできるか判定する
+description: 補助変数を使って素因数ごとの「高々 1 つ」の制約を線形個の節で表す
 title: ABC210 F - Coprime Solitaire
 problem: https://atcoder.jp/contests/abc210/tasks/abc210_f
 uses: [graph/two-sat]

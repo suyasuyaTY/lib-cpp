@@ -1,6 +1,6 @@
 ---
-problemCategory: zero-one-bfs
-description: 障害物がある盤面でビショップが目的地に着く最小手数を求める
+problemCategory: shortest-path
+description: 0-1 BFS、進行方向ごとの頂点倍化
 title: ABC246 E - Bishop 2
 status: verified
 problem: https://atcoder.jp/contests/abc246/tasks/abc246_e

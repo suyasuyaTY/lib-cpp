@@ -1,6 +1,6 @@
 ---
-problemCategory: retrograde-analysis
-description: 末尾と先頭の 3 文字をつなぐしりとりの勝敗を初手ごとに判定する
+problemCategory: winning-strategy
+description: 後退解析による勝ち・負け・引き分けの判定
 title: ABC209 E - Shiritori
 problem: https://atcoder.jp/contests/abc209/tasks/abc209_e
 uses: [game/winning-strategy]

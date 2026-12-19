@@ -1,9 +1,10 @@
 ---
 title: ABC333 G - Nearest Fraction
-description: 分母が N 以下の分数のうち与えられた小数に最も近いものを求める
+description: Stern–Brocot 木で分母の上限まで探索し、両端の分数を比較
 problem: https://atcoder.jp/contests/abc333/tasks/abc333_g
-problemCategory: stern-brocot-tree
+problemCategory: rational-approximation
 uses: [math/stern-brocot-tree]
+status: verified
 ---
 
 :::info[問題]

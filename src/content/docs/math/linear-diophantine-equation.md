@@ -1,6 +1,6 @@
 ---
 title: 一次不定方程式
-status: unverified
+status: verified
 sidebar:
   order: 4
 ---

@@ -1,10 +1,10 @@
 ---
 title: ABC488 G - Simple Math ?
-description: 分母が N 以下で √A を超えない最大の分数を Stern–Brocot 木で求め、各項の床関数の値を保ったまま floor_sum に帰着する
+description: Stern–Brocot 木で平方根を下から近似し、floor_sum に帰着
 problem: https://atcoder.jp/contests/abc488/tasks/abc488_g
-problemCategory: stern-brocot-tree
+problemCategory: rational-approximation
 uses: [math/stern-brocot-tree]
-status: unverified
+status: verified
 ---
 :::note[問題]
 正整数 $N,A$ が与えられる.

@@ -1,8 +1,8 @@
 ---
 title: ABC201 F - Insertion Sort
-description: 動かさない人を増加部分列として選び、隣り合う 2 人の間に挿入するコストを累積和とセグメント木で処理する
+description: インライン DP、累積和、セグメント木
 problem: https://atcoder.jp/contests/abc201/tasks/abc201_f
-problemCategory: inline-dp
+problemCategory: increasing-subsequence
 uses: [dp/lis, data-structure/segment-tree]
 status: verified
 ---

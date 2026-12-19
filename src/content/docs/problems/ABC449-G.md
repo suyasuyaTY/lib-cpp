@@ -1,6 +1,6 @@
 ---
 problemCategory: generating-function
-description: M 桁以下のレピュニット N 個の和で表せる整数を数える
+description: 形式的冪級数の微分方程式、二項係数による係数の計算
 title: ABC449 G - Many Repunit Sum 2
 status: verified
 problem: https://atcoder.jp/contests/abc449/tasks/abc449_g

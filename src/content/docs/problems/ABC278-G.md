@@ -1,6 +1,6 @@
 ---
 problemCategory: grundy
-description: 連続する L 枚以上 R 枚以下のカードを交互に取るゲームで勝つ
+description: 左右の区間の Grundy 数の XOR、まねっこ戦略
 title: ABC278 G - Generalized Subtraction Game
 problem: https://atcoder.jp/contests/abc278/tasks/abc278_g
 uses: [game/winning-strategy, game/nim]

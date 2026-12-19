@@ -1,6 +1,6 @@
 ---
-problemCategory: matroid-parity
-description: 各頂点の次数の上限と偶奇を守って選ぶ辺の本数を最小化する
+problemCategory: matroid
+description: マトロイドパリティ、最小重み完全マッチング、ラグランジュ補間
 title: ABC412 G - Degree Harmony
 problem: https://atcoder.jp/contests/abc412/tasks/abc412_g
 uses: [graph/matroid-parity, polynomial/lagrange-interpolation]

@@ -1,6 +1,6 @@
 ---
-problemCategory: concatenation
-description: 文字列を並べ替えて連結した結果のうち辞書順で 2 番目を求める
+problemCategory: lexicographical-order
+description: 文字列の連結順の最適化、隣接交換
 title: ABC434 F - Concat (2nd)
 problem: https://atcoder.jp/contests/abc434/tasks/abc434_f
 uses: [string/lexicographical-order]

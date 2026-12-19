@@ -1,6 +1,6 @@
 ---
 title: "Stern–Brocot 木"
-status: unverified
+status: verified
 sidebar:
   order: 1
 ---

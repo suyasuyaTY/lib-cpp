@@ -1,6 +1,6 @@
 ---
 title: ABC163 E - Active Infants
-description: 活発度の高い幼児から順に空き区間の両端に置く区間 DP
+description: 活発度の高い順に両端へ配置し、左端に置いた人数を管理
 problemCategory: interval-dp
 problem: https://atcoder.jp/contests/abc163/tasks/abc163_e
 ---

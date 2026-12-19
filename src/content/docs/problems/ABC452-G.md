@@ -1,6 +1,6 @@
 ---
 problemCategory: suffix-tree
-description: 各連の長さと値が等しい連続部分列の種類数を求める
+description: 連長圧縮、圧縮接尾辞木で異なる部分文字列を数え上げる
 title: ABC452 G - 221 Substring
 problem: https://atcoder.jp/contests/abc452/tasks/abc452_g
 uses: [string/compressed-suffix-tree]
