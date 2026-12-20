@@ -4,7 +4,7 @@ description: 包除原理、母関数、畳み込み
 problem: https://atcoder.jp/contests/abc462/tasks/abc462_g
 problemCategory: probability
 uses: [math/inclusion-exclusion, fps/convolution, fps/formal-power-series]
-status: unverified
+status: verified
 ---
 :::note[問題]
 箱に番号 $1,\dots,N$ のボールがあり、ボール $i$ の色は $C_i$ である.
@@ -27,7 +27,7 @@ $r$ 回を選んで印を付け、印を付けた全ての回で得点するよ�
 印の付け方も区別する. 例えば $3$ 回得点する並べ方は、得点した $3$ 回のうち $2$ 回に印を付けるたびに $F_2$ で数えるので、$\binom{3}{2}=3$ 回数えられる.
 
 :::note[主張]
-合計得点が $0$ 点となる並べ方の数は、[包除原理 性質 3](../../math/inclusion-exclusion/#property-3) で $K=0$ として
+合計得点が $0$ 点となる並べ方の数は、[包除原理 性質 4](../../math/inclusion-exclusion/#property-4) で $K=0$ として
 
 $$
 \sum_{r=0}^N(-1)^r F_r
@@ -35,18 +35,6 @@ $$
 
 である.
 :::
-
-<details><summary>証明</summary>
-
-合計得点が $s$ 点の並べ方を $1$ つ固定する. 得点した $s$ 回から印を付ける $r$ 回を選べるので、固定した並べ方の寄与は
-
-$$
-\sum_{r=0}^s(-1)^r\binom{s}{r}
-$$
-
-となる. $s=0$ なら $r=0$ の項だけで $1$、$s\ge 1$ なら二項定理より $(1-1)^s=0$ である.
-
-</details>
 
 ## 色ごとに印を付けてボールを割り当てる
 
@@ -80,39 +68,13 @@ $$
 
 である.
 
-## 入力例 1
-
-$C=(1,2,3)$、$G=(1,1,2)$ のとき、色 $1$ のボールは $1$ 個なので、$1$ 回目と $2$ 回目の両方に印を付けることはできない.
-色 $2$ では $3$ 回目だけに印を付けられ、色 $3$ では印を付けられない.
-
-$$
-P(x)=\underbrace{(1+2x)}_{P_1(x)}
-     \underbrace{(1+x)}_{P_2(x)}
-     \underbrace{1}_{P_3(x)}
-     =1+3x+2x^2.
-$$
-
-例えばボールを $(1,3,2)$ の順に取り出すと、$1$ 回目と $3$ 回目に得点する.
-印を付ける回の集合は $\varnothing,\{1\},\{3\},\{1,3\}$ の $4$ 通りなので、並べ方 $(1,3,2)$ の寄与は $1-2+1=0$ となる.
-
-全ての並べ方をまとめると、求める確率は
-
-$$
-\frac{1\cdot 3!-3\cdot 2!+2\cdot 1!}{3!}=\frac13
-$$
-
-となる.
-
 ## コード
 
 色は $1$ 始まりとし、`prod(l, r)` は $l\le c<r$ を満たす色の多項式の積を係数列で返す.
-各色の係数は階乗と逆階乗を前計算し、$\binom{b_c}{j}\binom{a_c}{j}j!=\binom{b_c}{j}a_c!/(a_c-j)!$ を使って $1$ 項あたり $O(1)$ 時間で求める.
 
 [形式的冪級数 9 章](../../fps/formal-power-series/#9-多くの多項式の積)のように色の区間を半分ずつに分け、区間ごとの積を[畳み込み](../../fps/convolution/)で掛け合わせる.
 次数の和は $D=\sum_c\min(a_c,b_c)\le N$ なので、再帰の同じ深さにある係数列の長さの和は、定数項を含めても $D+N$ 以下である.
 深さごとに $O(N\log N)$ 時間かかり、全体の時間計算量は $O(N\log^2 N)$、空間計算量は $O(N)$ である.
-
-`p[r]` は $p_r$ を表す. $r>D$ なら $p_r=0$ なので、包除原理の和は $r=D$ まで計算すればよい.
 
 ```cpp title="ABC462-G.cpp"
 using mint = modint998244353;
@@ -143,7 +105,7 @@ int main() {
         return fact[m] * inv_fact[j] * inv_fact[m - j];
     };
 
-    auto prod = [&](this auto&& self, int l, int r) -> vector<mint> {
+    auto prod = [&](this auto&& prod, int l, int r) -> vector<mint> {
         if (r - l == 1) {
             int d = min(a[l], b[l]);
             vector<mint> f(d + 1);
@@ -153,7 +115,7 @@ int main() {
             return f;
         }
         int m = (l + r) / 2;
-        return convolution(self(l, m), self(m, r));
+        return convolution(prod(l, m), prod(m, r));
     };
 
     auto p = prod(1, n + 1);
