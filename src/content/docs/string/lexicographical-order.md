@@ -2,7 +2,7 @@
 title: "文字列の辞書順と連結の並べ方"
 status: verified
 sidebar:
-  order: 7
+  order: 9
 ---
 ## 1. 概要
 

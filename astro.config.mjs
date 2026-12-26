@@ -30,6 +30,9 @@ const categories = [
 
 // https://astro.build/config
 export default defineConfig({
+	redirects: {
+		"/hashing/rolling-hash/": "/string/rolling-hash/",
+	},
 	site: 'https://algo.suyasuyaty.com',
 	markdown: {
 		processor: unified({

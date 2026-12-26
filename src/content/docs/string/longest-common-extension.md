@@ -150,7 +150,7 @@ $\mathrm{LCE}(5, 1)$ は $\mathrm{rank}_5 = 0$、$\mathrm{rank}_1 = 2$ なので
 
 $\mathrm{lcp}$ の区間最小値は、[スパーステーブル](../../data-structure/sparse-table/)を使えば $O(n \log n)$ の前計算で $O(1)$ で求まる. $\mathrm{sa}$ と $\mathrm{lcp}$ は AtCoder Library で求まり、計算量は文字列なら $O(n)$、整数列なら $O(n \log n)$（値が $0$ 以上 $\mathrm{upper}$ 以下なら $O(n + \mathrm{upper})$）である.
 
-全体で前計算 $O(n \log n)$、クエリ $O(1)$ である. ハッシュを使わないので、[ローリングハッシュ](../../hashing/rolling-hash/)と違って答えは常に正しい.
+全体で前計算 $O(n \log n)$、クエリ $O(1)$ である. ハッシュを使わないので、[ローリングハッシュ](../../string/rolling-hash/)と違って答えは常に正しい.
 
 ## 5. 参考資料
 
