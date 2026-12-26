@@ -1,6 +1,8 @@
 ---
 title: "和の高速化"
 status: verified
+category: summation
+tags: [総和]
 sidebar:
   order: 12
 ---

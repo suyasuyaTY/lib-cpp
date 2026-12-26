@@ -1,8 +1,10 @@
 ---
 title: "最小費用流"
 status: verified
+category: network
+tags: [最短路]
 sidebar:
-  order: 3
+  order: 2
 ---
 ## 1. 概要
 

@@ -1,7 +1,9 @@
 ---
 title: "重心分解"
+category: tree
+tags: [分割統治]
 sidebar:
-  order: 14
+  order: 12
 ---
 ## 1. 概要
 

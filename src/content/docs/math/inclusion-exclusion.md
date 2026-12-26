@@ -2,6 +2,8 @@
 title: 包除原理
 description: 共通部分で各要素を何回数えるかに注目し、和集合の大きさや、ちょうど K 個・K 個以上の条件を満たす要素数を求める
 status: verified
+category: combinatorics
+tags: [数え上げ]
 sidebar:
   order: 14
 ---

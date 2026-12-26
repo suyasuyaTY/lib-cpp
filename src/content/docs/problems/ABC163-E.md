@@ -1,8 +1,9 @@
 ---
 title: ABC163 E - Active Infants
-description: 活発度の高い順に両端へ配置し、左端に置いた人数を管理
+description: 区間 DP、活発度の降順、両端への配置
 problemCategory: interval-dp
 problem: https://atcoder.jp/contests/abc163/tasks/abc163_e
+status: verified
 ---
 :::info[問題]
 一列に並んだ $N$ 人の幼児を自由に並べ替える. 元の位置が $i$ の幼児を位置 $j$ に置くと、うれしさは $A_i |i-j|$ になる. うれしさの合計の最大値を求めよ.
@@ -52,11 +53,7 @@ $$
 
 答えは $\max_{0 \le l \le N} dp[N][l]$ である. 状態数は $O(N^2)$、各状態からの遷移は $O(1)$ なので、時間計算量は $O(N^2)$ である.
 
-参考資料は [ABC163 公式解説の E 問題](https://img.atcoder.jp/abc163/editorial.pdf#page=6).
-
 ## コード
-
-活発度と元の位置の組を降順にソートする. `dp[l]` に $dp[k][l]$、`ndp[l]` に $dp[k+1][l]$ を持ち、$k$ ごとに配列を交換するので、空間計算量は $O(N)$ である. うれしさの合計は最大でも $N(N-1) \cdot 10^9$ なので、積から `ll` で計算する.
 
 ```cpp title="ABC163-E.cpp"
 int main() {

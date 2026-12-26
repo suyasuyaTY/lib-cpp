@@ -1,6 +1,6 @@
 ---
 title: ABC333 G - Nearest Fraction
-description: Stern–Brocot 木で分母の上限まで探索し、両端の分数を比較
+description: Stern–Brocot 木、分母制限付き有理数近似
 problem: https://atcoder.jp/contests/abc333/tasks/abc333_g
 problemCategory: rational-approximation
 uses: [math/stern-brocot-tree]

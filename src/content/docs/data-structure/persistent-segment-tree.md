@@ -1,6 +1,8 @@
 ---
 title: "永続セグメント木"
 status: unverified
+category: segment-tree
+tags: [永続化]
 sidebar:
   order: 4
 ---

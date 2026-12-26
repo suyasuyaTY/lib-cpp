@@ -1,7 +1,9 @@
 ---
 title: "牛ゲー（差分制約系）"
+category: constraints
+tags: [最短路]
 sidebar:
-  order: 6
+  order: 7
 ---
 ## 1. 概要
 
@@ -28,7 +30,7 @@ $$
 
 - 単一始点最短路
   - [Dijkstra (単一始点最短路) - Luzhiled's Library](https://ei1333.github.io/library/graph/shortest-path/dijkstra.hpp.html)（辺の重みがすべて非負のとき. $O(M \log N)$）
-  - [Bellman Ford (単一始点最短路) - Luzhiled's Library](https://ei1333.github.io/library/graph/shortest-path/bellman-ford.hpp.html)（負の辺があるとき. 負閉路も検出できる. $O(NM)$）
+  - [ベルマンフォード法](../../graph/bellman-ford/)（負の辺があるとき. 負閉路も検出できる. $O(NM)$）
 - 始点 $S$ からの最短距離 $d$ は、すべての辺 $u \to v$（重み $W$）について $d_v \le d_u + W$ を満たす（三角不等式）.
 
 ## 3. 差分制約と最短路

@@ -1,7 +1,9 @@
 ---
 title: "二部マッチング"
+category: network
+tags: [二部グラフ]
 sidebar:
-  order: 2
+  order: 3
 ---
 ## 1. 概要
 

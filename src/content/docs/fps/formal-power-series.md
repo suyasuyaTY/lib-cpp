@@ -1,8 +1,10 @@
 ---
 title: "形式的冪級数（FPS）"
 status: verified
+category: series
+tags: [多項式]
 sidebar:
-  order: 3
+  order: 4
 ---
 ## 1. 概要
 

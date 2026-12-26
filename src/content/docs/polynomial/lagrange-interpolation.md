@@ -1,5 +1,7 @@
 ---
 title: "ラグランジュ補間"
+category: interpolation
+tags: [多項式補間]
 sidebar:
   order: 1
 ---

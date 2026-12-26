@@ -2,6 +2,8 @@
 title: カタラン数と格子経路の反射原理
 description: 直線 y = x + K を越えない格子経路を数え、カタラン数の公式と漸化式を導く
 status: verified
+category: combinatorics
+tags: [数え上げ]
 sidebar:
   order: 16
 ---

@@ -1,7 +1,9 @@
 ---
 title: "オイラーツアー"
+category: tree
+tags: [区間クエリ]
 sidebar:
-  order: 11
+  order: 9
 ---
 ## 1. 概要
 

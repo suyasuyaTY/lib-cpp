@@ -1,8 +1,10 @@
 ---
 title: "平方分割"
 status: verified
+category: range-query
+tags: [平方分割]
 sidebar:
-  order: 13
+  order: 12
 ---
 ## 1. 概要
 

@@ -1,5 +1,7 @@
 ---
 title: "中国剰余定理"
+category: number-theory
+tags: [合同式]
 sidebar:
   order: 6
 ---

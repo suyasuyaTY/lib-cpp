@@ -1,8 +1,10 @@
 ---
 title: "ダブリング"
 status: verified
+category: tree
+tags: [関数合成]
 sidebar:
-  order: 12
+  order: 19
 ---
 ## 1. 概要
 

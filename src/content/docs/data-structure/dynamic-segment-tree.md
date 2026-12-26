@@ -1,6 +1,8 @@
 ---
 title: "動的セグメント木"
 status: verified
+category: segment-tree
+tags: [動的確保]
 sidebar:
   order: 3
 ---

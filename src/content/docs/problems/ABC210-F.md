@@ -1,6 +1,6 @@
 ---
 problemCategory: two-sat
-description: 補助変数を使って素因数ごとの「高々 1 つ」の制約を線形個の節で表す
+description: 2-SAT、素因数分解、補助変数、高々 1 つ制約
 title: ABC210 F - Coprime Solitaire
 problem: https://atcoder.jp/contests/abc210/tasks/abc210_f
 uses: [graph/two-sat]

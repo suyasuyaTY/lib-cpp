@@ -1,7 +1,9 @@
 ---
 title: "畳み込み"
+category: convolution
+tags: [多項式積]
 sidebar:
-  order: 1
+  order: 2
 ---
 ## 1. 概要
 
@@ -86,7 +88,7 @@ $$
 である（$*$ は畳み込み）. 例えば、文字列 $S$ と $T$ を $k$ 文字ずらして重ねたときに一致する文字の数は、文字 $\sigma$ ごとに「$S_i = \sigma$ なら $1$」の列と「$T_j = \sigma$ なら $1$」の列の $d_k$ を求め、全ての $\sigma$ について足せば求まる.
 
 :::note
-NTT で速く計算できるのは「$\times$ で掛けて $+$ で足す」畳み込みだけである. $\max_{i + j = k} (a_i + b_j)$ のような畳み込みは一般には速く計算できない（凸のときの方法は [凸数列の min-plus 畳み込み](../../dp/min-plus-convolution/)）. 添字の XOR や部分集合で足し合わせる畳み込みは、[アダマール変換](../../bitwise/hadamard-transform/) や [部分集合のゼータ・メビウス変換](../../bitwise/subset-transform/) で計算する.
+NTT で速く計算できるのは「$\times$ で掛けて $+$ で足す」畳み込みだけである. $\max_{i + j = k} (a_i + b_j)$ のような畳み込みは一般には速く計算できない（凸のときの方法は [凸数列の min-plus 畳み込み](../../optimization/min-plus-convolution/)）. 添字の XOR や部分集合で足し合わせる畳み込みは、[アダマール変換](../../bitwise/hadamard-transform/) や [部分集合のゼータ・メビウス変換](../../bitwise/subset-transform/) で計算する.
 :::
 
 ### 3.4. 巡回畳み込み

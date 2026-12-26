@@ -1,5 +1,7 @@
 ---
 title: ビット演算の基本
+category: basis
+tags: [ビット集合]
 sidebar:
   order: 1
 ---

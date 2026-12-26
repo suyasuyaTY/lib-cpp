@@ -1,5 +1,7 @@
 ---
 title: "Suffix Automaton"
+category: suffix
+tags: [部分文字列]
 sidebar:
   order: 4
 ---

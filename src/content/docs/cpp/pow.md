@@ -1,8 +1,10 @@
 ---
 title: べき乗と上限付き整数演算
 status: unverified
+category: calculation
+tags: [繰り返し二乗法]
 sidebar:
-  order: 3
+  order: 5
 ---
 ## 1. 概要
 

@@ -1,3 +1,4 @@
+import { CATEGORY_LABELS as fields, LIBRARY_CATEGORIES as topics } from './categories.mjs';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 type Doc = CollectionEntry<'docs'>;
@@ -26,6 +27,10 @@ async function build(): Promise<DocIndex> {
 		if (doc.id.startsWith('problems/') && !doc.data.problem) {
 			throw new Error(`${doc.id}: 問題ページには problem が必要です`);
 		}
+		const [field, slug] = doc.id.split('/');
+		if (slug && field !== 'problems' && !Object.hasOwn(LIBRARY_CATEGORIES[field] ?? {}, doc.data.category ?? '')) {
+			throw new Error(`${doc.id}: category が未登録です (${doc.data.category ?? '未指定'})`);
+		}
 		for (const ref of doc.data.uses) {
 			const lib = byId.get(ref.id);
 			if (!lib) continue;
@@ -41,25 +46,8 @@ async function build(): Promise<DocIndex> {
 
 export const docHref = (id: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${id}/`;
 
-/** 一覧に出すグループ名（ページ id の先頭ディレクトリ） */
-export const CATEGORY_LABELS: Record<string, string> = {
-	'data-structure': 'データ構造',
-	graph: 'グラフ',
-	flow: 'フロー',
-	dp: '動的計画法',
-	'offline-algorithm': 'オフラインアルゴリズム',
-	math: '数学',
-	'linear-algebra': '線形代数',
-	polynomial: '多項式',
-	fps: '形式的冪級数',
-	bitwise: 'ビット演算',
-	string: '文字列',
-	geometry: '幾何',
-	hashing: 'ハッシュ',
-	game: 'ゲーム',
-	technique: 'テクニック',
-	cpp: 'C++',
-};
+export const CATEGORY_LABELS: Record<string, string> = fields;
+export const LIBRARY_CATEGORIES: Record<string, Record<string, string>> = topics;
 
 /** 問題一覧の大分野とカテゴリの表示順。内側のキーを problemCategory に指定する。 */
 export const PROBLEM_CATEGORIES: Record<string, Record<string, string>> = {
@@ -81,6 +69,7 @@ export const PROBLEM_CATEGORIES: Record<string, Record<string, string>> = {
 		matroid: 'マトロイド',
 	},
 	dp: {
+		memoization: 'メモ化再帰',
 		'increasing-subsequence': '増加部分列',
 		'interval-dp': '区間 DP',
 		knapsack: 'ナップサック DP',
@@ -103,5 +92,9 @@ export const PROBLEM_CATEGORIES: Record<string, Record<string, string>> = {
 	game: {
 		'winning-strategy': '勝敗判定',
 		grundy: 'Grundy 数',
+	},
+	technique: {
+		greedy: '貪欲法',
+		'sqrt-decomposition': '平方根分割',
 	},
 };

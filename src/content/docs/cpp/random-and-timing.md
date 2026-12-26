@@ -1,7 +1,9 @@
 ---
 title: "乱数"
+category: basic
+tags: [乱数, 計測]
 sidebar:
-  order: 5
+  order: 4
 ---
 ## 時間管理
 

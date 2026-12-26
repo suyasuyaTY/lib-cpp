@@ -7,7 +7,8 @@ Astro + Starlight で作る競技プログラミングのアルゴリズムノ�
 - 解説記事は `src/content/docs/<分野>/<記事>.md`（コンポーネントを使う場合は `.mdx`）。分野名・記事名は英語の kebab-case にする。
 - 問題ページは `src/content/docs/problems/<問題ID>.md`（例 `ABC412-G.md`）。サイドバーとトップページの一覧では「問題」を最後に置く。
 - 同じ分野で内容や用途が近い記事が隣り合うよう、追加時に前後の frontmatter の `sidebar.order` を振り直す。
-- 分野を追加したら `astro.config.mjs` の `categories` と `src/lib/docs.ts` の `CATEGORY_LABELS` にも登録する。
+- 解説記事の大分類はフォルダ、小分類は frontmatter の `category`、横断検索用のタグは `tags: [DP 高速化, 二分探索]` で指定する。
+- 大分類と小分類の名前・表示順は `src/lib/categories.mjs` の `CATEGORY_LABELS` と `LIBRARY_CATEGORIES` に登録する。`astro.config.mjs` と `src/lib/docs.ts` から共通で参照する。
 - 新規・AI 執筆ページの frontmatter は `status: unverified`（⚠️、省略可）。本人が読み直し、内容と説明の分かりやすさを確認した場合のみ `verified`（✅）にする。
 - 状態は `src/lib/status.ts` の `STATUSES` で定義し、タイトル下・サイドバー・トップページの一覧に表示する。
 
@@ -34,7 +35,8 @@ Astro + Starlight で作る競技プログラミングのアルゴリズムノ�
 
 ## 問題ページ
 
-- frontmatter に `title`（例 `ABC412 G - Degree Harmony`）、`problem`（問題 URL）、`description`（一覧用の空でない要約）を必ず書く。分類があれば `problemCategory` を加える。
+- frontmatter に `title`（例 `ABC412 G - Degree Harmony`）、`problem`（問題 URL）、`description`（一覧用のタグを 1 個以上含む文字列）を必ず書く。分類があれば `problemCategory` を加える。
+- 問題ページの `description` には解法・性質を表す短いタグを「、」区切りで書く。説明文や末尾の句点は入れない。例は `description: グラフの変換、縮約、ダイクストラ法`。
 - 使用した解説記事を `uses` に列挙する。両ページ末尾の関連リンクは自動生成される。該当記事がなければ `uses` を省き、必要な手法を問題ページ内で説明する。
 - 問題へのリンクはタイトルに自動で付く。本文には問題や提出コードへのリンクを載せない。
 - 問題ボックスに問題文の要約と制約を書く。解説の章立ては自由。最後の `## コード` で状態の持ち方や添字などを説明し、提出できる形のコードを載せる。

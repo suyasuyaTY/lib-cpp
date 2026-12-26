@@ -1,5 +1,7 @@
 ---
 title: "原始根"
+category: number-theory
+tags: [合同式]
 sidebar:
   order: 9
 ---

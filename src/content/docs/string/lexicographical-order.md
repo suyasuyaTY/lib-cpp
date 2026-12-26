@@ -1,6 +1,8 @@
 ---
 title: "文字列の辞書順と連結の並べ方"
 status: verified
+category: sequence
+tags: [辞書順]
 sidebar:
   order: 9
 ---

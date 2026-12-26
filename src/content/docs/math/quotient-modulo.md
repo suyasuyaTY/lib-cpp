@@ -1,5 +1,7 @@
 ---
 title: "商の余り"
+category: summation
+tags: [商列挙]
 sidebar:
   order: 11
 ---

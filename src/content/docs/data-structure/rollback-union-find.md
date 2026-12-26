@@ -1,8 +1,10 @@
 ---
 title: "Rollback 付き Union-Find"
 status: verified
+category: union-find
+tags: [ロールバック]
 sidebar:
-  order: 18
+  order: 17
 ---
 ## 1. 概要
 

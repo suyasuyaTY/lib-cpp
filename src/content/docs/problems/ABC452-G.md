@@ -1,6 +1,6 @@
 ---
 problemCategory: suffix-tree
-description: 連長圧縮、圧縮接尾辞木で異なる部分文字列を数え上げる
+description: 連長圧縮、圧縮接尾辞木、異なる部分文字列の数え上げ
 title: ABC452 G - 221 Substring
 problem: https://atcoder.jp/contests/abc452/tasks/abc452_g
 uses: [string/compressed-suffix-tree]

@@ -1,6 +1,8 @@
 ---
 title: "双対セグメント木"
 status: verified
+category: segment-tree
+tags: [区間更新]
 sidebar:
   order: 2
 ---

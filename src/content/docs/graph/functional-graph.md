@@ -1,6 +1,8 @@
 ---
 title: "Functional Graph"
 status: verified
+category: traversal
+tags: [閉路]
 sidebar:
   order: 2
 ---

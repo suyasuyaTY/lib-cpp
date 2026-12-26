@@ -1,8 +1,10 @@
 ---
 title: "多次元累積和"
 status: verified
+category: range-query
+tags: [累積和]
 sidebar:
-  order: 9
+  order: 8
 ---
 ## 1. 概要
 

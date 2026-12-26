@@ -1,9 +1,9 @@
 ---
 title: ABC488 G - Simple Math ?
-description: Stern–Brocot 木で平方根を下から近似し、floor_sum に帰着
+description: Stern–Brocot 木、平方根の下側近似、floor_sum
 problem: https://atcoder.jp/contests/abc488/tasks/abc488_g
 problemCategory: rational-approximation
-uses: [math/stern-brocot-tree]
+uses: [math/stern-brocot-tree, math/floor-ceil-division]
 status: verified
 ---
 :::note[問題]

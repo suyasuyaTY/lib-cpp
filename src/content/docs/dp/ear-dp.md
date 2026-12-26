@@ -1,5 +1,7 @@
 ---
 title: "耳dp"
+category: sequence
+tags: [状態遷移]
 sidebar:
   order: 4
 ---

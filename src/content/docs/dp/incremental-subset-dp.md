@@ -1,5 +1,7 @@
 ---
 title: "グループ分けを1要素ずつ進める bit DP"
+category: state
+tags: [集合 DP]
 sidebar:
   order: 5
 ---

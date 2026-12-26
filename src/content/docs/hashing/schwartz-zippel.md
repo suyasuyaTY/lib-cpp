@@ -1,8 +1,10 @@
 ---
 title: Schwartz–Zippel の補題とハッシュの衝突確率
 status: unverified
+category: randomized
+tags: [多項式]
 sidebar:
-  order: 0
+  order: 1
 ---
 ## 1. 概要
 

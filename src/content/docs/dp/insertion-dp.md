@@ -1,5 +1,7 @@
 ---
 title: "挿入dp"
+category: sequence
+tags: [順列]
 sidebar:
   order: 2
 ---

@@ -1,7 +1,9 @@
 ---
 title: "部分集合の部分集合の列挙と連結成分を分解する DP"
+category: transform
+tags: [集合 DP, グラフ]
 sidebar:
-  order: 3
+  order: 5
 ---
 
 ## 1. 概要

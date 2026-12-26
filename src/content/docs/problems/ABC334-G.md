@@ -1,6 +1,6 @@
 ---
 problemCategory: union-find
-description: Rollback 付き Union-Find と分割統治、別解は Lowlink
+description: Rollback 付き Union-Find、分割統治、Lowlink
 title: ABC334 G - Christmas Color Grid 2
 problem: https://atcoder.jp/contests/abc334/tasks/abc334_g
 uses: [data-structure/rollback-union-find, graph/lowlink]

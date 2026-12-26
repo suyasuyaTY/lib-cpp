@@ -1,5 +1,7 @@
 ---
 title: "合同方程式"
+category: number-theory
+tags: [合同式]
 sidebar:
   order: 5
 ---

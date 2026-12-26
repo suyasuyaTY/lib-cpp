@@ -1,7 +1,9 @@
 ---
 title: "多角数定理"
+category: combinatorics
+tags: [分割数]
 sidebar:
-  order: 18
+  order: 17
 ---
 ## 概要
 

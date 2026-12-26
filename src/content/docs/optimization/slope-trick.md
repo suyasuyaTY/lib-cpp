@@ -1,7 +1,9 @@
 ---
 title: "Slope Trick"
+category: convex
+tags: [DP 高速化, 凸関数]
 sidebar:
-  order: 8
+  order: 6
 ---
 [Slope-Trick](https://ei1333.github.io/library/structure/others/slope-trick.hpp)
 

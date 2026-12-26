@@ -1,5 +1,7 @@
 ---
 title: "円の弦の交差グラフ"
+category: distance
+tags: [グラフ]
 sidebar:
   order: 6
 ---

@@ -1,7 +1,9 @@
 ---
 title: "分割統治 FFT"
+category: convolution
+tags: [分割統治, DP 高速化]
 sidebar:
-  order: 4
+  order: 3
 ---
 ## 1. 概要
 

@@ -1,7 +1,9 @@
 ---
 title: "必勝戦略の考え方"
+category: strategy
+tags: [必勝法]
 sidebar:
-  order: 2
+  order: 1
 ---
 ## 1. 概要
 

@@ -1,7 +1,9 @@
 ---
 title: "DP を FPS で考える"
+category: acceleration
+tags: [形式的冪級数]
 sidebar:
-  order: 11
+  order: 8
 ---
 ## 1. 概要
 

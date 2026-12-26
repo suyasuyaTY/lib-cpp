@@ -1,6 +1,6 @@
 ---
 problemCategory: winning-strategy
-description: 終了局面の形と手数の偶奇
+description: 終了局面、手数の偶奇
 title: ABC048 D - An Ordinary Game
 problem: https://atcoder.jp/contests/abc048/tasks/arc064_b
 uses: [game/winning-strategy]

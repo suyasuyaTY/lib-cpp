@@ -1,5 +1,7 @@
 ---
 title: "箱根駅伝 DP"
+category: sequence
+tags: [順列, 数え上げ]
 sidebar:
   order: 3
 ---

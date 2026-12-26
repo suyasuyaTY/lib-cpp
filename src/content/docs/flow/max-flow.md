@@ -1,6 +1,8 @@
 ---
 title: "最大流"
 status: verified
+category: network
+tags: [最小カット]
 sidebar:
   order: 1
 ---

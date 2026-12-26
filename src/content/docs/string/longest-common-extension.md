@@ -1,6 +1,8 @@
 ---
 title: "Longest Common Extension"
 status: verified
+category: suffix
+tags: [共通接頭辞]
 sidebar:
   order: 6
 ---

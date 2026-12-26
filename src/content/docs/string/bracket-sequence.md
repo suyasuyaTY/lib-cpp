@@ -2,6 +2,8 @@
 title: 括弧列
 description: 累積和による正しい括弧列の判定、区間の結合、開き括弧の重みを最大化する貪欲法
 status: unverified
+category: sequence
+tags: [括弧列]
 sidebar:
   order: 8
 ---

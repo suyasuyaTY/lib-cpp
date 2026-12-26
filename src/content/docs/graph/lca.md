@@ -1,7 +1,9 @@
 ---
 title: "LCA（最小共通祖先）"
+category: tree
+tags: [共通祖先]
 sidebar:
-  order: 12
+  order: 10
 ---
 ## 1. 概要
 

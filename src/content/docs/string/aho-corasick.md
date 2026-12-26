@@ -1,5 +1,7 @@
 ---
 title: "Aho-Corasick"
+category: automaton
+tags: [パターンマッチング]
 sidebar:
   order: 3
 ---

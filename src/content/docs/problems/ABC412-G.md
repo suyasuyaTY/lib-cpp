@@ -3,7 +3,7 @@ problemCategory: matroid
 description: マトロイドパリティ、最小重み完全マッチング、ラグランジュ補間
 title: ABC412 G - Degree Harmony
 problem: https://atcoder.jp/contests/abc412/tasks/abc412_g
-uses: [graph/matroid-parity, polynomial/lagrange-interpolation]
+uses: [optimization/matroid-parity, polynomial/lagrange-interpolation]
 ---
 ## 問題
 
@@ -66,14 +66,14 @@ $$
 要素 $(f, a)$ は「辺 $f$ を選ぶと、コピー頂点 $a$ の口を使う」ことを表す.
 辺 $f = \lbrace a, b \rbrace$ に対して $P_f = \lbrace (f, a), (f, b) \rbrace$ を 1 ペアとすると、辺を選ぶこととペアを選ぶことが 1 対 1 に対応する.
 
-要素 $(f, a)$ を $K$ 次元の単位ベクトル $\mathbf{e}_a$ で表す（[マトロイドパリティ 1 章](../../graph/matroid-parity/) の構成そのもの）.
+要素 $(f, a)$ を $K$ 次元の単位ベクトル $\mathbf{e}_a$ で表す（[マトロイドパリティ 1 章](../../optimization/matroid-parity/) の構成そのもの）.
 同じコピー頂点 $a$ を使う要素は、辺が異なれば台集合では別の要素だが、どれも同じベクトル $\mathbf{e}_a$ になる.
 よって独立集合は「各コピー頂点を高々 1 回使う」集合であり、独立なペア集合は $H$ のマッチングに対応する.
 ベクトルの次元は $H$ の頂点数 $K$ であり、台集合の要素数 $2|F_H|$ ではない.
 
 ## 4. 行列式の計算
 
-[マトロイドパリティ 4.3 節](../../graph/matroid-parity/) の方法を $H$ に使う. 重みは $0$ か $1$ なので、$K \times K$ の交代行列を
+[マトロイドパリティ 4.3 節](../../optimization/matroid-parity/) の方法を $H$ に使う. 重みは $0$ か $1$ なので、$K \times K$ の交代行列を
 
 $$
 T(y) = Z + y \, O
@@ -84,5 +84,5 @@ $$
 - $Z$: 同じ頂点のコピー $a < b$ ごとにランダムな $r$ をとり、$Z_{ab} = r$, $Z_{ba} = -r$.
 - $O$: 元の辺 $\lbrace i, j \rbrace$ と $i$ のコピー $a$、$j$ のコピー $b$ ごとにランダムな $r$ をとり、$O_{ab} = r$, $O_{ba} = -r$.
 
-$\det T(y)$ は $y$ について $K$ 次以下なので、$y = 0, 1, \dots, K$ で行列式を計算して[ラグランジュ補間](../../polynomial/lagrange-interpolation/)し、最低次数の半分が答えである（[主張 2.1](#claim-2-1)、[マトロイドパリティ 定理 4.1](../../graph/matroid-parity/#thm-4-1)）.
+$\det T(y)$ は $y$ について $K$ 次以下なので、$y = 0, 1, \dots, K$ で行列式を計算して[ラグランジュ補間](../../polynomial/lagrange-interpolation/)し、最低次数の半分が答えである（[主張 2.1](#claim-2-1)、[マトロイドパリティ 定理 4.1](../../optimization/matroid-parity/#thm-4-1)）.
 計算量は $O(K^4)$ である.

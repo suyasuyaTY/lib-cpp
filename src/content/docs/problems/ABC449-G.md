@@ -1,6 +1,6 @@
 ---
 problemCategory: generating-function
-description: 形式的冪級数の微分方程式、二項係数による係数の計算
+description: 形式的冪級数の微分方程式、二項係数
 title: ABC449 G - Many Repunit Sum 2
 status: verified
 problem: https://atcoder.jp/contests/abc449/tasks/abc449_g

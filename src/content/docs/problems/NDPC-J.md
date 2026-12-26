@@ -1,6 +1,6 @@
 ---
 title: NDPC J - 個数と総和
-description: 下位桁からの桁 DP、2 つの繰り上がりとナップサック DP
+description: 下位桁からの桁 DP、繰り上がり、ナップサック DP
 problemCategory: digit-dp
 problem: https://atcoder.jp/contests/ndpc/tasks/ndpc2026_j
 uses: [dp/lsb-first-digit-dp]

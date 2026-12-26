@@ -1,7 +1,9 @@
 ---
 title: "木上のマージテク と DSU on Tree"
+category: tree
+tags: [マージ]
 sidebar:
-  order: 15
+  order: 13
 ---
 ## 1. 概要
 

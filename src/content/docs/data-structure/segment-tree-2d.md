@@ -1,6 +1,8 @@
 ---
 title: "二次元セグメント木"
 status: verified
+category: segment-tree
+tags: [二次元]
 sidebar:
   order: 6
 ---

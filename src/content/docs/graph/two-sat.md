@@ -1,6 +1,8 @@
 ---
 title: "2-SAT"
 status: verified
+category: traversal
+tags: [強連結成分]
 sidebar:
   order: 5
 ---

@@ -1,8 +1,10 @@
 ---
 title: "Wavelet Matrix（基礎）"
 status: verified
+category: wavelet-matrix
+tags: [順位統計]
 sidebar:
-  order: 7
+  order: 14
 ---
 ## 1. 概要
 

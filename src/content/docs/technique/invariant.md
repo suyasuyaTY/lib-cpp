@@ -1,5 +1,7 @@
 ---
 title: "不変量"
+category: design
+tags: [不変量]
 sidebar:
   order: 2
 ---

@@ -1,5 +1,7 @@
 ---
 title: "最長部分増加列"
+category: sequence
+tags: [部分列]
 sidebar:
   order: 1
 ---

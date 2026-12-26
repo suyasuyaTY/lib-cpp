@@ -1,7 +1,9 @@
 ---
 title: "Nim"
+category: strategy
+tags: [Grundy 数]
 sidebar:
-  order: 1
+  order: 2
 ---
 ## 個数制限付きNim
 

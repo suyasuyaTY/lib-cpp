@@ -1,5 +1,7 @@
 ---
 title: "凸包（Monotone Chain）"
+category: basic
+tags: [凸多角形]
 sidebar:
   order: 3
 ---

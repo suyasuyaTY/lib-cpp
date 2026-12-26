@@ -1,5 +1,7 @@
 ---
 title: "マトロイド（基礎）"
+category: matroid
+tags: [貪欲法]
 sidebar:
   order: 8
 ---

@@ -1,5 +1,7 @@
 ---
 title: "下位桁からの桁 DP"
+category: state
+tags: [桁 DP]
 sidebar:
   order: 6
 ---

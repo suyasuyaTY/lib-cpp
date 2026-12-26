@@ -1,5 +1,7 @@
 ---
 title: "マトロイドパリティ"
+category: matroid
+tags: [マッチング, 乱択]
 sidebar:
   order: 10
 ---
@@ -38,8 +40,8 @@ $$
 
 ## 2. 前提知識
 
-- [マトロイド（基礎）](../../graph/matroid/)
-- [マトロイド交差](../../graph/matroid-intersection/)（Cauchy–Binet の公式、不定元を使う rank の公式）
+- [マトロイド（基礎）](../../optimization/matroid/)
+- [マトロイド交差](../../optimization/matroid-intersection/)（Cauchy–Binet の公式、不定元を使う rank の公式）
 - 行列の rank、行列式
 - [Schwartz–Zippel の補題](https://info.atcoder.jp/entry/algorithm_lectures/polynomial_over_Fp)（乱択の正当性）
 
@@ -142,7 +144,7 @@ $$
 
 ### 3.4. Pfaffian の展開
 
-マトロイド交差での Cauchy–Binet の公式（[マトロイド交差 定理 3.1](../../graph/matroid-intersection/#thm-3-1)）にあたるのが次の定理である.
+マトロイド交差での Cauchy–Binet の公式（[マトロイド交差 定理 3.1](../../optimization/matroid-intersection/#thm-3-1)）にあたるのが次の定理である.
 
 <a id="thm-3-3"></a>
 
@@ -274,7 +276,7 @@ $$
 
 ### 4.1. 線形マトロイド交差
 
-[マトロイド交差](../../graph/matroid-intersection/) 3 章と同じく、$M_1$ を $m_1 \times n$ 行列 $A$ の列、$M_2$ を $m_2 \times n$ 行列 $B$ の列で表す.
+[マトロイド交差](../../optimization/matroid-intersection/) 3 章と同じく、$M_1$ を $m_1 \times n$ 行列 $A$ の列、$M_2$ を $m_2 \times n$ 行列 $B$ の列で表す.
 要素 $j$ を、次の $(m_1 + m_2)$ 次元ベクトルのペアに対応させる.
 
 $$
@@ -314,7 +316,7 @@ $$
 $$
 
 であり、[定理 3.4](#thm-3-4) から $\mathrm{rank}(A X B^\top) = \max \lbrace |S| : S \in \mathcal{I}_1 \cap \mathcal{I}_2 \rbrace$ が得られる.
-これは[マトロイド交差 定理 3.2](../../graph/matroid-intersection/#thm-3-2) そのものである. 同じ乱数 $x_j$ を代入すれば、この関係は代入後も成り立つ.
+これは[マトロイド交差 定理 3.2](../../optimization/matroid-intersection/#thm-3-2) そのものである. 同じ乱数 $x_j$ を代入すれば、この関係は代入後も成り立つ.
 
 ### 4.2. 一般グラフの最大マッチング
 

@@ -1,5 +1,7 @@
 ---
 title: "巨大な LCM を持たない合同条件の管理"
+category: number-theory
+tags: [合同式]
 sidebar:
   order: 7
 ---

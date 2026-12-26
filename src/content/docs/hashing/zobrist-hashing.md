@@ -1,5 +1,7 @@
 ---
 title: "Zobrist hashing"
+category: randomized
+tags: [集合]
 sidebar:
   order: 2
 ---

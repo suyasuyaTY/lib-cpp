@@ -1,5 +1,7 @@
 ---
 title: "線形漸化的数列"
+category: series
+tags: [漸化式]
 sidebar:
   order: 5
 ---

@@ -1,7 +1,7 @@
 ---
 title: ABC180 F - Unbranched
 status: verified
-description: 連結成分ごとに頂点数と辺数を増やす DP
+description: 連結成分 DP、頂点数と辺数
 problem: https://atcoder.jp/contests/abc180/tasks/abc180_f
 problemCategory: graph-counting
 ---

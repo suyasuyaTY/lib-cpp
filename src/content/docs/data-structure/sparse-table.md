@@ -1,8 +1,10 @@
 ---
 title: "スパーステーブル"
 status: verified
+category: range-query
+tags: [静的クエリ]
 sidebar:
-  order: 10
+  order: 9
 ---
 ## 1. 概要
 

@@ -1,6 +1,8 @@
 ---
 title: "永続遅延セグメント木"
 status: unverified
+category: segment-tree
+tags: [永続化, 区間更新]
 sidebar:
   order: 5
 ---

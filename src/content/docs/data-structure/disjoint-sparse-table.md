@@ -1,8 +1,10 @@
 ---
 title: "Disjoint Sparse Table"
 status: verified
+category: range-query
+tags: [静的クエリ]
 sidebar:
-  order: 11
+  order: 10
 ---
 ## 1. 概要
 

@@ -1,8 +1,10 @@
 ---
 title: "重み付き Union-Find"
 status: verified
+category: union-find
+tags: [ポテンシャル]
 sidebar:
-  order: 17
+  order: 16
 ---
 ## 1. 概要
 

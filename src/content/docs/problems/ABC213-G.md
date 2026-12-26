@@ -1,6 +1,6 @@
 ---
 title: ABC213 G - Connectivity 2
-description: 連結成分を固定する bit DP
+description: bit DP、連結成分の固定
 problem: https://atcoder.jp/contests/abc213/tasks/abc213_g
 problemCategory: graph-counting
 uses: [bitwise/connected-components-dp]

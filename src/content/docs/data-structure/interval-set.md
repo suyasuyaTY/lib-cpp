@@ -1,8 +1,10 @@
 ---
 title: "Interval Set"
 status: verified
+category: range-query
+tags: [区間管理]
 sidebar:
-  order: 16
+  order: 13
 ---
 ## 1. 概要
 

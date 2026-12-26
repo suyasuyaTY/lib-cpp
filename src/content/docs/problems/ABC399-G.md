@@ -3,7 +3,7 @@ problemCategory: matroid
 description: マトロイド交差（分割マトロイドとグラフィックマトロイド）
 title: ABC399 G - Colorful Spanning Tree
 problem: https://atcoder.jp/contests/abc399/tasks/abc399_g
-uses: [graph/matroid-intersection, graph/matroid, linear-algebra/gaussian-elimination]
+uses: [optimization/matroid-intersection, optimization/matroid, linear-algebra/gaussian-elimination]
 ---
 ## 問題
 
@@ -19,14 +19,14 @@ $1 \le L \le R \le C$ の組のうち、色がすべて $[L, R]$ に入るカラ
 - 各色 $c$ の辺が $A_c$ 本以下（**分割マトロイド**の独立集合）.
 - 閉路を作らない（**グラフィックマトロイド**の独立集合）.
 
-よって、色 $[L, R]$ の辺に制限した 2 つのマトロイドの[マトロイド交差](../../graph/matroid-intersection/)の最大サイズが $N - 1$ になるかを判定すればよい.
+よって、色 $[L, R]$ の辺に制限した 2 つのマトロイドの[マトロイド交差](../../optimization/matroid-intersection/)の最大サイズが $N - 1$ になるかを判定すればよい.
 2〜4 章で、これを行列の rank の問題に言いかえる.
 
 $K = \sum_c A_c$ とし、辺は色の昇順に並べておく.
 
 ## 2. 色の個数制限の表現
 
-[マトロイド（基礎）7.4 節](../../graph/matroid/) の Vandermonde 行列による構成を使う.
+[マトロイド（基礎）7.4 節](../../optimization/matroid/) の Vandermonde 行列による構成を使う.
 色 $c$ に $A_c$ 次元の座標領域（$K$ 行のうち $A_c$ 行）を割り当て、その領域内で**どの $A_c$ 本以下も線形独立**になるようにベクトルを置く.
 
 具体的には、辺 $e$ の色を $c$ とし、$e$ ごとにランダムな $a_e \in \mathbb{F}_p$ をとって
@@ -68,7 +68,7 @@ $$
 H = P X Q^\top \in \mathbb{F}_p^{K \times (N-1)}
 $$
 
-である. [マトロイド交差 定理 3.2](../../graph/matroid-intersection/#thm-3-2) より、
+である. [マトロイド交差 定理 3.2](../../optimization/matroid-intersection/#thm-3-2) より、
 
 $$
 \mathrm{rank}\, H = N - 1 \iff \text{カラフル全域木が存在する}

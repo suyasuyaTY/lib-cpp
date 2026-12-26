@@ -1,6 +1,8 @@
 ---
 title: "オイラー路"
 status: verified
+category: traversal
+tags: [辺の走査]
 sidebar:
   order: 3
 ---

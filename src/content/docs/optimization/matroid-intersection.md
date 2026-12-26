@@ -1,5 +1,7 @@
 ---
 title: "マトロイド交差"
+category: matroid
+tags: [線形代数]
 sidebar:
   order: 9
 ---
@@ -39,7 +41,7 @@ $$
 
 ## 2. 前提知識
 
-- [マトロイド（基礎）](../../graph/matroid/)
+- [マトロイド（基礎）](../../optimization/matroid/)
 - 行列の rank、行列式、[掃き出し法](../../linear-algebra/gaussian-elimination/)
 - [Schwartz–Zippel の補題](https://info.atcoder.jp/entry/algorithm_lectures/polynomial_over_Fp)
 

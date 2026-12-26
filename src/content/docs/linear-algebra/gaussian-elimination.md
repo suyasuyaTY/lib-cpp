@@ -1,5 +1,7 @@
 ---
 title: "掃き出し法"
+category: matrix
+tags: [連立方程式]
 sidebar:
   order: 2
 ---

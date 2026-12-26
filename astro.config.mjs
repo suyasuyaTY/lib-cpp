@@ -9,29 +9,23 @@ import remarkInfoAside from './src/lib/remark-info-aside.mjs';
 
 // サイドバーに表示するカテゴリ（src/content/docs の直下のフォルダ）と並び順.
 // 問題ページ（problems）は一番下に置く.
-const categories = [
-	['data-structure', 'データ構造'],
-	['graph', 'グラフ'],
-	['flow', 'フロー'],
-	['dp', '動的計画法'],
-	['offline-algorithm', 'オフラインアルゴリズム'],
-	['math', '数学'],
-	['linear-algebra', '線形代数'],
-	['polynomial', '多項式'],
-	['fps', '形式的冪級数'],
-	['bitwise', 'ビット演算'],
-	['string', '文字列'],
-	['geometry', '幾何'],
-	['hashing', 'ハッシュ'],
-	['game', 'ゲーム'],
-	['technique', 'テクニック'],
-	['cpp', 'C++'],
-];
+import { CATEGORY_LABELS } from './src/lib/categories.mjs';
+const categories = Object.entries(CATEGORY_LABELS);
 
 // https://astro.build/config
 export default defineConfig({
 	redirects: {
 		"/hashing/rolling-hash/": "/string/rolling-hash/",
+		"/math/monge-matrix/": "/optimization/monge-matrix/",
+		"/dp/monotone-minima/": "/optimization/monotone-minima/",
+		"/dp/smawk/": "/optimization/smawk/",
+		"/dp/min-plus-convolution/": "/optimization/min-plus-convolution/",
+		"/dp/convex-hull-trick/": "/optimization/convex-hull-trick/",
+		"/dp/slope-trick/": "/optimization/slope-trick/",
+		"/graph/matroid/": "/optimization/matroid/",
+		"/graph/matroid-intersection/": "/optimization/matroid-intersection/",
+		"/graph/matroid-parity/": "/optimization/matroid-parity/",
+		"/flow/project-selection/": "/optimization/project-selection/"
 	},
 	site: 'https://algo.suyasuyaty.com',
 	markdown: {

@@ -1,7 +1,9 @@
 ---
 title: "Cartesian Tree"
+category: tree
+tags: [区間最小値]
 sidebar:
-  order: 15
+  order: 18
 ---
 ## 1. 概要
 

@@ -1,6 +1,8 @@
 ---
 title: "セグメント木"
 status: verified
+category: segment-tree
+tags: [区間取得]
 sidebar:
   order: 1
 ---

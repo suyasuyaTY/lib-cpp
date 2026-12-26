@@ -1,6 +1,8 @@
 ---
 title: "外積・内積"
 status: verified
+category: basic
+tags: [ベクトル]
 sidebar:
   order: 1
 ---

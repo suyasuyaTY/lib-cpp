@@ -1,5 +1,7 @@
 ---
 title: "行列"
+category: calculation
+tags: [線形代数]
 sidebar:
   order: 6
 ---

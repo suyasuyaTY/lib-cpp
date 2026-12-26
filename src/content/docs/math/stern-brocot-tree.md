@@ -1,6 +1,8 @@
 ---
 title: "Stern–Brocot 木"
 status: verified
+category: number-theory
+tags: [有理数近似]
 sidebar:
   order: 1
 ---

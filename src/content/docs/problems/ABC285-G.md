@@ -1,6 +1,6 @@
 ---
 problemCategory: flow
-description: 最小流量制限付きフロー、ドミノ配置の二部マッチングへの帰着
+description: 最小流量制限付きフロー、二部マッチング、ドミノ配置
 title: ABC285 G - Tatami
 problem: https://atcoder.jp/contests/abc285/tasks/abc285_g
 uses: [flow/max-flow, flow/bipartite-matching]

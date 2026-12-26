@@ -1,6 +1,8 @@
 ---
 title: "サイクル検出"
 status: verified
+category: traversal
+tags: [閉路]
 sidebar:
   order: 1
 ---

@@ -1,5 +1,7 @@
 ---
 title: "約数に関するライブラリ"
+category: number-theory
+tags: [素因数分解]
 sidebar:
   order: 2
 ---

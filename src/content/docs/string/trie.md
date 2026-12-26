@@ -1,7 +1,9 @@
 ---
 title: "Trie"
+category: automaton
+tags: [接頭辞]
 sidebar:
-  order: 2
+  order: 1
 ---
 ## 1. 概要
 

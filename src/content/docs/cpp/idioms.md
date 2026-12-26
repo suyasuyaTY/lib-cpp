@@ -1,5 +1,7 @@
 ---
 title: "よく使う書き方"
+category: basic
+tags: [構文]
 sidebar:
   order: 2
 ---

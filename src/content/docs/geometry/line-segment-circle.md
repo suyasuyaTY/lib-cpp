@@ -1,6 +1,8 @@
 ---
 title: "直線・線分・円"
 status: verified
+category: basic
+tags: [交差判定]
 sidebar:
   order: 2
 ---

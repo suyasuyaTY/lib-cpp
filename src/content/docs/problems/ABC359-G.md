@@ -1,6 +1,6 @@
 ---
 problemCategory: centroid-decomposition
-description: 重心からの距離を値ごとに集計し、同じ部分木内の寄与を引く
+description: 重心分解、値ごとの距離和、部分木ごとの差し引き
 title: ABC359 G - Sum of Tree Distance
 problem: https://atcoder.jp/contests/abc359/tasks/abc359_g
 uses: [graph/centroid-decomposition]

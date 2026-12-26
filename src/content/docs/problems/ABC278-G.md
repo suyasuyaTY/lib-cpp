@@ -1,6 +1,6 @@
 ---
 problemCategory: grundy
-description: 左右の区間の Grundy 数の XOR、まねっこ戦略
+description: Grundy 数、XOR、まねっこ戦略
 title: ABC278 G - Generalized Subtraction Game
 problem: https://atcoder.jp/contests/abc278/tasks/abc278_g
 uses: [game/winning-strategy, game/nim]

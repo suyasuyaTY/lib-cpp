@@ -1,7 +1,9 @@
 ---
 title: "NTT, Inverse NTT"
+category: convolution
+tags: [数論変換]
 sidebar:
-  order: 2
+  order: 1
 ---
 ## NTTの概要
 

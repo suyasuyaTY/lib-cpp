@@ -1,5 +1,7 @@
 ---
 title: "距離の変換"
+category: distance
+tags: [マンハッタン距離, 座標変換]
 sidebar:
   order: 5
 ---

@@ -3,7 +3,7 @@ problemCategory: matroid
 description: マトロイドパリティ、分割マトロイドの線形表現
 title: ABC482 G - Degree Harmony 2
 problem: https://atcoder.jp/contests/abc482/tasks/abc482_g
-uses: [graph/matroid-parity, graph/matroid, linear-algebra/gaussian-elimination]
+uses: [optimization/matroid-parity, optimization/matroid, linear-algebra/gaussian-elimination]
 ---
 ## 問題
 
@@ -36,7 +36,7 @@ $$
 \mathcal{I} = \lbrace X \subseteq E : |X \cap E_i| \leq A_i \quad (i = 1, \dots, N) \rbrace
 $$
 
-と定める. これは [分割マトロイド](../../graph/matroid/)そのものである.
+と定める. これは [分割マトロイド](../../optimization/matroid/)そのものである.
 辺集合 $S$ が使う要素を $X_S = \bigcup_{e \in S} P_e$ とすると、$|X_S \cap E_i| = \deg_S(i)$ なので
 
 $$
@@ -51,7 +51,7 @@ $$
 
 ## 2. 線形表現
 
-[マトロイドパリティ 3 章](../../graph/matroid-parity/) の公式を使うため、この分割マトロイドを [マトロイド（基礎）7.4 節](../../graph/matroid/) の方法で列ベクトルに表す.
+[マトロイドパリティ 3 章](../../optimization/matroid-parity/) の公式を使うため、この分割マトロイドを [マトロイド（基礎）7.4 節](../../optimization/matroid/) の方法で列ベクトルに表す.
 $K$ 個の座標を、頂点 $i$ ごとに $A_i$ 個のブロック $B_i$ に分ける.
 十分大きな奇素数 $p > M$ を選び、$\mathbb{F}_p$ 上で計算する.
 各辺 $e$ に相異なる値 $t_e$ を割り当てる（辺番号 $1, \dots, M$ でよい）.
@@ -69,7 +69,7 @@ $$
 マトロイド（基礎）7.4 節の分割マトロイドの表現そのものなので、これで $\deg_S(i) \leq A_i$ が線形独立性に対応する.
 $\mathbf{c}_{e,i}[B_i]$ は Vandermonde の列でなく乱数ベクトルにしてもよい.
 
-$A_i = 1$ がすべての頂点で成り立つ場合、$\mathbf{c}_{e,i} = \mathbf{e}_i$ となり、[マトロイドパリティ 1 章](../../graph/matroid-parity/) の通常のマッチングの表現に戻る.
+$A_i = 1$ がすべての頂点で成り立つ場合、$\mathbf{c}_{e,i} = \mathbf{e}_i$ となり、[マトロイドパリティ 1 章](../../optimization/matroid-parity/) の通常のマッチングの表現に戻る.
 
 ## 3. 交代行列の rank で答えを求める
 
@@ -81,7 +81,7 @@ T(x) = \sum_{e \in F} x_e
 \bigl(\mathbf{a}_e \mathbf{b}_e^\top - \mathbf{b}_e \mathbf{a}_e^\top\bigr)
 $$
 
-を作り、各 $x_e$ に $\mathbb{F}_p$ の乱数を代入して $\mathrm{rank}\, T / 2$ を答えとする（[マトロイドパリティ 定理 3.4](../../graph/matroid-parity/#thm-3-4)）.
+を作り、各 $x_e$ に $\mathbb{F}_p$ の乱数を代入して $\mathrm{rank}\, T / 2$ を答えとする（[マトロイドパリティ 定理 3.4](../../optimization/matroid-parity/#thm-3-4)）.
 台集合の要素数は $2M$ だが、rank を計算する行列の大きさは $K \times K$ でよい.
 
 ## 4. 行列の構築と計算量

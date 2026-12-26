@@ -1,7 +1,9 @@
 ---
 title: "重軽分解(HLD)"
+category: tree
+tags: [パスクエリ]
 sidebar:
-  order: 13
+  order: 11
 ---
 ## 1. 概要
 

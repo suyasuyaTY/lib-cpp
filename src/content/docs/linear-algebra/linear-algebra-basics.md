@@ -1,5 +1,7 @@
 ---
 title: "線形代数の基礎"
+category: matrix
+tags: [行列]
 sidebar:
   order: 1
 ---

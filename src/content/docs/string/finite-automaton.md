@@ -1,8 +1,10 @@
 ---
 title: "有限オートマトン"
 status: verified
+category: automaton
+tags: [状態遷移]
 sidebar:
-  order: 1
+  order: 2
 ---
 ## 1. 概要
 

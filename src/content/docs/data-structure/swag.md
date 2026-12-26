@@ -1,8 +1,10 @@
 ---
 title: "SWAG（Sliding Window Aggregation）"
 status: verified
+category: range-query
+tags: [スライド窓, モノイド]
 sidebar:
-  order: 14
+  order: 11
 ---
 ## 1. 概要
 

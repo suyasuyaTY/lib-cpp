@@ -1,7 +1,10 @@
 ---
 title: "燃やす埋める問題でよく使うテクニック"
+status: unverified
+category: submodular
+tags: [最小カット, Monge 行列, フロー]
 sidebar:
-  order: 4
+  order: 11
 ---
 ## 1. 概要
 
@@ -24,6 +27,7 @@ $N$ 個の要素それぞれを選ぶか選ばないか決める. 要素 $v$ を
 ## 2. 前提知識
 
 - [最大流](../../flow/max-flow/): 最大流最小カット定理と AC Library の `mf_graph`.
+- [Monge 行列](../../optimization/monge-matrix/)（6, 7 章のコスト行列）
 
 ## 3. 選択とカットの対応
 
@@ -152,7 +156,7 @@ $$
 C_{00}+C_{11}\le C_{01}+C_{10}.
 $$
 
-この不等式は、両方を選ぶ・両方を選ばない場合のコストの和が、片方だけを選ぶ2通りのコストの和以下であることを表す。個々のコストの大小を主張しているわけではない。
+行を $x_u$、列を $x_v$ とすると、劣モジュラ条件は $2\times 2$ 行列 $C$ の Monge 性に一致する（[Monge 行列 性質 3](../../optimization/monge-matrix/#property-3)）。両方を選ぶ・両方を選ばない場合のコストの和が、片方だけを選ぶ2通りのコストの和以下であることを表す。個々のコストの大小を主張しているわけではない。
 
 ここで
 
@@ -232,7 +236,92 @@ auto add_pairwise = [&add_unary]<class T>(mf_graph<T> &g, int s, int t, int u, i
 
 - `add_pairwise(g, s, t, u, v, c00, c01, c10, c11, offset)`: $(x_u, x_v)$ に応じたコスト $C_{x_u x_v}$ を 6.2 節の分解で辺にする. 劣モジュラ条件 $C_{00}+C_{11}\le C_{01}+C_{10}$ を満たさないと `assert` で止まる.
 
-## 7. 参考資料
+## 7. 多値の燃やす埋める
 
+:::note[問題]
+各変数 $x_v$ は整数 $0,\dots,L_v$ から値を選ぶ. 各変数のコストと、いくつかの変数対 $(u,v)$ に対するコスト行列 $C$ が与えられる. 各行列は行を $x_u$、列を $x_v$ としたとき Monge 性を満たす. コストの総和の最小値を求めよ.
+:::
+
+### 7.1. 値をしきい値で表す
+
+$1\le i\le L_v$ に対して頂点 $v_i$ を用意し、$x_v\ge i$ のときだけ $v_i$ を $S$ 側に置く. 例えば $L_v=4,\ x_v=2$ なら所属は順に $S,S,T,T$ となる.
+
+$i\ge 2$ について $v_i\to v_{i-1}$ に容量 $\infty$ の辺を張れば、$S$ 側の頂点は必ず先頭から連続する. 1 変数コスト $D(x_v)$ は
+
+$$
+D(x_v)=D(0)+\sum_{i=1}^{L_v}(D(i)-D(i-1))[x_v\ge i]
+$$
+
+と分解して 4 章の方法を使う. $[P]$ は命題 $P$ が真なら $1$、偽なら $0$ を表す.
+
+### 7.2. 差分を辺の容量にする
+
+$x=x_u,\ y=x_v,\ P=L_u,\ Q=L_v$ とおく. [Monge 行列 性質 1](../../optimization/monge-matrix/#property-1) より
+
+$$
+w_{i,j}=C_{i-1,j}+C_{i,j-1}-C_{i-1,j-1}-C_{i,j}\ge 0
+$$
+
+である. 容量 $w_{i,j}$ の辺 $u_i\to v_j$ は $i\le x$ かつ $j>y$ のときだけ切れる.
+
+<span id="property-1"></span>
+
+:::note[性質 1]
+変数対のコストは次のように分解できる.
+
+$$
+C_{x,y}=C_{0,y}+(C_{x,Q}-C_{0,Q})
++\sum_{i=1}^{x}\sum_{j=y+1}^{Q}w_{i,j}.
+$$
+:::
+
+<details><summary>証明</summary>
+
+$j$ について差分を足すと $C_{i-1,Q}-C_{i-1,y}+C_{i,y}-C_{i,Q}$ になる. $i=1,\dots,x$ について足すと $C_{0,Q}-C_{0,y}+C_{x,y}-C_{x,Q}$ を得る.
+
+</details>
+
+$C_{0,y}$ と $C_{x,Q}-C_{0,Q}$ はそれぞれ $v,u$ の 1 変数コストである. $P=Q=1$ なら 6.2 節の分解に一致する.
+
+例えば $C_{x,y}=(x-y)^2$ なら $w_{i,j}=2$ である. $P=Q=2,\ x=2,\ y=1$ では $u_1\to v_2$ と $u_2\to v_2$ が切れ、コストは $1+(0-4)+2+2=1$ となる.
+
+### 7.3. コード
+
+4.1 節の `add_unary` と同じスコープに定義する. 各変数に連続した $L_v$ 頂点を一度だけ割り当てる. `base` は頂点 $v_1$ の番号で、頂点 $v_i$ の番号は `base + i - 1` である. 容量と定数の計算は `ll` に収まり、有限容量の総和は `LINF` 未満とする.
+
+- `add_chain(base, d)` は各変数に 1 回呼び、しきい値の制約とコスト列 $D$ を追加する. 時間 $O(L_v+1)$.
+- `add_monge(u, v, c)` は先頭番号 `u, v` の変数対に $(P+1)\times(Q+1)$ のコスト行列を追加する. 時間 $O((P+1)(Q+1))$.
+- `g` は `mf_graph<ll>` 型で、変数用の頂点に加えて始点 `s` と終点 `t` を確保する. `ll offset = 0;` から始め、全項を追加した後に `offset + g.flow(s, t)` を求める.
+
+```cpp title="add_monge.cpp"
+auto add_chain = [&](int base, const vector<ll> &d) {
+    offset += d[0];
+    for (int i = 1; i < (int)d.size(); ++i) {
+        int a = base + i - 1;
+        if (i >= 2) g.add_edge(a, a - 1, LINF);
+        add_unary(g, s, t, a, 0LL, d[i] - d[i-1], offset);
+    }
+};
+
+auto add_monge = [&](int u, int v, const vector<vector<ll>> &c) {
+    int p = (int)c.size() - 1, q = (int)c[0].size() - 1;
+    offset += c[0][0];
+    for (int j = 1; j <= q; ++j)
+        add_unary(g, s, t, v+j-1, 0LL, c[0][j] - c[0][j-1], offset);
+    for (int i = 1; i <= p; ++i) {
+        add_unary(g, s, t, u+i-1, 0LL, c[i][q] - c[i-1][q], offset);
+        for (int j = 1; j <= q; ++j) {
+            ll w = c[i-1][j] + c[i][j-1] - c[i-1][j-1] - c[i][j];
+            assert(w >= 0);
+            if (w) g.add_edge(u+i-1, v+j-1, w);
+        }
+    }
+};
+```
+
+## 8. 参考資料
+
+- [AtCoder：ABC347 G 解説（多値の燃やす埋める）](https://atcoder.jp/contests/abc347/editorial/9671)
+- [燃やす埋める問題（いかたこのたこつぼ）](https://ikatakos.com/pot/programming_algorithm/graph_theory/maximum_flow/burn_bury_problem)
 - [燃やす埋める問題（最小カット問題）の考え方を総整理！ 前編 〜 カットの定義から現実への応用例まで 〜](https://qiita.com/drken/items/52aafd8c073b37749539)
 - [AtCoder Library：MaxFlow](https://atcoder.github.io/ac-library/production/document_ja/maxflow.html)

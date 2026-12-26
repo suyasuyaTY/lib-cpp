@@ -1,19 +1,19 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORY_LABELS, PROBLEM_CATEGORIES, docHref, getDocIndex } from '../lib/docs';
+import { CATEGORY_LABELS, LIBRARY_CATEGORIES, PROBLEM_CATEGORIES, docHref, getDocIndex } from '../lib/docs';
 import { STATUS_INFO, hasStatus } from '../lib/status';
 
 type Doc = CollectionEntry<'docs'>;
 interface Props { problems?: boolean }
 const { problems = false } = Astro.props;
 const { byId } = await getDocIndex();
-const categories = problems ? PROBLEM_CATEGORIES : { library: CATEGORY_LABELS };
+const categories = problems ? PROBLEM_CATEGORIES : LIBRARY_CATEGORIES;
 const groups = new Map<string, Doc[]>();
 const fields = Object.entries(categories).map(([field, labels]) => ({
-	name: problems ? CATEGORY_LABELS[field] : '',
+	name: CATEGORY_LABELS[field],
 	topics: Object.entries(labels).map(([key, label]) => {
 		const list: Doc[] = [];
-		groups.set(key, list);
+		groups.set(problems ? key : field + '/' + key, list);
 		return { label, list };
 	}),
 }));
@@ -22,7 +22,7 @@ groups.set('uncategorized', uncategorized);
 fields.push({ name: '', topics: [{ label: '未分類', list: uncategorized }] });
 for (const d of byId.values()) {
 	if (!hasStatus(d) || d.id.startsWith('problems/') !== problems) continue;
-	const category = problems ? d.data.problemCategory : d.id.split('/')[0];
+	const category = problems ? d.data.problemCategory : d.id.split('/')[0] + '/' + d.data.category;
 	(groups.get(category ?? '') ?? uncategorized).push(d);
 }
 const orderOf = (d: Doc) => d.data.sidebar.order ?? Infinity;
@@ -43,7 +43,7 @@ function keywords(d: Doc) {
 	const statement = problems
 		? d.body?.match(/^(?:## 問題|:::\w+\[問題\])\s+([\s\S]*?)(?=^:::|^## )/m)?.[1]
 		: '';
-	return [d.id, d.data.description, statement, ...headings, ...new Set(functions),
+	return [d.id, d.data.description, ...d.data.tags, statement, ...headings, ...new Set(functions),
 		...d.data.uses.map(ref => byId.get(ref.id)?.data.title)].join(' ');
 }
 const name = problems ? '問題' : 'ライブラリ';
@@ -52,7 +52,7 @@ const name = problems ? '問題' : 'ライブラリ';
 <div class="page-index">
 	<label for="page-filter">{name}を検索</label>
 	<input id="page-filter" type="search" autocomplete="off"
-		placeholder={problems ? '問題 ID・問題名・分野・解法・問題文で検索' : '記事名・分野・関数名で検索'} />
+		placeholder={problems ? '問題 ID・問題名・分野・タグ・問題文で検索' : '記事名・分野・タグ・関数名で検索'} />
 	<p role="status"></p>
 	{fields.map(({ name, topics }) => topics.some(t => t.list.length) && (
 		<div class="field">
@@ -66,7 +66,11 @@ const name = problems ? '問題' : 'ライブラリ';
 								<span title={STATUS_INFO[d.data.status].label}>{STATUS_INFO[d.data.status].icon}</span>
 								<a href={docHref(d.id)}>
 									{d.data.title}
-									{problems && d.data.description && <span class="description" title={d.data.description}>{d.data.description}</span>}
+									{problems && d.data.description && (
+										<span class="tags">
+											{d.data.description.split('、').map(tag => <span>{tag.trim()}</span>)}
+										</span>
+									)}
 								</a>
 							</li>
 						))}
@@ -131,7 +135,7 @@ const name = problems ? '問題' : 'ライブラリ';
 		color: inherit;
 		font: inherit;
 	}
-	small, p, .description {
+	small, p, .tags {
 		font-size: var(--sl-text-sm);
 		font-weight: normal;
 		color: var(--sl-color-gray-2);
@@ -145,9 +149,17 @@ const name = problems ? '問題' : 'ライブラリ';
 	li:not([hidden]) { display: flex; gap: .6rem; align-items: baseline; }
 	li a { min-width: 0; margin: 0; text-decoration: none; }
 	li a:hover { text-decoration: underline; }
-	.description {
-		display: block;
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .25rem .4rem;
+		margin: .2rem 0 0;
+	}
+	.tags > span {
 		margin: 0;
+		padding: 0 .45rem;
+		border-radius: .3rem;
+		background: var(--sl-color-gray-6);
 		overflow-wrap: anywhere;
 	}
 </style>

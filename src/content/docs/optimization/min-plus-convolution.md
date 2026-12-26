@@ -1,7 +1,9 @@
 ---
 title: "凸数列の min-plus 畳み込み"
+category: monge
+tags: [DP 高速化, 畳み込み]
 sidebar:
-  order: 10
+  order: 4
 ---
 ## 概要
 

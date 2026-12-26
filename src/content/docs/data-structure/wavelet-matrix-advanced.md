@@ -1,8 +1,10 @@
 ---
 title: "Wavelet Matrix（発展）"
 status: unverified
+category: wavelet-matrix
+tags: [区間和]
 sidebar:
-  order: 8
+  order: 15
 ---
 ## 1. 概要
 

@@ -1,7 +1,9 @@
 ---
 title: "Convex Hull Trick"
+category: convex
+tags: [DP 高速化, 直線集合]
 sidebar:
-  order: 7
+  order: 5
 ---
 ## 概要
 

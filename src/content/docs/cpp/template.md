@@ -1,5 +1,7 @@
 ---
 title: "テンプレート"
+category: basic
+tags: [テンプレート]
 sidebar:
   order: 1
 ---

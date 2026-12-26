@@ -1,7 +1,9 @@
 ---
 title: "区分線形関数を imos で加算する方法"
+category: acceleration
+tags: [いもす法]
 sidebar:
-  order: 9
+  order: 7
 ---
 ## 概要
 

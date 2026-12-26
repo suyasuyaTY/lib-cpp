@@ -1,6 +1,6 @@
 ---
 problemCategory: winning-strategy
-description: 後退解析による勝ち・負け・引き分けの判定
+description: 後退解析、引き分け
 title: ABC209 E - Shiritori
 problem: https://atcoder.jp/contests/abc209/tasks/abc209_e
 uses: [game/winning-strategy]

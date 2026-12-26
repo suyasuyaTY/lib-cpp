@@ -1,5 +1,7 @@
 ---
 title: "Mo's Algorithm"
+category: query
+tags: [平方分割]
 sidebar:
   order: 1
 ---

@@ -1,5 +1,7 @@
 ---
 title: "母関数を使った式変形"
+category: combinatorics
+tags: [二項係数]
 sidebar:
   order: 15
 ---

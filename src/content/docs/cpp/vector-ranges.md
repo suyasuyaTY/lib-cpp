@@ -1,7 +1,9 @@
 ---
 title: "vector, ranges::views"
+category: basic
+tags: [標準ライブラリ]
 sidebar:
-  order: 4
+  order: 3
 ---
 ## コピー
 

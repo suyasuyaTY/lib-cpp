@@ -1,5 +1,7 @@
 ---
 title: "長方形の和集合の面積"
+category: query
+tags: [平面走査]
 sidebar:
   order: 2
 ---
